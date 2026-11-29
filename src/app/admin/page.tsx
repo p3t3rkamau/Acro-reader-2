@@ -9,6 +9,7 @@ const sections = [
   { href: '/admin/catalogue', number: '03', title: 'Aircraft & folders', description: 'Organise manufacturers, aircraft models, variants and document folders.', action: 'Manage structure', icon: '▤' },
   { href: '/admin/viewers', number: '04', title: 'Viewer access', description: 'Create authorised accounts and manage who can open protected PDFs.', action: 'Manage viewers', icon: '♙' },
   { href: '/admin/organizations', number: '05', title: 'Organisations & licensing', description: 'Manage aviation customers, memberships, aircraft licences and document exceptions.', action: 'Manage organisations', icon: '▦' },
+  { href: '/admin/audit', number: '06', title: 'Audit history', description: 'Review who changed documents, memberships, licences and account access.', action: 'Review activity', icon: '◷' },
 ];
 
 export default async function AdminDashboardPage() {
@@ -20,7 +21,7 @@ export default async function AdminDashboardPage() {
         <div><span className={styles.welcomeEyebrow}>ACROREADER WORKSPACE</span><h2>Everything in its place.</h2><p>Manage your aircraft library, documents and authorised readers from one workspace.</p></div>
         <div className={styles.welcomeSymbol}>A<span>R</span></div>
       </div>
-      <div className={styles.sectionIntro}><div><h2>Management tools</h2><p>Choose an area to manage. Changes are saved to your AcroReader database.</p></div><span>5 WORKSPACES</span></div>
+      <div className={styles.sectionIntro}><div><h2>Management tools</h2><p>Choose an area to manage. Changes are saved to your AcroReader database.</p></div><span>6 WORKSPACES</span></div>
       <div className={styles.workspaceGrid}>
         {sections.map((section) => (
           <Link href={section.href} key={section.href} className={styles.workspaceCard}>
