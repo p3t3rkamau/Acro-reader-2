@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { getViewerSession } from '@/lib/auth/requireViewer';
+import { canUserAccessDocument } from '@/lib/permissions/document-access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -53,6 +54,16 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
   const revision = document?.revisions[0];
   if (!document || !revision || !revision.storagePath || !revision.fileUrl) {
     return NextResponse.json({ error: 'The requested document is unavailable.' }, { status: 404 });
+  }
+
+  // Global administrators retain their existing management/preview access.
+  // Viewers must have an active organisation membership and an in-date
+  // aircraft-variant entitlement or an explicit document-level grant.
+  if (session.user.role !== 'ADMIN') {
+    const allowed = await canUserAccessDocument(session.user.id, documentId);
+    if (!allowed) {
+      return NextResponse.json({ error: 'You are not licensed to access this document.' }, { status: 403 });
+    }
   }
 
   let blobUrl: URL;
