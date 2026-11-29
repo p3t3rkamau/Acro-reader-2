@@ -9,6 +9,8 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User'
+export type * from './models/EmailVerificationToken'
+export type * from './models/OrganizationInvitation'
 export type * from './models/Account'
 export type * from './models/Session'
 export type * from './models/VerificationToken'
@@ -24,4 +26,6 @@ export type * from './models/DocumentCategory'
 export type * from './models/Document'
 export type * from './models/DocumentRevision'
 export type * from './models/DocumentEntitlement'
+export type * from './models/AuthRateLimitBucket'
+export type * from './models/AuditEvent'
 export type * from './commonInputTypes'

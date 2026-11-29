@@ -453,10 +453,6 @@ export type OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput 
   deleteMany?: Prisma.OrganizationMemberScalarWhereInput | Prisma.OrganizationMemberScalarWhereInput[]
 }
 
-export type EnumOrganizationRoleFieldUpdateOperationsInput = {
-  set?: $Enums.OrganizationRole
-}
-
 export type EnumMembershipStatusFieldUpdateOperationsInput = {
   set?: $Enums.MembershipStatus
 }

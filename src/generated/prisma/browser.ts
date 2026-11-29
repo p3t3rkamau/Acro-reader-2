@@ -23,6 +23,16 @@ export * from './enums';
  */
 export type User = Prisma.UserModel
 /**
+ * Model EmailVerificationToken
+ * 
+ */
+export type EmailVerificationToken = Prisma.EmailVerificationTokenModel
+/**
+ * Model OrganizationInvitation
+ * 
+ */
+export type OrganizationInvitation = Prisma.OrganizationInvitationModel
+/**
  * Model Account
  * 
  */
@@ -97,3 +107,13 @@ export type DocumentRevision = Prisma.DocumentRevisionModel
  * 
  */
 export type DocumentEntitlement = Prisma.DocumentEntitlementModel
+/**
+ * Model AuthRateLimitBucket
+ * 
+ */
+export type AuthRateLimitBucket = Prisma.AuthRateLimitBucketModel
+/**
+ * Model AuditEvent
+ * 
+ */
+export type AuditEvent = Prisma.AuditEventModel
