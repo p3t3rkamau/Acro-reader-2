@@ -10,7 +10,6 @@ const navigation = [
   { href: '/admin/catalogue', label: 'Aircraft & folders', key: 'catalogue', icon: '▤' },
   { href: '/admin/viewers', label: 'Viewer access', key: 'viewers', icon: '♙' },
   { href: '/admin/organizations', label: 'Organisations & licensing', key: 'organizations', icon: '▦' },
-  { href: '/admin/storage', label: 'Private storage', key: 'storage', icon: '▣' },
 ] as const;
 
 export default function AdminShell({
