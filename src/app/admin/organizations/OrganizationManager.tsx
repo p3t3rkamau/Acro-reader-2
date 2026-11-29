@@ -76,6 +76,7 @@ export default function OrganizationManager() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<'ADMIN' | 'EDITOR' | 'VIEWER'>('VIEWER');
   const [selectedVariants, setSelectedVariants] = useState<string[]>([]);
+  const [documentOnly, setDocumentOnly] = useState(false);
   const [startsAt, setStartsAt] = useState('');
   const [endsAt, setEndsAt] = useState('');
   const [grantEntitlementId, setGrantEntitlementId] = useState('');
@@ -189,16 +190,17 @@ export default function OrganizationManager() {
   }, 'Invitation email sent.');
 
   const createLicence = () => run(async () => {
-    if (selectedVariants.length === 0) throw new Error('Select at least one aircraft variant.');
+    if (!documentOnly && selectedVariants.length === 0) throw new Error('Select at least one aircraft variant, or choose a document-only licence.');
     await api(`/api/organizations/${selectedId}/entitlements`, {
       method: 'POST',
       body: JSON.stringify({
-        variantIds: selectedVariants,
+        variantIds: documentOnly ? [] : selectedVariants,
         startsAt: startsAt ? new Date(startsAt).toISOString() : null,
         endsAt: endsAt ? new Date(endsAt).toISOString() : null,
       }),
     });
     setSelectedVariants([]);
+    setDocumentOnly(false);
     setStartsAt('');
     setEndsAt('');
     await loadOrganizationDetails(selectedId);
@@ -300,7 +302,11 @@ export default function OrganizationManager() {
             <h3>Aircraft licences</h3>
             <p>An aircraft licence automatically covers all published documents linked to its selected variants.</p>
             <div className={styles.formGrid}>
-              <fieldset className={styles.fullWidth}>
+              <label className={styles.fullWidth} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <input type="checkbox" checked={documentOnly} onChange={(event) => { setDocumentOnly(event.target.checked); setSelectedVariants([]); }} style={{ width: 16, minHeight: 16 }} />
+                Create a document-only licence for a one-off exception (no aircraft-series access)
+              </label>
+              {!documentOnly && <fieldset className={styles.fullWidth}>
                 <legend>Aircraft variants</legend>
                 {groupedVariants.map(([group, items]) => <div key={group} style={{ marginBottom: 12 }}>
                   <strong>{group}</strong>
@@ -309,10 +315,10 @@ export default function OrganizationManager() {
                     {variant.name}
                   </label>)}</div>
                 </div>)}
-              </fieldset>
+              </fieldset>}
               <label>Licence starts (optional)<input type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /></label>
               <label>Licence expires (optional)<input type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /></label>
-              <button type="button" disabled={busy || selectedVariants.length === 0} onClick={createLicence}>Create aircraft licence</button>
+              <button type="button" disabled={busy || (!documentOnly && selectedVariants.length === 0)} onClick={createLicence}>{documentOnly ? 'Create document-only licence' : 'Create aircraft licence'}</button>
             </div>
 
             {entitlements.map((entitlement) => <div key={entitlement.id} className={styles.entitlementCard}>
