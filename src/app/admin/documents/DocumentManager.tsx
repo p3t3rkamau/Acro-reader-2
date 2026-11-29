@@ -156,7 +156,7 @@ export default function DocumentManager() {
   }
 
   async function publish(revisionId: string) {
-    if (!window.confirm('Publish this draft? The current published revision will become a draft, and viewers will receive this revision as the current document.')) return;
+    if (!window.confirm('Publish this draft? The current published revision will become a previous revision, and viewers will receive this revision as the current document.')) return;
     setBusyId(revisionId);
     setError('');
     setMessage('');
@@ -169,7 +169,7 @@ export default function DocumentManager() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Could not publish this revision.');
       await load();
-      setMessage('Draft published. The previous published revision has been preserved as a draft.');
+      setMessage('Draft published. The previous published revision is now recorded as a previous revision.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not publish this revision.');
     } finally {
