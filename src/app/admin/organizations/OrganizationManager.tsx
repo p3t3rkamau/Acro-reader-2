@@ -30,7 +30,8 @@ type Member = {
 type Variant = {
   id: string;
   name: string;
-  model: { name: string; manufacturer: { name: string } };
+  modelName: string;
+  manufacturerName: string;
 };
 
 type Entitlement = {
@@ -96,15 +97,19 @@ export default function OrganizationManager() {
         const [orgResult, userResult, optionsResult, docsResult] = await Promise.all([
           api<{ organizations: Organization[] }>('/api/admin/organizations'),
           api<{ users: User[] }>('/api/admin/viewers'),
-          api<{ manufacturers: { models: { variants: Variant[] }[] }[] }>('/api/admin/catalogue-options'),
+          api<{ manufacturers: { name: string; models: { name: string; variants: { id: string; name: string }[] }[] }[] }>('/api/admin/catalogue-options'),
           api<{ documents: DocumentItem[] }>('/api/admin/documents'),
         ]);
         if (!alive) return;
         setOrganizations(orgResult.organizations);
         setSelectedId(orgResult.organizations[0]?.id ?? '');
         setUsers(userResult.users.filter((user) => user.status === 'ACTIVE' && user.emailVerified));
-        setVariants(optionsResult.manufacturers.flatMap((manufacturer) =>
-          manufacturer.models.flatMap((model) => model.variants),
+        setVariants(optionsResult.manufacturers.flatMap((manufacturer: { name: string; models: { name: string; variants: { id: string; name: string }[] }[] }) =>
+          manufacturer.models.flatMap((model) => model.variants.map((variant) => ({
+            ...variant,
+            manufacturerName: manufacturer.name,
+            modelName: model.name,
+          }))),
         ));
         setDocuments(docsResult.documents.map(({ id, title, referenceNumber }) => ({ id, title, referenceNumber })));
       } catch (cause) {
@@ -225,7 +230,7 @@ export default function OrganizationManager() {
   const groupedVariants = useMemo(() => {
     const groups = new Map<string, Variant[]>();
     for (const variant of variants) {
-      const key = `${variant.model.manufacturer.name} · ${variant.model.name}`;
+      const key = `${variant.manufacturerName} · ${variant.modelName}`;
       groups.set(key, [...(groups.get(key) ?? []), variant]);
     }
     return [...groups.entries()];
