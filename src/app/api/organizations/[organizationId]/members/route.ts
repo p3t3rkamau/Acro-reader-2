@@ -1,0 +1,111 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { getViewerSession } from '@/lib/auth/requireViewer';
+import { canManageOrganization } from '@/lib/permissions/organization-access';
+import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
+
+export const runtime = 'nodejs';
+
+type Context = { params: Promise<{ organizationId: string }> };
+
+const updateSchema = z.object({
+  userId: z.string().min(1),
+  role: z.enum(['OWNER', 'ADMIN', 'EDITOR', 'VIEWER']).optional(),
+  status: z.enum(['ACTIVE', 'SUSPENDED', 'REVOKED']).optional(),
+}).refine((value) => value.role !== undefined || value.status !== undefined);
+
+async function authorize(organizationId: string) {
+  const session = await getViewerSession();
+  if (!session || !session.user.id) return { session: null, allowed: false };
+  if (session.user.role === 'ADMIN') return { session, allowed: true };
+  return {
+    session,
+    allowed: await canManageOrganization(organizationId, session.user.id),
+  };
+}
+
+export async function GET(_request: Request, context: Context) {
+  const { organizationId } = await context.params;
+  const access = await authorize(organizationId);
+  if (!access.allowed) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+
+  const members = await prisma.organizationMember.findMany({
+    where: { organizationId },
+    orderBy: [{ role: 'asc' }, { joinedAt: 'asc' }],
+    select: {
+      id: true,
+      userId: true,
+      role: true,
+      status: true,
+      joinedAt: true,
+      updatedAt: true,
+      user: { select: { name: true, email: true, status: true, emailVerified: true } },
+    },
+  });
+
+  return NextResponse.json({ members });
+}
+
+export async function PATCH(request: Request, context: Context) {
+  const { organizationId } = await context.params;
+  const access = await authorize(organizationId);
+  if (!access.allowed || !access.session?.user.id) {
+    return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+  }
+
+  const parsed = updateSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'The membership update is invalid.' }, { status: 400 });
+
+  const actorIsGlobalAdmin = access.session.user.role === 'ADMIN';
+  const actorRole = actorIsGlobalAdmin
+    ? 'OWNER'
+    : await prisma.organizationMember.findFirst({
+        where: { organizationId, userId: access.session.user.id, status: 'ACTIVE' },
+        select: { role: true },
+      }).then((member) => member?.role ?? null);
+
+  const target = await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId: parsed.data.userId } },
+    select: { id: true, userId: true, role: true, status: true },
+  });
+  if (!target) return NextResponse.json({ error: 'Membership not found.' }, { status: 404 });
+
+  if (!actorIsGlobalAdmin) {
+    if (parsed.data.role === 'OWNER' && actorRole !== 'OWNER') {
+      return NextResponse.json({ error: 'Only an organisation owner can assign the OWNER role.' }, { status: 403 });
+    }
+    if (target.role === 'OWNER' && actorRole !== 'OWNER') {
+      return NextResponse.json({ error: 'Only an organisation owner can change another owner.' }, { status: 403 });
+    }
+    if (parsed.data.role === 'OWNER' && target.userId === access.session.user.id) {
+      return NextResponse.json({ error: 'You are already an owner.' }, { status: 409 });
+    }
+  }
+
+  const removesOwner = target.role === 'OWNER' &&
+    (parsed.data.role !== undefined && parsed.data.role !== 'OWNER' ||
+     parsed.data.status !== undefined && parsed.data.status !== 'ACTIVE');
+
+  if (removesOwner) {
+    const activeOwners = await prisma.organizationMember.count({
+      where: { organizationId, role: 'OWNER', status: 'ACTIVE' },
+    });
+    if (activeOwners <= 1) {
+      return NextResponse.json({ error: 'An organisation must always have at least one active owner.' }, { status: 409 });
+    }
+  }
+
+  const updated = await prisma.organizationMember.update({
+    where: { id: target.id },
+    data: {
+      ...(parsed.data.role ? { role: parsed.data.role } : {}),
+      ...(parsed.data.status ? { status: parsed.data.status } : {}),
+    },
+    select: { userId: true, role: true, status: true },
+  });
+
+  await recordAuditEvent({ actor: { id: access.session.user.id, email: access.session.user.email, role: access.session.user.role }, action: 'MEMBERSHIP_UPDATED', entityType: 'organization_membership', entityId: target.id, summary: 'Organisation membership role or status changed.', metadata: { organizationId, targetUserId: target.userId, previousRole: target.role, previousStatus: target.status, newRole: updated.role, newStatus: updated.status } });
+
+  return NextResponse.json({ success: true, membership: updated });
+}

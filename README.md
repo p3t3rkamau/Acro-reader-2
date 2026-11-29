@@ -41,14 +41,29 @@ No button for these is shown, so nothing looks functional that is not.
 See `TESTING.md` for exactly what was tested and what was not.
 
 
-## Payload CMS catalogue connection
+## Backend rebuild
 
-Set `PAYLOAD_API_URL` in the frontend deployment environment to the base URL of the Payload backend, for example:
+The original Payload catalogue integration has been retired. The app now uses an in-repository Prisma + Neon backend for catalogue data. Follow [`backend/ROADMAP.md`](backend/ROADMAP.md) for the staged plan and protected PDF-reader boundaries.
 
-```env
-PAYLOAD_API_URL=https://your-payload-backend.example.com
-```
+## Backend catalogue
 
-The server-rendered catalogue requests `/api/acro-documents` from Payload and maps the returned aircraft series, category hierarchy, revision number, effective date and publication status into the library. The request is cached for 60 seconds. Do not prefix this variable with `NEXT_PUBLIC_`; it is only needed on the server.
+The server-rendered aircraft catalogue reads document metadata from the dedicated Neon PostgreSQL database through Prisma. The service maps aircraft series, category hierarchy and published/superseded revisions into the stable `LibraryFolder` UI contract.
 
-**PDF opening is intentionally not wired to the media URL yet.** The current Payload endpoint includes a media URL and the current backend media access marks published files public. That is not an entitlement-protected document delivery flow. Do not expose those URLs in the browser or treat hiding them in the UI as access control. Before enabling catalogue-to-reader opening for paid documents, implement and test an authenticated backend document endpoint that checks the user's organisation membership, aircraft-series entitlement, document/revision publication status, and streams/range-serves the PDF without revealing a reusable public Blob URL.
+The initial Prisma schema and migration are in place. The catalogue service does not expose storage paths or PDF URLs. Connecting catalogue documents to the PDF reader requires the separate authenticated, entitlement-aware, HTTP range-capable file-delivery endpoint described in `backend/ARCHITECTURE.md`.
+
+
+
+## M2 authentication branch
+
+The M2 feature branch adds public account registration, single-use email verification, durable database-backed rate limiting, and organisation invitation/acceptance endpoints. Existing administrator-provisioned viewer accounts remain supported and verified as before.
+
+Before enabling registration in a deployment:
+
+1. Apply the additive Prisma migrations on the intended database.
+2. Configure `AUTH_SECRET` (at least 32 characters), `APP_URL`, `RESEND_API_KEY` and `RESEND_FROM_EMAIL` as server-only variables.
+3. Verify the sender domain with Resend before production use.
+4. Set `PUBLIC_REGISTRATION_ENABLED=true` only after email delivery and rate limiting have been tested.
+
+Registration creates an active account with `emailVerified = null`; it does not create an organisation membership or grant access to manuals. A user can sign in only after verification. Organisation invitation acceptance requires a verified signed-in account whose email matches the invitation. Invitations do not grant aircraft/document entitlements.
+
+The Resend integration is isolated behind `src/lib/email/send-email.ts`. Rate-limit identities are HMAC-hashed using `AUTH_SECRET`; raw IP addresses and verification tokens are not stored.

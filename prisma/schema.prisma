@@ -1,0 +1,412 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum EntitlementStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum RevisionStatus {
+  DRAFT
+  PUBLISHED
+  SUPERSEDED
+  WITHDRAWN
+}
+
+enum StorageVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+// Kept temporarily for a safe, two-phase migration of existing Dash 8 records.
+// New documents use DocumentAircraftVariant instead.
+enum AircraftSeries {
+  DASH_100
+  DASH_200
+  DASH_300
+  DASH_400
+}
+
+model User {
+  id                String     @id @default(cuid())
+  name              String?
+  email             String     @unique
+  emailVerified     DateTime?
+  image             String?
+  passwordHash      String?
+  status            UserStatus @default(ACTIVE)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  memberships       OrganizationMember[]
+  accounts          Account[]
+  sessions          Session[]
+  uploadedRevisions DocumentRevision[] @relation("RevisionUploader")
+  emailVerificationTokens EmailVerificationToken[]
+  sentInvitations   OrganizationInvitation[] @relation("InvitationInviter")
+  auditEvents       AuditEvent[]
+
+  @@map("users")
+}
+
+model EmailVerificationToken {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("email_verification_tokens")
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(cuid())
+  organizationId String
+  email          String
+  role           OrganizationRole
+  tokenHash      String           @unique
+  invitedById    String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email, expiresAt])
+  @@index([invitedById])
+  @@map("organization_invitations")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships  OrganizationMember[]
+  entitlements OrganizationEntitlement[]
+  invitations  OrganizationInvitation[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String           @id @default(cuid())
+  organizationId String
+  userId         String
+  role           OrganizationRole @default(VIEWER)
+  status         MembershipStatus @default(ACTIVE)
+  joinedAt       DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, status])
+  @@map("organization_members")
+}
+
+model OrganizationEntitlement {
+  id             String            @id @default(cuid())
+  organizationId String
+  // Legacy field retained until the variant entitlement migration is fully verified.
+  aircraftSeries AircraftSeries?
+  status         EntitlementStatus @default(ACTIVE)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime          @default(now())
+  revokedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documentGrants DocumentEntitlement[]
+  variants      OrganizationEntitlementVariant[]
+
+  @@index([organizationId, aircraftSeries, status])
+  @@index([endsAt])
+  @@map("organization_entitlements")
+}
+
+model AircraftManufacturer {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  models AircraftModel[]
+
+  @@index([isActive, sortOrder])
+  @@map("aircraft_manufacturers")
+}
+
+model AircraftModel {
+  id             String   @id @default(cuid())
+  manufacturerId String
+  slug           String
+  name           String
+  description    String?  @db.Text
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  manufacturer AircraftManufacturer @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  variants     AircraftVariant[]
+
+  @@unique([manufacturerId, slug])
+  @@index([manufacturerId, isActive, sortOrder])
+  @@map("aircraft_models")
+}
+
+model AircraftVariant {
+  id               String   @id @default(cuid())
+  modelId          String
+  slug             String
+  name             String
+  // Temporary bridge used to migrate DASH_100 through DASH_400 safely.
+  legacySeriesCode String?  @unique
+  description      String?  @db.Text
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  model        AircraftModel @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  documents    DocumentAircraftVariant[]
+  entitlements OrganizationEntitlementVariant[]
+
+  @@unique([modelId, slug])
+  @@index([modelId, isActive, sortOrder])
+  @@map("aircraft_variants")
+}
+
+model DocumentAircraftVariant {
+  documentId String
+  variantId  String
+  createdAt  DateTime @default(now())
+
+  document Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  variant   AircraftVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@id([documentId, variantId])
+  @@index([variantId])
+  @@map("document_aircraft_variants")
+}
+
+model OrganizationEntitlementVariant {
+  entitlementId String
+  variantId     String
+  createdAt     DateTime @default(now())
+
+  entitlement OrganizationEntitlement @relation(fields: [entitlementId], references: [id], onDelete: Cascade)
+  variant      AircraftVariant        @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@id([entitlementId, variantId])
+  @@index([variantId])
+  @@map("organization_entitlement_variants")
+}
+
+model DocumentCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  parentId    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent    DocumentCategory?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  DocumentCategory[] @relation("CategoryTree")
+  documents Document[]
+
+  @@index([parentId, sortOrder])
+  @@index([isActive, sortOrder])
+  @@map("document_categories")
+}
+
+model Document {
+  id              String         @id @default(cuid())
+  // Legacy field retained temporarily; new catalogue relationships use variants.
+  aircraftSeries  AircraftSeries?
+  categoryId      String
+  slug            String
+  title           String
+  referenceNumber String?
+  description     String?        @db.Text
+  isRestricted    Boolean        @default(false)
+  archivedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  category  DocumentCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  revisions DocumentRevision[]
+  grants    DocumentEntitlement[]
+  variants  DocumentAircraftVariant[]
+
+  @@unique([aircraftSeries, slug])
+  @@index([aircraftSeries, categoryId])
+  @@index([categoryId, slug])
+  @@index([referenceNumber])
+  @@map("documents")
+}
+
+model DocumentRevision {
+  id                     String           @id @default(cuid())
+  documentId             String
+  revision               String
+  effectiveDate          DateTime
+  status                 RevisionStatus   @default(DRAFT)
+  changeSummary          String?          @db.Text
+  storagePath            String?          @unique
+  fileUrl                String?          @db.Text
+  storageVisibility      StorageVisibility @default(PUBLIC)
+  legacyPublicStoragePath String?
+  legacyPublicUrl        String?          @db.Text
+  originalFileName       String?
+  mimeType               String           @default("application/pdf")
+  sizeBytes              BigInt?
+  checksum               String?
+  uploadedById           String?
+  supersedesId           String?          @unique
+  publishedAt            DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  document     Document          @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  uploadedBy   User?             @relation("RevisionUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  supersedes   DocumentRevision? @relation("RevisionSupersession", fields: [supersedesId], references: [id], onDelete: SetNull)
+  supersededBy DocumentRevision? @relation("RevisionSupersession")
+
+  @@unique([documentId, revision])
+  @@index([documentId, status, effectiveDate])
+  @@index([uploadedById])
+  @@map("document_revisions")
+}
+
+model DocumentEntitlement {
+  id            String   @id @default(cuid())
+  entitlementId String
+  documentId    String
+  createdAt     DateTime @default(now())
+
+  entitlement OrganizationEntitlement @relation(fields: [entitlementId], references: [id], onDelete: Cascade)
+  document    Document                @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([entitlementId, documentId])
+  @@index([documentId])
+  @@map("document_entitlements")
+}
+
+
+model AuthRateLimitBucket {
+  bucketKey       String   @id
+  hits            Int      @default(0)
+  windowStartedAt DateTime
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+  @@map("auth_rate_limit_buckets")
+}
+
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorEmail  String?
+  actorRole   String?
+  action      String
+  entityType  String
+  entityId    String?
+  summary     String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("audit_events")
+}

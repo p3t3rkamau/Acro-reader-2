@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { auth } from '../../../auth';
+import AdminLogoutButton from '@/components/admin/AdminLogoutButton';
 import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryFolder } from '@/data/documentLibrary';
 import styles from './DocumentLibrary.module.scss';
 
@@ -23,7 +25,7 @@ function FolderIcon({ title }: { title: string }) {
 }
 
 function FolderCard({ folder, href, index }: { folder: LibraryFolder; href: string; index: number }) {
-  const count = folder.folders?.length ?? folder.documents?.length ?? 0;
+  const count = (folder.folders?.length ?? 0) + (folder.documents?.length ?? 0);
   return (
     <Link className={styles.folderCard} href={href}>
       <span className={styles.folderTop}><span className={styles.folderIcon}><FolderIcon title={folder.title} /></span><span className={styles.index}>{String(index + 1).padStart(2, '0')}</span></span>
@@ -33,7 +35,8 @@ function FolderCard({ folder, href, index }: { folder: LibraryFolder; href: stri
   );
 }
 
-export default function DocumentLibrary({ path = [], library = documentLibrary }: Props & { library?: LibraryFolder }) {
+export default async function DocumentLibrary({ path = [], library = documentLibrary }: Props & { library?: LibraryFolder }) {
+  const session = await auth();
   const folder = findLibraryFolder(path, library);
   if (!folder) return <main className={styles.page}><div className={styles.empty}><h1>Folder not found</h1><Link href="/">Return to library</Link></div></main>;
   const breadcrumbs = getLibraryBreadcrumbs(path, library);
@@ -41,7 +44,14 @@ export default function DocumentLibrary({ path = [], library = documentLibrary }
   const documents = folder.documents ?? [];
   return (
     <main className={styles.page}>
-      <header className={styles.header}><Link href="/" className={styles.brand}>ACRO<span>READER</span></Link><Link className={styles.openButton} href="/reader">Open PDF from device <Glyph name="arrow" size={17} /></Link></header>
+      <header className={styles.header}>
+        <Link href="/" className={styles.brand}>ACRO<span>READER</span></Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          {session?.user?.role === 'ADMIN' ? <Link href="/admin" className={styles.openButton}>Administration</Link> : null}
+          {session?.user?.role === 'VIEWER' || session?.user?.role === 'ADMIN' ? <AdminLogoutButton /> : <Link href="/login" className={styles.openButton}>Sign in to read</Link>}
+          <Link className={styles.openButton} href="/reader">Open PDF from device <Glyph name="arrow" size={17} /></Link>
+        </div>
+      </header>
       <div className={styles.content}>
         <nav className={styles.breadcrumbs} aria-label="Breadcrumb">{breadcrumbs.map((crumb, i) => <span key={crumb.href}>{i > 0 && <Glyph name="chevron" size={14} />}{i === breadcrumbs.length - 1 ? <strong>{crumb.title}</strong> : <Link href={crumb.href}>{crumb.title}</Link>}</span>)}</nav>
         <section className={styles.hero}>
@@ -49,8 +59,8 @@ export default function DocumentLibrary({ path = [], library = documentLibrary }
           <div className={styles.art}><div /><Glyph name="plane" size={104} /><small>DOCUMENTS<br />AT YOUR FINGERTIPS</small></div>
         </section>
         {childFolders.length > 0 && <section className={styles.section} id="aircraft-library"><div className={styles.heading}><div><span>BROWSE THE LIBRARY</span><h2>{path.length ? 'Explore folders' : 'Aircraft families'}</h2><p>Choose a category to continue to the available manuals.</p></div><b>{String(childFolders.length).padStart(2, '0')} <small>ITEMS</small></b></div><div className={styles.grid}>{childFolders.map((child, i) => <FolderCard key={child.slug} folder={child} index={i} href={`/library/${[...path, child.slug].join('/')}`} />)}</div></section>}
-        {documents.length > 0 && <section className={styles.section}><div className={styles.heading}><div><span>AVAILABLE ONLINE</span><h2>Published documents</h2></div></div><div className={styles.documents}>{documents.map((doc) => <article className={styles.document} key={doc.id}><Glyph name="file" size={21} /><span><strong>{doc.title}</strong><small>Revision {doc.revision} · Effective {doc.effectiveDate}</small></span><b>{doc.status === 'current' ? 'Current' : 'Superseded'}</b></article>)}</div></section>}
-        {!childFolders.length && !documents.length && <div className={styles.empty}><Glyph name="folder" size={28} /><h2>No documents published here yet</h2><p>No published documents were returned for this folder. Check the Payload catalogue and the PAYLOAD_API_URL configuration.</p><Link href="/">Back to aircraft library <Glyph name="arrow" size={16} /></Link></div>}
+        {documents.length > 0 && <section className={styles.section}><div className={styles.heading}><div><span>AVAILABLE ONLINE</span><h2>Published documents</h2></div></div><div className={styles.documents}>{documents.map((doc) => { const content = <><Glyph name="file" size={21} /><span><strong>{doc.title}</strong><small>{doc.referenceNumber ? `Ref. ${doc.referenceNumber} · ` : ''}Revision {doc.revision} · Effective {doc.effectiveDate}</small></span><b>{doc.status === 'current' ? 'Current' : 'Superseded'}</b></>; return doc.fileUrl ? <Link className={styles.document} key={doc.id} href={`/reader?url=${encodeURIComponent(doc.fileUrl)}`}>{content}</Link> : <article className={styles.document} key={doc.id}>{content}</article>; })}</div></section>}
+        {!childFolders.length && !documents.length && <div className={styles.empty}><Glyph name="folder" size={28} /><h2>No documents published here yet</h2><p>No published documents are assigned to this folder yet. Documents will appear here when an administrator adds and publishes them.</p><Link href="/">Back to aircraft library <Glyph name="arrow" size={16} /></Link></div>}
         <footer className={styles.footer}>© {new Date().getFullYear()} AcroReader <span>AVIATION DOCUMENTATION</span></footer>
       </div>
     </main>
