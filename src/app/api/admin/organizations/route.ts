@@ -5,6 +5,13 @@ import { prisma } from '@/lib/db/prisma';
 
 export const runtime = 'nodejs';
 
+const updateSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(2).max(160),
+  slug: z.string().trim().min(2).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().trim().max(2000).optional().nullable(),
+});
+
 const createSchema = z.object({
   name: z.string().trim().min(2).max(160),
   slug: z.string().trim().min(2).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -84,5 +91,34 @@ export async function POST(request: Request) {
     }
     console.error('[AcroReader] Organisation creation failed:', error);
     return NextResponse.json({ error: 'Could not create the organisation.' }, { status: 500 });
+  }
+}
+
+
+export async function PATCH(request: Request) {
+  if (!await requireGlobalAdmin()) {
+    return NextResponse.json({ error: 'Administrator access required.' }, { status: 401 });
+  }
+
+  const parsed = updateSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'The organisation details are invalid.' }, { status: 400 });
+
+  try {
+    const organization = await prisma.organization.update({
+      where: { id: parsed.data.id },
+      data: {
+        name: parsed.data.name,
+        slug: parsed.data.slug,
+        description: parsed.data.description || null,
+      },
+      select: { id: true, name: true, slug: true, description: true },
+    });
+    return NextResponse.json({ success: true, organization });
+  } catch (error) {
+    const code = (error as { code?: string })?.code;
+    if (code === 'P2002') return NextResponse.json({ error: 'That organisation slug is already in use.' }, { status: 409 });
+    if (code === 'P2025') return NextResponse.json({ error: 'Organisation not found.' }, { status: 404 });
+    console.error('[AcroReader] Organisation update failed:', error);
+    return NextResponse.json({ error: 'Could not update the organisation.' }, { status: 500 });
   }
 }
