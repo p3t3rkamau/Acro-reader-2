@@ -22,6 +22,7 @@ export async function canUserAccessDocument(userId: string, documentId: string):
       where: { id: documentId, archivedAt: null },
       select: {
         id: true,
+        isRestricted: true,
         variants: { select: { variantId: true } },
         revisions: {
           where: { status: 'PUBLISHED' },
@@ -52,7 +53,7 @@ export async function canUserAccessDocument(userId: string, documentId: string):
         { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
       ],
       OR: [
-        ...(variantIds.length > 0
+        ...(!document.isRestricted && variantIds.length > 0
           ? [{ variants: { some: { variantId: { in: variantIds } } } }]
           : []),
         { documentGrants: { some: { documentId } } },
