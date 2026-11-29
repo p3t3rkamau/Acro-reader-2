@@ -1,0 +1,31 @@
+name: AcroReader quality checks
+
+on:
+  pull_request:
+    branches:
+      - feature/m7-admin-audit
+      - feature/m6-reader-integration
+  push:
+    branches:
+      - feature/m8-release-verification
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/acroreader?schema=public
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/acroreader?schema=public
+      AUTH_SECRET: ci-only-secret-value-that-is-long-enough-for-auth
+      APP_URL: http://localhost:3000
+      PUBLIC_REGISTRATION_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma validate
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run test:security
