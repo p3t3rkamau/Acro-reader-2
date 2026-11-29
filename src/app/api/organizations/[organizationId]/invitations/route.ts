@@ -15,6 +15,45 @@ const schema = z.object({
 
 type Context = { params: Promise<{ organizationId: string }> };
 
+async function canManageInvitations(organizationId: string, userId: string) {
+  return prisma.organizationMember.findFirst({
+    where: {
+      organizationId,
+      userId,
+      status: 'ACTIVE',
+      role: { in: ['OWNER', 'ADMIN'] },
+    },
+    select: { id: true },
+  });
+}
+
+export async function GET(_request: Request, context: Context) {
+  const session = await getViewerSession();
+  if (!session || session.user.role !== 'VIEWER' || !session.user.id) {
+    return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+  }
+
+  const { organizationId } = await context.params;
+  const membership = await canManageInvitations(organizationId, session.user.id);
+  if (!membership) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+
+  const invitations = await prisma.organizationInvitation.findMany({
+    where: { organizationId },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      expiresAt: true,
+      acceptedAt: true,
+      revokedAt: true,
+      createdAt: true,
+    },
+  });
+
+  return NextResponse.json({ invitations });
+}
+
 export async function POST(request: Request, context: Context) {
   const session = await getViewerSession();
   if (!session) return NextResponse.json({ error: 'Sign in with an active account first.' }, { status: 401 });
@@ -25,20 +64,12 @@ export async function POST(request: Request, context: Context) {
 
   const email = parsed.data.email.toLowerCase();
   try {
-    if (session.user.role !== 'VIEWER') {
+    if (session.user.role !== 'VIEWER' || !session.user.id) {
       return NextResponse.json({ error: 'An organisation member account is required to invite users.' }, { status: 403 });
     }
-    {
-      const membership = await prisma.organizationMember.findFirst({
-        where: {
-          organizationId,
-          userId: session.user.id,
-          status: 'ACTIVE',
-          role: { in: ['OWNER', 'ADMIN'] },
-        },
-        select: { id: true },
-      });
-      if (!membership) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+    const membership = await canManageInvitations(organizationId, session.user.id);
+    if (!membership) {
+      return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
     }
 
     const organization = await prisma.organization.findUnique({
