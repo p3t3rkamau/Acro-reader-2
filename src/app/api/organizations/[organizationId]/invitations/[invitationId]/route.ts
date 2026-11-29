@@ -20,33 +20,6 @@ async function canManageInvitations(organizationId: string, userId: string) {
   });
 }
 
-export async function GET(_request: Request, context: Context) {
-  const session = await getViewerSession();
-  if (!session || session.user.role !== 'VIEWER' || !session.user.id) {
-    return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
-  }
-
-  const { organizationId } = await context.params;
-  const membership = await canManageInvitations(organizationId, session.user.id);
-  if (!membership) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
-
-  const invitations = await prisma.organizationInvitation.findMany({
-    where: { organizationId },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true,
-      email: true,
-      role: true,
-      expiresAt: true,
-      acceptedAt: true,
-      revokedAt: true,
-      createdAt: true,
-    },
-  });
-
-  return NextResponse.json({ invitations });
-}
-
 export async function DELETE(_request: Request, context: Context) {
   const session = await getViewerSession();
   if (!session || session.user.role !== 'VIEWER' || !session.user.id) {
