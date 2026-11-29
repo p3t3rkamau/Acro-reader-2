@@ -110,7 +110,7 @@ export async function PATCH(request: Request) {
       await prisma.$transaction(async (tx) => {
         await tx.documentRevision.updateMany({
           where: { documentId: target.documentId, status: 'PUBLISHED' },
-          data: { status: 'DRAFT' },
+          data: { status: 'SUPERSEDED' },
         });
         await tx.documentRevision.update({
           where: { id: target.id },
