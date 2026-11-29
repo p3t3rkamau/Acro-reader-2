@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canManageLicensing } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -26,6 +27,8 @@ export async function DELETE(_request: Request, context: Context) {
   if (result.count !== 1) {
     return NextResponse.json({ error: 'An active licence was not found.' }, { status: 404 });
   }
+
+  await recordAuditEvent({ actor: { id: session.user.id, email: session.user.email, role: session.user.role }, action: 'LICENCE_REVOKED', entityType: 'organization_entitlement', entityId: entitlementId, summary: 'Organisation licence revoked.', metadata: { organizationId } });
 
   return NextResponse.json({ success: true });
 }
