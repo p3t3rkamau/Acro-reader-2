@@ -47,7 +47,7 @@ Run every check against a dedicated Preview deployment and a non-production Neon
 
 ## Audit history
 - [ ] Upload, publish, unpublish, metadata update, archive, restore and permanent deletion are recorded.
-- [ ] Viewer, organisation, membership, invitation, licence and document-grant changes are recorded.
+- [ ] Viewer, organisation, membership, invitation creation/acceptance/revocation, licence and document-grant changes are recorded.
 - [ ] Events identify actor, action, entity and UTC timestamp.
 - [ ] Audit API is administrator-only and UI works on desktop/mobile.
 - [ ] Review server logs for audit writer failures; application audit is not a substitute for external immutable logging.
