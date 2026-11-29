@@ -45,7 +45,9 @@ export async function enforceAuthRateLimit(
   email: string,
   options: { ipLimit?: number; emailLimit?: number; windowMs?: number } = {},
 ): Promise<RateLimitResult> {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  // Prefer the platform-provided client IP header; avoid trusting the first
+  // forwarded value, which can be supplied by the original caller.
   const ip = request.headers.get('x-real-ip')?.trim() || forwarded || 'unknown';
   const windowMs = options.windowMs ?? 60 * 60 * 1000;
 
