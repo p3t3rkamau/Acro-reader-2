@@ -27,7 +27,9 @@ export default function ViewerLoginForm() {
         return;
       }
 
-      window.location.assign('/');
+      const requested = new URLSearchParams(window.location.search).get('returnTo');
+      const destination = requested?.startsWith('/') && !requested.startsWith('//') ? requested : '/';
+      window.location.assign(destination);
     } catch {
       setError('Sign in failed. Please try again.');
     } finally {
