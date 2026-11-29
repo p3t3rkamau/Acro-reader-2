@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canManageLicensing } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -18,6 +19,8 @@ async function authorize(organizationId: string) {
 
 export async function POST(request: Request, context: Context) {
   const { organizationId, entitlementId } = await context.params;
+  const session = await getViewerSession();
+  const session = await getViewerSession();
   if (!await authorize(organizationId)) {
     return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
   }
@@ -37,10 +40,8 @@ export async function POST(request: Request, context: Context) {
   if (!document) return NextResponse.json({ error: 'Document not found.' }, { status: 404 });
 
   try {
-    await prisma.documentEntitlement.createMany({
-      data: [{ entitlementId, documentId: document.id }],
-      skipDuplicates: true,
-    });
+    const result = await prisma.documentEntitlement.createMany({ data: [{ entitlementId, documentId: document.id }], skipDuplicates: true });
+    if (result.count) await recordAuditEvent({ actor: { id: session?.user.id, email: session?.user.email, role: session?.user.role }, action: 'DOCUMENT_GRANT_ADDED', entityType: 'document_entitlement', entityId: entitlementId, summary: 'Document-level licence exception added.', metadata: { organizationId, documentId: document.id } });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[AcroReader] Document licence grant failed:', error);
@@ -63,9 +64,8 @@ export async function DELETE(request: Request, context: Context) {
   });
   if (!entitlement) return NextResponse.json({ error: 'Licence not found.' }, { status: 404 });
 
-  await prisma.documentEntitlement.deleteMany({
-    where: { entitlementId, documentId: parsed.data.documentId },
-  });
+  const result = await prisma.documentEntitlement.deleteMany({ where: { entitlementId, documentId: parsed.data.documentId } });
+  if (result.count) await recordAuditEvent({ actor: { id: session?.user.id, email: session?.user.email, role: session?.user.role }, action: 'DOCUMENT_GRANT_REMOVED', entityType: 'document_entitlement', entityId: entitlementId, summary: 'Document-level licence exception removed.', metadata: { organizationId, documentId: parsed.data.documentId } });
 
   return NextResponse.json({ success: true });
 }
