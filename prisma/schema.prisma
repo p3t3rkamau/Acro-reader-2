@@ -69,6 +69,7 @@ model User {
   uploadedRevisions DocumentRevision[] @relation("RevisionUploader")
   emailVerificationTokens EmailVerificationToken[]
   sentInvitations   OrganizationInvitation[] @relation("InvitationInviter")
+  auditEvents       AuditEvent[]
 
   @@map("users")
 }
@@ -387,4 +388,25 @@ model AuthRateLimitBucket {
 
   @@index([expiresAt])
   @@map("auth_rate_limit_buckets")
+}
+
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorEmail  String?
+  actorRole   String?
+  action      String
+  entityType  String
+  entityId    String?
+  summary     String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("audit_events")
 }
