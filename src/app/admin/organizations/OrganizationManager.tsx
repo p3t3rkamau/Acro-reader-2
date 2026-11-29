@@ -76,8 +76,6 @@ export default function OrganizationManager() {
   const [organizationSlug, setOrganizationSlug] = useState('');
   const [organizationDescription, setOrganizationDescription] = useState('');
 
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<'ADMIN' | 'EDITOR' | 'VIEWER'>('VIEWER');
   const [selectedVariants, setSelectedVariants] = useState<string[]>([]);
   const [documentOnly, setDocumentOnly] = useState(false);
   const [startsAt, setStartsAt] = useState('');
@@ -199,15 +197,6 @@ export default function OrganizationManager() {
       await loadOrganizationDetails(selectedId);
     }, 'Membership updated.');
 
-  const sendInvitation = () => run(async () => {
-    await api(`/api/organizations/${selectedId}/invitations`, {
-      method: 'POST',
-      body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
-    });
-    setInviteEmail('');
-    await loadOrganizationDetails(selectedId);
-  }, 'Invitation email sent.');
-
   const createLicence = () => run(async () => {
     if (!documentOnly && selectedVariants.length === 0) throw new Error('Select at least one aircraft variant, or choose a document-only licence.');
     await api(`/api/organizations/${selectedId}/entitlements`, {
@@ -317,13 +306,8 @@ export default function OrganizationManager() {
               </table>
             </div>}
 
-            <h3>Invite a member</h3>
-            <p>Email invitations require your Resend sender domain and API key to be configured.</p>
-            <div className={styles.formGrid}>
-              <label>Email address<input type="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="person@company.com" /></label>
-              <label>Organisation role<select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as typeof inviteRole)}><option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option><option value="ADMIN">Admin</option></select></label>
-              <button type="button" disabled={busy || !inviteEmail.trim()} onClick={sendInvitation}>Send invitation</button>
-            </div>
+            <h3>Invitations</h3>
+            <p>Invitation creation and acceptance are available through the M2 invitation API. The email-driven invitation screen will be enabled after your sending domain and Resend configuration are ready. Existing memberships can be managed above.</p>
 
             <h3>Aircraft licences</h3>
             <p>An aircraft licence automatically covers all published documents linked to its selected variants.</p>
