@@ -45,7 +45,7 @@ async function verifyPdfHeader(url: string, token: string): Promise<void> {
   }
 }
 
-export async function registerPublicDocument(input: unknown) {
+export async function registerPublicDocument(input: unknown, uploadedById?: string | null) {
   const parsed = uploadSchema.safeParse(input);
   if (!parsed.success) {
     console.error('[AcroReader] Invalid document metadata:', parsed.error.flatten());
@@ -159,8 +159,8 @@ export async function registerPublicDocument(input: unknown) {
     });
 
     // A document has one current published revision. Publishing a replacement
-    // automatically moves the former live revision back to DRAFT; its PDF and
-    // publication timestamp remain available for review or republishing.
+    // automatically marks the former live revision SUPERSEDED; its PDF and
+    // publication timestamp remain available in the revision history.
     if (data.publicationStatus === 'PUBLISHED') {
       await tx.documentRevision.updateMany({
         where: { documentId: document.id, status: 'PUBLISHED' },
@@ -171,6 +171,7 @@ export async function registerPublicDocument(input: unknown) {
     return tx.documentRevision.create({
       data: {
         documentId: document.id,
+        uploadedById: uploadedById ?? null,
         revision: data.revision,
         effectiveDate,
         status: data.publicationStatus,
