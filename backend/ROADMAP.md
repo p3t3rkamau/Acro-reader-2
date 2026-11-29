@@ -165,7 +165,7 @@ Acceptance: catalogue and existing reader work end-to-end against the new backen
 Acceptance: routine administration is available in the UI and important actions are visible in the audit history.
 
 ### M8 — Verification and production
-- [x] Add an unauthenticated API/PDF access smoke-test script using Node's built-in test runner.
+- [ ] Add an unauthenticated API/PDF access smoke-test script using Node's built-in test runner.
 - [ ] Typecheck and production build on the complete M7/M8 branch.
 - [ ] Automated tests for authentication, organisation membership, aircraft/document entitlements, expiry, revocation and archive state.
 - [ ] Desktop/tablet/mobile tests.
