@@ -69,3 +69,28 @@ export async function sendVerificationEmail(email: string, name: string | null, 
     text: `Verify your AcroReader email address: ${link}\n\nThis link expires in 30 minutes and can only be used once.`,
   });
 }
+
+
+export async function sendOrganizationInvitationEmail(
+  email: string,
+  organizationName: string,
+  role: string,
+  inviterName: string | null,
+  token: string,
+) {
+  assertEmailConfigured();
+  const appUrl = requiredEnv('APP_URL').replace(/\/$/, '');
+  const inviteUrl = new URL('/invitations/accept', appUrl);
+  inviteUrl.searchParams.set('token', token);
+  const safeOrganization = escapeHtml(organizationName);
+  const safeRole = escapeHtml(role.toLowerCase());
+  const inviter = inviterName ? `<p>${escapeHtml(inviterName)} invited you to join this organisation.</p>` : '';
+  const link = inviteUrl.toString();
+
+  await sendEmail({
+    to: email,
+    subject: `Invitation to join ${organizationName} on AcroReader`,
+    html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#172033"><h2>Organisation invitation</h2>${inviter}<p>You have been invited to join <strong>${safeOrganization}</strong> as ${safeRole}.</p><p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#142d4e;color:#fff;text-decoration:none;border-radius:6px">Review invitation</a></p><p>This invitation expires in 7 days. Sign in with the invited email address to accept it.</p></div>`,
+    text: `You have been invited to join ${organizationName} as ${role}. Sign in with this email address and open: ${link}\n\nThis invitation expires in 7 days.`,
+  });
+}
