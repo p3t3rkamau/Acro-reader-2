@@ -108,3 +108,22 @@
 .helpPanel p { margin:5px 0 0; color:#718596; font-size:11px; line-height:1.6; }
 @media(max-width:900px) { .adminApp { grid-template-columns:210px minmax(0,1fr); }.dashboardMain { padding:30px 24px 44px; }.topbar { padding:0 24px; } }
 @media(max-width:680px) { .adminApp { grid-template-columns:1fr; }.sidebar { position:static; height:auto; padding:15px; }.sidebarBrand { padding:0 6px 14px; }.navLabel,.sidebarFooter { display:none; }.navigation { display:flex; flex-wrap:wrap; gap:5px; }.navLink,.navActive { min-height:38px; padding:0 10px; font-size:11px; }.navIcon { display:none; }.topbar { height:54px; padding:0 16px; }.dashboardMain { padding:26px 16px 38px; }.pageHeading { display:block; }.adminBadge { width:max-content; }.formGrid { grid-template-columns:1fr; }.fullWidth { grid-column:auto; }.adminFooter { padding:16px; }.workspaceGrid { grid-template-columns:1fr; }.welcomePanel { padding:24px; }.welcomeSymbol { display:none; } }
+
+
+/* M3 organisation and licensing workspace */
+.tableWrap { width:100%; overflow-x:auto; margin:12px 0 24px; }
+.adminTable { width:100%; border-collapse:collapse; font-size:12px; }
+.adminTable th,.adminTable td { padding:12px 10px; border-bottom:1px solid #e9eef2; text-align:left; vertical-align:middle; }
+.adminTable th { color:#718295; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.adminTable td { color:#344b5f; }
+.adminTable td small,.entitlementCard small { display:block; margin-top:4px; color:#8292a0; }
+.adminTable select { max-width:150px; padding:7px; border:1px solid #d7e0e7; border-radius:6px; background:#fff; color:#344b5f; font:inherit; }
+.variantChoices { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:8px; }
+.variantChoices label { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:550; }
+.variantChoices input { width:15px; min-height:15px; }
+.entitlementCard { margin-top:14px; padding:16px; border:1px solid #e0e7ed; border-radius:9px; background:#fbfcfd; }
+.entitlementCard>div:first-child { display:flex; justify-content:space-between; gap:12px; }
+.entitlementCard p { color:#65798a; font-size:12px; }
+.entitlementCard button { margin-top:8px; }
+.grantRow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-top:1px solid #e8edf1; font-size:12px; }
+@media(max-width:680px) { .adminTable { min-width:620px; }.entitlementCard>div:first-child { display:block; }.grantRow { align-items:flex-start; flex-direction:column; } }
