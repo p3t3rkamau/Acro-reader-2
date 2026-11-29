@@ -56,10 +56,14 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
     return NextResponse.json({ error: 'The requested document is unavailable.' }, { status: 404 });
   }
 
-  // Global administrators retain their existing management/preview access.
-  // Viewers must have an active organisation membership and an in-date
-  // aircraft-variant entitlement or an explicit document-level grant.
+  // Global administrators retain their management/preview access during
+  // legacy migration. Viewer delivery must never fall back to a public Blob:
+  // a public URL remains readable even if this route checks entitlements.
   if (session.user.role !== 'ADMIN') {
+    if (revision.storageVisibility !== 'PRIVATE') {
+      return NextResponse.json({ error: 'This document is not available through protected storage.' }, { status: 404 });
+    }
+
     const allowed = await canUserAccessDocument(session.user.id, documentId);
     if (!allowed) {
       return NextResponse.json({ error: 'You are not licensed to access this document.' }, { status: 403 });
