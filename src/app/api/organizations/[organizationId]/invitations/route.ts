@@ -25,8 +25,10 @@ export async function POST(request: Request, context: Context) {
 
   const email = parsed.data.email.toLowerCase();
   try {
-    const isGlobalAdmin = session.user.role === 'ADMIN';
-    if (!isGlobalAdmin) {
+    if (session.user.role !== 'VIEWER') {
+      return NextResponse.json({ error: 'An organisation member account is required to invite users.' }, { status: 403 });
+    }
+    {
       const membership = await prisma.organizationMember.findFirst({
         where: {
           organizationId,
