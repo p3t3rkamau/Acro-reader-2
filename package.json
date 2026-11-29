@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/copy-pdfjs.mjs",
     "copy-pdfjs": "node scripts/copy-pdfjs.mjs",
-    "admin:hash": "node scripts/hash-admin-password.mjs"
+    "admin:hash": "node scripts/hash-admin-password.mjs",
+    "test:security": "node --test tests/security-smoke.test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-neon": "^7.10.1",
