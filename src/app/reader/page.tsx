@@ -13,7 +13,12 @@ export default async function ReaderPage({ searchParams }: Props) {
   // are served only through our authenticated same-origin endpoint.
   if (url?.includes('/api/documents/')) {
     const session = await getViewerSession();
-    if (!session) redirect('/login');
+    if (!session) {
+      // Preserve the selected manual through sign-in. ViewerLoginForm accepts
+      // only an internal returnTo path, so this cannot become an open redirect.
+      const readerPath = `/reader?${new URLSearchParams({ url }).toString()}`;
+      redirect(`/login?returnTo=${encodeURIComponent(readerPath)}`);
+    }
   }
 
   return <PDFApp />;
