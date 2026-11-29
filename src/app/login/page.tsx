@@ -17,6 +17,7 @@ export default async function ViewerLoginPage() {
         <h1>Sign in to read.</h1>
         <p className={styles.intro}>The catalogue is public. Viewing protected aviation manuals requires an authorised account.</p>
         <ViewerLoginForm />
+        <Link href="/register" className={styles.back}>Create an account</Link>
         <Link href="/" className={styles.back}>← Browse public catalogue</Link>
       </section>
     </main>
