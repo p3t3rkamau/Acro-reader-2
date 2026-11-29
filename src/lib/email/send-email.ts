@@ -38,11 +38,11 @@ export async function sendEmail(input: SendEmailInput) {
   });
 
   if (!response.ok) {
-    const details = await response.text().catch(() => '');
+    await response.text().catch(() => '');
     // Do not log API keys, raw verification tokens or full request payloads.
     console.error('[AcroReader] Transactional email provider rejected the message:', {
       status: response.status,
-      details: details.slice(0, 500),
+      // Provider response bodies are intentionally not logged; keep message data private.
     });
     throw new Error('The verification email could not be sent.');
   }
