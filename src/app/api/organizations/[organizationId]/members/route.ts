@@ -66,7 +66,7 @@ export async function PATCH(request: Request, context: Context) {
 
   const target = await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId: parsed.data.userId } },
-    select: { id: true, role: true, status: true },
+    select: { id: true, userId: true, role: true, status: true },
   });
   if (!target) return NextResponse.json({ error: 'Membership not found.' }, { status: 404 });
 
