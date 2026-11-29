@@ -72,6 +72,9 @@ export default function OrganizationManager() {
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [ownerUserId, setOwnerUserId] = useState('');
+  const [organizationName, setOrganizationName] = useState('');
+  const [organizationSlug, setOrganizationSlug] = useState('');
+  const [organizationDescription, setOrganizationDescription] = useState('');
 
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<'ADMIN' | 'EDITOR' | 'VIEWER'>('VIEWER');
@@ -123,6 +126,13 @@ export default function OrganizationManager() {
     return () => { alive = false; };
   }, []);
 
+  useEffect(() => {
+    if (!selectedOrganization) return;
+    setOrganizationName(selectedOrganization.name);
+    setOrganizationSlug(selectedOrganization.slug);
+    setOrganizationDescription(selectedOrganization.description ?? '');
+  }, [selectedOrganization]);
+
   const loadOrganizationDetails = useCallback(async (organizationId: string) => {
     if (!organizationId) {
       setMembers([]);
@@ -170,6 +180,15 @@ export default function OrganizationManager() {
     setDescription('');
     setOwnerUserId('');
   }, 'Organisation created and its initial owner assigned.');
+
+  const updateOrganization = () => run(async () => {
+    if (!selectedId) return;
+    await api('/api/admin/organizations', {
+      method: 'PATCH',
+      body: JSON.stringify({ id: selectedId, name: organizationName, slug: organizationSlug, description: organizationDescription }),
+    });
+    await loadOrganizations();
+  }, 'Organisation details saved.');
 
   const updateMember = (userId: string, patch: { role?: string; status?: string }) =>
     run(async () => {
@@ -273,7 +292,14 @@ export default function OrganizationManager() {
             </label>
           </div>
           {selectedOrganization && <>
-            <p>{selectedOrganization.description || 'No description provided.'} · {members.length} memberships · {entitlements.length} licences</p>
+            <p>{members.length} memberships · {entitlements.length} licences</p>
+            <h3>Organisation details</h3>
+            <div className={styles.formGrid}>
+              <label>Organisation name<input value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} /></label>
+              <label>URL slug<input value={organizationSlug} onChange={(event) => setOrganizationSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} /></label>
+              <label className={styles.fullWidth}>Description<input value={organizationDescription} onChange={(event) => setOrganizationDescription(event.target.value)} /></label>
+              <button type="button" disabled={busy || !organizationName.trim() || !organizationSlug.trim()} onClick={updateOrganization}>Save organisation details</button>
+            </div>
             <h3>Memberships and roles</h3>
             {members.length === 0 ? <p>No members yet.</p> : <div className={styles.tableWrap}>
               <table className={styles.adminTable}>
