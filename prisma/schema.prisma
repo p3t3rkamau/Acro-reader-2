@@ -377,3 +377,14 @@ model DocumentEntitlement {
   @@index([documentId])
   @@map("document_entitlements")
 }
+
+
+model AuthRateLimitBucket {
+  bucketKey       String   @id
+  hits            Int      @default(0)
+  windowStartedAt DateTime
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+  @@map("auth_rate_limit_buckets")
+}
