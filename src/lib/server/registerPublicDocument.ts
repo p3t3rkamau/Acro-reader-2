@@ -164,7 +164,7 @@ export async function registerPublicDocument(input: unknown, uploadedById?: stri
     if (data.publicationStatus === 'PUBLISHED') {
       await tx.documentRevision.updateMany({
         where: { documentId: document.id, status: 'PUBLISHED' },
-        data: { status: 'DRAFT' },
+        data: { status: 'SUPERSEDED' },
       });
     }
 
