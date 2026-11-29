@@ -20,7 +20,6 @@ async function authorize(organizationId: string) {
 export async function POST(request: Request, context: Context) {
   const { organizationId, entitlementId } = await context.params;
   const session = await getViewerSession();
-  const session = await getViewerSession();
   if (!await authorize(organizationId)) {
     return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
   }
@@ -51,6 +50,7 @@ export async function POST(request: Request, context: Context) {
 
 export async function DELETE(request: Request, context: Context) {
   const { organizationId, entitlementId } = await context.params;
+  const session = await getViewerSession();
   if (!await authorize(organizationId)) {
     return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
   }
