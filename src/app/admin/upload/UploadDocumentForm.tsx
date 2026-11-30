@@ -27,8 +27,6 @@ type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'verifying' | 'registeri
 
 function createPrivateUploadPath(file: File): string {
   const safeName = file.name
-    .normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(-160);
