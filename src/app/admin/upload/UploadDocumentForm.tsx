@@ -1,5 +1,6 @@
 'use client';
 
+import { upload } from '@vercel/blob/client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import styles from '../admin.module.scss';
@@ -24,35 +25,19 @@ type UploadMetadata = {
 type PendingRegistration = { pathname: string; metadata: UploadMetadata };
 type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'verifying' | 'registering';
 
-function uploadToPrivateBlob(
-  presignedUrl: string,
-  file: File,
-  onProgress: (percentage: number) => void,
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', presignedUrl);
-    xhr.timeout = 15 * 60 * 1000;
-    xhr.setRequestHeader('Content-Type', 'application/pdf');
+function createPrivateUploadPath(file: File): string {
+  const safeName = file.name
+    .normalize('NFKD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(-160);
 
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
-      }
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        onProgress(100);
-        resolve();
-      } else {
-        reject(new Error('Private Blob rejected the PDF upload. Check the store and upload URL configuration.'));
-      }
-    };
-    xhr.onerror = () => reject(new Error('The connection to private Blob storage failed.'));
-    xhr.ontimeout = () => reject(new Error('The upload timed out. Check the storage object before trying again.'));
-    xhr.onabort = () => reject(new Error('The PDF upload was cancelled.'));
-    xhr.send(file);
-  });
+  if (!safeName || !safeName.toLowerCase().endsWith('.pdf')) {
+    throw new Error('Choose a valid PDF filename.');
+  }
+
+  return `acroreader/${crypto.randomUUID()}-${safeName}`;
 }
 
 function getDescendantFolders(
@@ -227,18 +212,17 @@ export default function UploadDocumentForm() {
     setBusy(true);
     setPhase('preparing');
     try {
-      const uploadPlanResponse = await fetch('/api/admin/blob-upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ metadata, fileSize: file.size }),
-      });
-      const uploadPlan = await readJson(uploadPlanResponse);
-      if (!uploadPlanResponse.ok) throw new Error(uploadPlan.error ?? 'Could not prepare the private PDF upload.');
-
+      const pathname = createPrivateUploadPath(file);
       setPhase('uploading');
-      await uploadToPrivateBlob(uploadPlan.presignedUrl, file, setProgress);
+      await upload(pathname, file, {
+        access: 'private',
+        handleUploadUrl: '/api/admin/blob-upload',
+        multipart: true,
+        contentType: 'application/pdf',
+        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
+      });
 
-      const pending = { pathname: uploadPlan.pathname as string, metadata };
+      const pending = { pathname, metadata };
       setPendingRegistration(pending);
       setPhase('verifying');
       await registerUploadedFile(pending);
