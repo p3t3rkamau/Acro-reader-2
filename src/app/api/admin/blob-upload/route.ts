@@ -1,15 +1,22 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { auth } from '../../../../../auth';
 
 export const runtime = 'nodejs';
 
 const MAX_PDF_SIZE = 5 * 1024 * 1024 * 1024;
-const pathnameSchema = z.string()
-  .min(1)
-  .max(500)
-  .regex(/^acroreader\\/[0-9a-f-]{36}-[a-zA-Z0-9._-]{1,160}\\.pdf$/i);
+
+function isAllowedUploadPath(pathname: string): boolean {
+  const [folder, filename, ...extraSegments] = pathname.split('/');
+  if (folder !== 'acroreader' || !filename || extraSegments.length > 0) return false;
+
+  const uuid = filename.slice(0, 36);
+  const safeFilename = filename.slice(37);
+  return filename[36] === '-'
+    && /^[0-9a-f-]{36}$/i.test(uuid)
+    && /^[a-zA-Z0-9._-]{1,160}$/.test(safeFilename)
+    && safeFilename.toLowerCase().endsWith('.pdf');
+}
 
 export async function POST(request: Request) {
   const privateToken = process.env.ACROR_READ_WRITE_TOKEN;
@@ -24,7 +31,7 @@ export async function POST(request: Request) {
       body,
       request,
       token: privateToken,
-      onBeforeGenerateToken: async (pathname) => {
+      onBeforeGenerateToken: async (pathname, _clientPayload, multipart) => {
         // The browser requests a short-lived token only after the admin session
         // is checked here. Completion callbacks are authenticated by handleUpload.
         const session = await auth();
@@ -32,7 +39,10 @@ export async function POST(request: Request) {
           throw new Error('Administrator access required.');
         }
 
-        if (!pathnameSchema.safeParse(pathname).success) {
+        if (!multipart) {
+          throw new Error('Multipart PDF uploads are required.');
+        }
+        if (!isAllowedUploadPath(pathname)) {
           throw new Error('The private PDF upload path is invalid.');
         }
 
@@ -45,9 +55,9 @@ export async function POST(request: Request) {
       },
       onUploadCompleted: async ({ blob }) => {
         // Catalogue registration remains a separate authenticated, idempotent
-        // request after the browser confirms the multipart upload has completed.
+        // request after the browser confirms multipart upload completion.
         // handleUpload verifies the signed completion callback before reaching here.
-        if (!pathnameSchema.safeParse(blob.pathname).success) {
+        if (!isAllowedUploadPath(blob.pathname)) {
           throw new Error('The completed private PDF path is invalid.');
         }
       },
