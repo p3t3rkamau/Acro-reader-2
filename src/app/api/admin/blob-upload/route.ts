@@ -13,7 +13,7 @@ function isAllowedUploadPath(pathname: string): boolean {
   const uuid = filename.slice(0, 36);
   const safeFilename = filename.slice(37);
   return filename[36] === '-'
-    && /^[0-9a-f-]{36}$/i.test(uuid)
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)
     && /^[a-zA-Z0-9._-]{1,160}$/.test(safeFilename)
     && safeFilename.toLowerCase().endsWith('.pdf');
 }
