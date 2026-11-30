@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - feature/m7-admin-audit
+      - feature/m8-release-verification-final
   push:
     branches:
       - feature/m8-release-verification-final
