@@ -57,7 +57,7 @@
 .card { margin-top:20px; padding:24px; border:1px solid #e3e9ef; border-radius:13px; background:#fff; box-shadow:0 3px 12px #18344b06; }
 .card h2,.card h3 { margin-top:0; color:#1b3348; }
 .uploadForm { display:grid; gap:20px; }
-.formGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:end; }
+.formGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:flex-end; }
 .formGrid label { display:grid; gap:8px; color:#344b5f; font-size:12px; font-weight:750; }
 .formGrid input,.formGrid select,.formGrid textarea { width:100%; min-height:43px; box-sizing:border-box; padding:10px 12px; border:1px solid #d7e0e7; border-radius:8px; background:#fff; color:#20384d; font:inherit; font-size:13px; }
 .formGrid input:focus,.formGrid select:focus,.formGrid textarea:focus { outline:3px solid #397d9d20; border-color:#397d9d; }
@@ -127,3 +127,17 @@
 .entitlementCard button { margin-top:8px; }
 .grantRow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-top:1px solid #e8edf1; font-size:12px; }
 @media(max-width:680px) { .adminTable { min-width:620px; }.entitlementCard>div:first-child { display:block; }.grantRow { align-items:flex-start; flex-direction:column; } }
+
+.orgWorkspace { display:grid; gap:20px; }
+.orgWorkspaceIntro,.orgWorkspaceCard { padding:22px 24px; border:1px solid #e2e9ef; border-radius:12px; background:#fff; }
+.orgWorkspaceIntro h2,.orgWorkspaceCard h2,.orgWorkspaceCard h3 { margin:0 0 12px; color:#1b3348; }
+.orgWorkspaceIntro p,.orgWorkspaceMeta { color:#718295; font-size:13px; line-height:1.6; }
+.orgWorkspaceToolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.orgWorkspaceToolbar select { min-width:220px; padding:10px 12px; border:1px solid #d7e0e7; border-radius:8px; background:#fff; color:#20384d; font:inherit; }
+.orgWorkspaceEmpty { padding:28px; border:1px dashed #cbd8e1; border-radius:10px; color:#718295; text-align:center; }
+.orgWorkspaceForm { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:end; }
+.orgWorkspaceForm label { display:grid; gap:7px; color:#344b5f; font-size:12px; font-weight:700; }
+.orgWorkspaceForm input,.orgWorkspaceForm select { width:100%; min-height:42px; box-sizing:border-box; padding:9px 11px; border:1px solid #d7e0e7; border-radius:8px; background:#fff; color:#20384d; font:inherit; }
+.orgWorkspaceForm button { min-height:42px; padding:9px 14px; border:1px solid #173e5b; border-radius:8px; background:#173e5b; color:#fff; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+.orgWorkspaceForm button:disabled { opacity:.55; cursor:not-allowed; }
+@media(max-width:760px) { .orgWorkspaceForm { grid-template-columns:1fr; }.orgWorkspaceToolbar { align-items:stretch; flex-direction:column; }.orgWorkspaceToolbar select { width:100%; } }

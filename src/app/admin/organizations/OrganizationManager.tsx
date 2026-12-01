@@ -73,6 +73,8 @@ export default function OrganizationManager() {
   const [description, setDescription] = useState('');
   const [ownerUserId, setOwnerUserId] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
+  const [memberUserId, setMemberUserId] = useState('');
+  const [memberRole, setMemberRole] = useState<'ADMIN' | 'EDITOR' | 'VIEWER'>('VIEWER');
   const [organizationName, setOrganizationName] = useState('');
   const [organizationSlug, setOrganizationSlug] = useState('');
   const [organizationDescription, setOrganizationDescription] = useState('');
@@ -199,6 +201,12 @@ export default function OrganizationManager() {
       await loadOrganizationDetails(selectedId);
     }, 'Membership updated.');
 
+  const addExistingMember = () => run(async () => {
+    if (!selectedId || !memberUserId) throw new Error('Select a registered viewer first.');
+    await api(`/api/organizations/${selectedId}/members`, { method: 'POST', body: JSON.stringify({ userId: memberUserId, role: memberRole }) });
+    setMemberUserId(''); setMemberRole('VIEWER'); await loadOrganizationDetails(selectedId);
+  }, 'Existing viewer added to the organisation.');
+
   const createLicence = () => run(async () => {
     if (!documentOnly && selectedVariants.length === 0) throw new Error('Select at least one aircraft variant, or choose a document-only licence.');
     await api(`/api/organizations/${selectedId}/entitlements`, {
@@ -310,6 +318,14 @@ export default function OrganizationManager() {
                 </tr>)}</tbody>
               </table>
             </div>}
+
+            <h3>Add an existing viewer</h3>
+            <p>Select an active, verified account already registered in AcroReader. The member is added immediately without an email invitation.</p>
+            <div className={styles.formGrid}>
+              <label>Registered viewer<select value={memberUserId} onChange={(event) => setMemberUserId(event.target.value)}><option value="">Select a viewer</option>{users.filter((user) => !members.some((member) => member.userId === user.id && member.status === 'ACTIVE')).map((user) => <option key={user.id} value={user.id}>{user.name ? `${user.name} — ` : ''}{user.email}</option>)}</select></label>
+              <label>Organisation role<select value={memberRole} onChange={(event) => setMemberRole(event.target.value as typeof memberRole)}><option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option><option value="ADMIN">Organisation admin</option></select></label>
+              <button type="button" disabled={busy || !memberUserId} onClick={addExistingMember}>Add existing viewer</button>
+            </div>
 
             <h3>Invite a member</h3>
             <p>Send a seven-day invitation. The recipient must sign in using the invited email address and accept it.</p>

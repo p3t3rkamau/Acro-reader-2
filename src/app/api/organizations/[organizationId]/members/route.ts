@@ -47,6 +47,33 @@ export async function GET(_request: Request, context: Context) {
   return NextResponse.json({ members });
 }
 
+export async function POST(request: Request, context: Context) {
+  const { organizationId } = await context.params;
+  const access = await authorize(organizationId);
+  if (!access.allowed || !access.session?.user.id) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+  const parsed = z.object({ userId: z.string().min(1), role: z.enum(['ADMIN', 'EDITOR', 'VIEWER']).default('VIEWER') }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Select an existing user and a valid organisation role.' }, { status: 400 });
+  const globalAdmin = access.session.user.role === 'ADMIN';
+  const actorRole = globalAdmin ? 'OWNER' : await prisma.organizationMember.findFirst({ where: { organizationId, userId: access.session.user.id, status: 'ACTIVE' }, select: { role: true } }).then(x => x?.role ?? null);
+  if (!globalAdmin && actorRole !== 'OWNER' && actorRole !== 'ADMIN') return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+  const user = await prisma.user.findFirst({ where: { id: parsed.data.userId, status: 'ACTIVE', emailVerified: { not: null } }, select: { id: true, email: true } });
+  if (!user) return NextResponse.json({ error: 'Choose an active user with a verified email address.' }, { status: 400 });
+  try {
+    const membership = await prisma.$transaction(async tx => {
+      const existing = await tx.organizationMember.findUnique({ where: { organizationId_userId: { organizationId, userId: user.id } }, select: { id: true, status: true } });
+      if (existing?.status === 'ACTIVE') throw new Error('ALREADY_MEMBER');
+      if (existing) return tx.organizationMember.update({ where: { id: existing.id }, data: { role: parsed.data.role, status: 'ACTIVE', joinedAt: new Date() }, select: { id: true, userId: true, role: true, status: true } });
+      return tx.organizationMember.create({ data: { organizationId, userId: user.id, role: parsed.data.role, status: 'ACTIVE' }, select: { id: true, userId: true, role: true, status: true } });
+    });
+    await recordAuditEvent({ actor: { id: access.session.user.id, email: access.session.user.email, role: access.session.user.role }, action: 'MEMBERSHIP_CREATED', entityType: 'organization_membership', entityId: membership.id, summary: 'Existing verified user added directly to an organisation.', metadata: { organizationId, targetUserId: user.id, targetEmail: user.email, role: membership.role } });
+    return NextResponse.json({ success: true, membership }, { status: 201 });
+  } catch (error) {
+    if (error instanceof Error && error.message === 'ALREADY_MEMBER') return NextResponse.json({ error: 'This user is already an active member of the organisation.' }, { status: 409 });
+    console.error('[AcroReader] Direct organisation membership assignment failed:', error);
+    return NextResponse.json({ error: 'Could not add this user to the organisation.' }, { status: 500 });
+  }
+}
+
 export async function PATCH(request: Request, context: Context) {
   const { organizationId } = await context.params;
   const access = await authorize(organizationId);
