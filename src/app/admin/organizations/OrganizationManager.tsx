@@ -72,6 +72,7 @@ export default function OrganizationManager() {
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [ownerUserId, setOwnerUserId] = useState('');
+  const [ownerEmail, setOwnerEmail] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [organizationSlug, setOrganizationSlug] = useState('');
   const [organizationDescription, setOrganizationDescription] = useState('');
@@ -169,7 +170,7 @@ export default function OrganizationManager() {
   const createOrganization = () => run(async () => {
     const result = await api<{ organization: Organization }>('/api/admin/organizations', {
       method: 'POST',
-      body: JSON.stringify({ name, slug, description, ownerUserId }),
+      body: JSON.stringify({ name, slug, description, ...(ownerUserId ? { ownerUserId } : { ownerEmail }) }),
     });
     await loadOrganizations();
     setSelectedId(result.organization.id);
@@ -177,6 +178,7 @@ export default function OrganizationManager() {
     setSlug('');
     setDescription('');
     setOwnerUserId('');
+    setOwnerEmail('');
   }, 'Organisation created and its initial owner assigned.');
 
   const updateOrganization = () => run(async () => {
@@ -255,18 +257,21 @@ export default function OrganizationManager() {
 
       <section className={styles.card}>
         <h2>Create an organisation</h2>
-        <p>Every organisation must start with an active, verified owner account.</p>
+        <p>Assign an existing verified account or invite a new first owner by email. The invitation expires after seven days.</p>
         <div className={styles.formGrid}>
           <label>Organisation name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Example Aviation Ltd" /></label>
           <label>URL slug<input value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} placeholder="example-aviation" /></label>
           <label className={styles.fullWidth}>Description<input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Optional organisation details" /></label>
-          <label className={styles.fullWidth}>Initial owner
-            <select value={ownerUserId} onChange={(event) => setOwnerUserId(event.target.value)}>
-              <option value="">Select an active verified viewer</option>
+          <label className={styles.fullWidth}>Existing owner (optional)
+            <select value={ownerUserId} onChange={(event) => { setOwnerUserId(event.target.value); if (event.target.value) setOwnerEmail(''); }}>
+              <option value="">Invite a new owner by email instead</option>
               {users.map((user) => <option key={user.id} value={user.id}>{user.name ? `${user.name} — ` : ''}{user.email}</option>)}
             </select>
           </label>
-          <button type="button" disabled={busy || !name.trim() || !slug.trim() || !ownerUserId} onClick={createOrganization}>Create organisation</button>
+          <label className={styles.fullWidth}>First owner email
+            <input type="email" value={ownerEmail} disabled={Boolean(ownerUserId)} onChange={(event) => setOwnerEmail(event.target.value)} placeholder="owner@airline.com" />
+          </label>
+          <button type="button" disabled={busy || !name.trim() || !slug.trim() || (!ownerUserId && !ownerEmail.trim())} onClick={createOrganization}>Create organisation</button>
         </div>
       </section>
 
@@ -306,8 +311,18 @@ export default function OrganizationManager() {
               </table>
             </div>}
 
-            <h3>Invitations</h3>
-            <p>Invitation creation and acceptance are available through the M2 invitation API. The email-driven invitation screen will be enabled after your sending domain and Resend configuration are ready. Existing memberships can be managed above.</p>
+            <h3>Invite a member</h3>
+            <p>Send a seven-day invitation. The recipient must sign in using the invited email address and accept it.</p>
+            <div className={styles.formGrid}>
+              <label>Member email<input type="email" id="org-member-email" placeholder="colleague@airline.com" /></label>
+              <label>Organisation role<select id="org-member-role"><option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option><option value="ADMIN">Organisation admin</option></select></label>
+              <button type="button" disabled={busy} onClick={() => {
+                const email = (document.getElementById('org-member-email') as HTMLInputElement | null)?.value.trim();
+                const role = (document.getElementById('org-member-role') as HTMLSelectElement | null)?.value;
+                if (!email || !selectedId) { setError('Enter a member email address.'); return; }
+                void run(async () => { await api(`/api/organizations/${selectedId}/invitations`, { method: 'POST', body: JSON.stringify({ email, role }) }); }, 'Invitation email sent.');
+              }}>Send invitation</button>
+            </div>
 
             <h3>Aircraft licences</h3>
             <p>An aircraft licence automatically covers all published documents linked to its selected variants.</p>

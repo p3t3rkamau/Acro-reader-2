@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getViewerSession } from '@/lib/auth/requireViewer';
-import { canManageLicensing } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
 import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
@@ -15,9 +14,7 @@ export async function DELETE(_request: Request, context: Context) {
   if (!session || !session.user.id) {
     return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   }
-  const allowed = session.user.role === 'ADMIN' ||
-    await canManageLicensing(organizationId, session.user.id);
-  if (!allowed) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+  if (session.user.role !== 'ADMIN') return NextResponse.json({ error: 'Only the global AcroReader administrator can revoke commercial licences.' }, { status: 403 });
 
   const result = await prisma.organizationEntitlement.updateMany({
     where: { id: entitlementId, organizationId, status: 'ACTIVE' },

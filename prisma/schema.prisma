@@ -94,14 +94,15 @@ model OrganizationInvitation {
   email          String
   role           OrganizationRole
   tokenHash      String           @unique
-  invitedById    String
+  invitedById    String?
+  invitedByAdminEmail String?
   expiresAt      DateTime
   acceptedAt     DateTime?
   revokedAt      DateTime?
   createdAt      DateTime         @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  invitedBy    User         @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Restrict)
+  invitedBy    User?        @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: SetNull)
 
   @@index([organizationId, email, expiresAt])
   @@index([invitedById])

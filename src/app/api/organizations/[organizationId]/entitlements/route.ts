@@ -55,9 +55,8 @@ export async function GET(_request: Request, context: Context) {
 
 export async function POST(request: Request, context: Context) {
   const { organizationId } = await context.params;
-  if (!await authorize(organizationId)) {
-    return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
-  }
+  const session = await getViewerSession();
+  if (!session || session.user.role !== 'ADMIN') return NextResponse.json({ error: 'Only the global AcroReader administrator can create commercial licences.' }, { status: 403 });
 
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

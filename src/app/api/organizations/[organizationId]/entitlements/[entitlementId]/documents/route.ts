@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
-import { canManageLicensing } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
 import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
@@ -10,19 +9,10 @@ export const runtime = 'nodejs';
 type Context = { params: Promise<{ organizationId: string; entitlementId: string }> };
 const schema = z.object({ documentId: z.string().min(1) });
 
-async function authorize(organizationId: string) {
-  const session = await getViewerSession();
-  if (!session || !session.user.id) return false;
-  if (session.user.role === 'ADMIN') return true;
-  return canManageLicensing(organizationId, session.user.id);
-}
-
 export async function POST(request: Request, context: Context) {
   const { organizationId, entitlementId } = await context.params;
   const session = await getViewerSession();
-  if (!await authorize(organizationId)) {
-    return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
-  }
+  if (!session || session.user.role !== 'ADMIN') return NextResponse.json({ error: 'Only the global AcroReader administrator can change document licence exceptions.' }, { status: 403 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'A valid document ID is required.' }, { status: 400 });
@@ -51,9 +41,7 @@ export async function POST(request: Request, context: Context) {
 export async function DELETE(request: Request, context: Context) {
   const { organizationId, entitlementId } = await context.params;
   const session = await getViewerSession();
-  if (!await authorize(organizationId)) {
-    return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
-  }
+  if (!session || session.user.role !== 'ADMIN') return NextResponse.json({ error: 'Only the global AcroReader administrator can change document licence exceptions.' }, { status: 403 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'A valid document ID is required.' }, { status: 400 });
