@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from '../admin.module.scss';
+import LicenceOversight from './LicenceOversight';
 
 type User = {
   id: string;
@@ -294,6 +295,7 @@ export default function OrganizationManager() {
             </label>
           </div>
           {selectedOrganization && <>
+            <LicenceOversight organizationId={selectedId} />
             <p>{members.length} memberships · {entitlements.length} licences</p>
             <h3>Organisation details</h3>
             <div className={styles.formGrid}>

@@ -141,3 +141,28 @@
 .orgWorkspaceForm button { min-height:42px; padding:9px 14px; border:1px solid #173e5b; border-radius:8px; background:#173e5b; color:#fff; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
 .orgWorkspaceForm button:disabled { opacity:.55; cursor:not-allowed; }
 @media(max-width:760px) { .orgWorkspaceForm { grid-template-columns:1fr; }.orgWorkspaceToolbar { align-items:stretch; flex-direction:column; }.orgWorkspaceToolbar select { width:100%; } }
+
+
+/* Global licence lifecycle oversight */
+.licenceStats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0 24px; }
+.licenceStats>div { display:grid; gap:5px; padding:15px; border:1px solid #e1e8ee; border-radius:9px; background:#fbfcfd; }
+.licenceStats strong { color:#173e5b; font-size:23px; }
+.licenceStats span,.licenceDates,.licenceOversightHeader small { color:#718295; font-size:11px; }
+.licenceOversightCard { margin:14px 0; padding:17px; border:1px solid #e0e7ed; border-radius:10px; background:#fff; }
+.licenceOversightHeader { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.licenceOversightHeader small { display:block; margin-top:5px; }
+.licenceActive,.licenceExpired,.licenceNeutral { padding:5px 9px; border-radius:20px; font-size:10px; font-weight:800; }
+.licenceActive { background:#eaf7f1; color:#18735e; }
+.licenceExpired { background:#fff1f0; color:#b42318; }
+.licenceNeutral { background:#edf2f6; color:#526a7d; }
+.licenceDates { display:flex; flex-wrap:wrap; gap:8px 20px; margin:13px 0; }
+.licenceActions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.licenceActions button { min-height:34px; padding:7px 11px; border:1px solid #d9e2e9; border-radius:7px; background:#f7f9fb; color:#4f6578; font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.licenceActions button:disabled { opacity:.55; cursor:not-allowed; }
+.licenceActions button.dangerButton { border-color:#c83232; background:#c83232; color:#fff; }
+.licenceWarning { margin:10px 0; color:#9a6516; font-size:12px; }
+.coverageList { display:grid; gap:9px; margin-top:16px; padding:14px; border-radius:8px; background:#f7f9fb; }
+.coverageList>div { display:flex; justify-content:space-between; gap:14px; padding:8px 0; border-bottom:1px solid #e7edf1; font-size:12px; }
+.coverageList small { color:#718295; text-align:right; }
+.licenceHistory { margin-top:30px; padding-top:22px; border-top:1px solid #e5ebf0; }
+@media(max-width:680px) { .licenceStats { grid-template-columns:repeat(2,minmax(0,1fr)); }.licenceOversightHeader { align-items:flex-start; }.coverageList>div { flex-direction:column; }.coverageList small { text-align:left; } }

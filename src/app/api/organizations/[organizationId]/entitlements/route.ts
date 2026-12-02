@@ -50,7 +50,33 @@ export async function GET(_request: Request, context: Context) {
     },
   });
 
-  return NextResponse.json({ entitlements });
+  const coveredDocuments = await Promise.all(entitlements.map(async (entitlement) => {
+    const variantIds = entitlement.variants.map((item) => item.variant.id);
+    const explicitIds = entitlement.documentGrants.map((item) => item.document.id);
+    const documents = await prisma.document.findMany({
+      where: {
+        archivedAt: null,
+        revisions: { some: { status: 'PUBLISHED' } },
+        OR: [
+          ...(variantIds.length ? [{ variants: { some: { variantId: { in: variantIds } } } }] : []),
+          ...(explicitIds.length ? [{ id: { in: explicitIds } }] : []),
+        ],
+      },
+      select: {
+        id: true, title: true, referenceNumber: true,
+        variants: { select: { variantId: true, variant: { select: { name: true } } } },
+      },
+      orderBy: { title: 'asc' },
+    });
+    return [entitlement.id, documents.map((document) => ({
+      id: document.id,
+      title: document.title,
+      referenceNumber: document.referenceNumber,
+      coveredByAircraft: document.variants.some((item) => variantIds.includes(item.variantId)),
+      explicitException: explicitIds.includes(document.id),
+    }))] as const;
+  }));
+  return NextResponse.json({ entitlements, coveredDocuments: Object.fromEntries(coveredDocuments) });
 }
 
 export async function POST(request: Request, context: Context) {
