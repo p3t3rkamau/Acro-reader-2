@@ -63,7 +63,7 @@ export async function GET(_request: Request, context: Context) {
         ],
       },
       select: {
-        id: true, title: true, referenceNumber: true,
+        id: true, title: true, referenceNumber: true, isRestricted: true,
         variants: { select: { variantId: true, variant: { select: { name: true } } } },
       },
       orderBy: { title: 'asc' },
@@ -72,7 +72,7 @@ export async function GET(_request: Request, context: Context) {
       id: document.id,
       title: document.title,
       referenceNumber: document.referenceNumber,
-      coveredByAircraft: document.variants.some((item) => variantIds.includes(item.variantId)),
+      coveredByAircraft: !document.isRestricted && document.variants.some((item) => variantIds.includes(item.variantId)),
       explicitException: explicitIds.includes(document.id),
     }))] as const;
   }));
