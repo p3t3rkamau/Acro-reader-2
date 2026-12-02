@@ -33,10 +33,10 @@ export async function POST(request: Request, context: Context) {
   const globalAdmin = session.user.role === 'ADMIN';
   const email = parsed.data.email.toLowerCase();
   try {
-    if (globalAdmin) {
-      if (parsed.data.role === 'OWNER') return NextResponse.json({ error: 'Use the first-owner invitation flow when creating an organisation.' }, { status: 400 });
-    } else {
-      if (session.user.role !== 'VIEWER' || !(await canManageInvitations(organizationId, session.user.id))) return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
+    // The request schema only permits ADMIN, EDITOR and VIEWER.
+    // OWNER is intentionally reserved for the first-owner invitation flow.
+    if (!globalAdmin && (session.user.role !== 'VIEWER' || !(await canManageInvitations(organizationId, session.user.id)))) {
+      return NextResponse.json({ error: 'Organisation administrator access required.' }, { status: 403 });
     }
     const organization = await prisma.organization.findUnique({ where: { id: organizationId }, select: { id: true, name: true } });
     if (!organization) return NextResponse.json({ error: 'Organisation not found.' }, { status: 404 });
