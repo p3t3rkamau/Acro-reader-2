@@ -38,6 +38,7 @@ export type MembershipStatus = (typeof MembershipStatus)[keyof typeof Membership
 
 export const EntitlementStatus = {
   ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
   REVOKED: 'REVOKED',
   EXPIRED: 'EXPIRED'
 } as const

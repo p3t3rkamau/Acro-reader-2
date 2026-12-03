@@ -123,6 +123,7 @@ export const OrganizationInvitationScalarFieldEnum = {
   role: 'role',
   tokenHash: 'tokenHash',
   invitedById: 'invitedById',
+  invitedByAdminEmail: 'invitedByAdminEmail',
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
