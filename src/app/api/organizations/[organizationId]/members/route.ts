@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canManageOrganization } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -103,6 +104,8 @@ export async function PATCH(request: Request, context: Context) {
     },
     select: { userId: true, role: true, status: true },
   });
+
+  await recordAuditEvent({ actor: { id: access.session.user.id, email: access.session.user.email, role: access.session.user.role }, action: 'MEMBERSHIP_UPDATED', entityType: 'organization_membership', entityId: target.id, summary: 'Organisation membership role or status changed.', metadata: { organizationId, targetUserId: target.userId, previousRole: target.role, previousStatus: target.status, newRole: updated.role, newStatus: updated.status } });
 
   return NextResponse.json({ success: true, membership: updated });
 }

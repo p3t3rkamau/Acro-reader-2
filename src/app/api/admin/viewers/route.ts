@@ -3,6 +3,7 @@ import argon2 from 'argon2';
 import { z } from 'zod';
 import { auth } from '../../../../../auth';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -65,6 +66,8 @@ export async function POST(request: Request) {
       select: { id: true, email: true },
     });
 
+    const actor = await auth();
+    await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'VIEWER_CREATED', entityType: 'user', entityId: user.id, summary: 'Viewer account created by an administrator.', metadata: { email: user.email } });
     return NextResponse.json({ success: true, user }, { status: 201 });
   } catch (error) {
     const code = (error as { code?: string })?.code;
@@ -87,10 +90,11 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    await prisma.user.update({
-      where: { id: parsed.data.id },
-      data: { status: parsed.data.status },
-    });
+    const previous = await prisma.user.findUnique({ where: { id: parsed.data.id }, select: { id: true, status: true, email: true } });
+    if (!previous) return NextResponse.json({ error: 'The account no longer exists.' }, { status: 404 });
+    await prisma.user.update({ where: { id: parsed.data.id }, data: { status: parsed.data.status } });
+    const actor = await auth();
+    await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'VIEWER_STATUS_CHANGED', entityType: 'user', entityId: previous.id, summary: 'Viewer account status changed.', metadata: { email: previous.email, previousStatus: previous.status, newStatus: parsed.data.status } });
     return NextResponse.json({ success: true });
   } catch (error) {
     const code = (error as { code?: string })?.code;

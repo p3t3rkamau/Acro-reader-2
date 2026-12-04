@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '../../../../../auth';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -83,6 +84,8 @@ export async function POST(request: Request) {
       return created;
     });
 
+    const actor = await auth();
+    await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'ORGANIZATION_CREATED', entityType: 'organization', entityId: organization.id, summary: 'Organisation created with its initial owner.', metadata: { name: organization.name, slug: organization.slug, ownerUserId } });
     return NextResponse.json({ success: true, organization }, { status: 201 });
   } catch (error) {
     const code = (error as { code?: string })?.code;
@@ -113,6 +116,8 @@ export async function PATCH(request: Request) {
       },
       select: { id: true, name: true, slug: true, description: true },
     });
+    const actor = await auth();
+    await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'ORGANIZATION_UPDATED', entityType: 'organization', entityId: organization.id, summary: 'Organisation details updated.', metadata: { name: organization.name, slug: organization.slug } });
     return NextResponse.json({ success: true, organization });
   } catch (error) {
     const code = (error as { code?: string })?.code;

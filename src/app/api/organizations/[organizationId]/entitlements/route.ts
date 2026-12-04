@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canManageLicensing } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -104,6 +105,9 @@ export async function POST(request: Request, context: Context) {
         variants: { include: { variant: { select: { id: true, name: true } } } },
       },
     });
+
+    const actor = await getViewerSession();
+    await recordAuditEvent({ actor: { id: actor?.user.id, email: actor?.user.email, role: actor?.user.role }, action: 'LICENCE_CREATED', entityType: 'organization_entitlement', entityId: entitlement.id, summary: 'Aircraft or document licence created.', metadata: { organizationId, variantCount: uniqueVariantIds.length, startsAt: startsAt?.toISOString() ?? null, endsAt: endsAt?.toISOString() ?? null } });
 
     return NextResponse.json({ success: true, entitlement }, { status: 201 });
   } catch (error) {

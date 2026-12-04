@@ -151,21 +151,30 @@ Acceptance: authorised PDF.js requests load incrementally; unauthorised and copi
 
 Acceptance: catalogue and existing reader work end-to-end against the new backend; InDesign internal navigation remains functional.
 
-### M7 — Administration
-- Manage users, organisations, memberships, aircraft entitlements, documents and revisions.
-- Audit important actions.
-- Safe publish/retire workflows.
+### M7 — Administration and audit management
+- [x] Global administrator viewer creation and account suspension/reactivation.
+- [x] Organisation creation and editing, with an active verified initial owner.
+- [x] Organisation membership role/status management and final-owner protection.
+- [x] Aircraft-variant licensing with optional start/end dates, expiry evaluation and immediate revocation.
+- [x] Explicit document-level licence exceptions and grant removal.
+- [x] Document metadata, revision publishing, superseding, unpublishing, archiving, restoring and guarded permanent deletion.
+- [x] Append-only application audit events for viewer, organisation, membership, licence, invitation, upload, revision, archive/restore and document metadata actions.
+- [x] Administrator audit-history page and paginated, admin-only audit API.
+- [ ] Verify audit coverage and actor attribution in Preview; audit writer currently logs failures without failing the business operation.
 
-Acceptance: routine operations can be performed through the admin UI.
+Acceptance: routine administration is available in the UI and important actions are visible in the audit history.
 
 ### M8 — Verification and production
-- Typecheck/build, unit/integration/e2e tests.
-- Desktop/tablet/mobile tests.
-- InDesign links/actions, search, annotations, zoom, gestures and large PDFs.
-- Access-control and range-request security tests.
-- Backup/restore rehearsal and production environment checklist.
+- [ ] Add an unauthenticated API/PDF access smoke-test script using Node's built-in test runner.
+- [ ] Typecheck and production build on the complete M7/M8 branch.
+- [ ] Automated tests for authentication, organisation membership, aircraft/document entitlements, expiry, revocation and archive state.
+- [ ] Desktop/tablet/mobile tests.
+- [ ] InDesign links/actions, search, annotations, zoom, gestures and large PDFs.
+- [ ] Authenticated GET/HEAD and byte-range tests, including 206/416 and required headers.
+- [ ] Backup and restore rehearsal on a non-production Neon branch.
+- [ ] Production environment/secrets review and controlled rollout approval.
 
-Acceptance: release checklist passed and production rollout approved.
+Acceptance: release checklist passed, backup/restore verified, and production rollout explicitly approved.
 
 ## Working rules
 

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { hashOneTimeToken } from '@/lib/auth/tokens';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
         });
       }
 
-      return true;
+      return { invitationId: invitation.id, organizationId: invitation.organizationId, role: invitation.role };
     });
 
     if (!accepted) {
@@ -101,6 +102,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
+    await recordAuditEvent({ actor: { id: session.user.id, email: session.user.email, role: session.user.role }, action: 'INVITATION_ACCEPTED', entityType: 'organization_invitation', entityId: accepted.invitationId, summary: 'Verified user accepted an organisation invitation.', metadata: { organizationId: accepted.organizationId, role: accepted.role } });
     return NextResponse.json({ success: true, message: 'You have joined the organisation.' });
   } catch (error) {
     console.error('[AcroReader] Invitation acceptance failed:', error);

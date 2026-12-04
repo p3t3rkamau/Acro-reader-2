@@ -5,6 +5,7 @@ import { enforceAuthRateLimit } from '@/lib/auth/rate-limit';
 import { createOneTimeToken } from '@/lib/auth/tokens';
 import { prisma } from '@/lib/db/prisma';
 import { assertEmailConfigured, sendOrganizationInvitationEmail } from '@/lib/email/send-email';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -103,7 +104,7 @@ export async function POST(request: Request, context: Context) {
     const token = createOneTimeToken(7 * 24 * 60);
     const inviterName = session.user.name ?? null;
 
-    await prisma.$transaction(async (tx) => {
+    const invitation = await prisma.$transaction(async (tx) => {
       await tx.organizationInvitation.updateMany({
         where: {
           organizationId,
@@ -113,7 +114,7 @@ export async function POST(request: Request, context: Context) {
         },
         data: { revokedAt: new Date() },
       });
-      await tx.organizationInvitation.create({
+      return tx.organizationInvitation.create({
         data: {
           organizationId,
           email,
@@ -132,6 +133,7 @@ export async function POST(request: Request, context: Context) {
       inviterName,
       token.token,
     );
+    await recordAuditEvent({ actor: { id: session.user.id, email: session.user.email, role: session.user.role }, action: 'INVITATION_CREATED', entityType: 'organization_invitation', entityId: invitation.id, summary: 'Organisation invitation created and email sent.', metadata: { organizationId, invitedEmail: email, invitedRole: parsed.data.role } });
 
     return NextResponse.json({ success: true, message: 'Invitation email sent.' }, { status: 201 });
   } catch (error) {

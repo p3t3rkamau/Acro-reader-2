@@ -3,6 +3,7 @@ import { del, head } from '@vercel/blob';
 import { z } from 'zod';
 import { auth } from '../../../../../auth';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -91,6 +92,7 @@ const deleteSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
+  const actor = await auth();
   if (!await isAdmin()) return NextResponse.json({ error: 'Administrator access required.' }, { status: 401 });
 
   const input: unknown = await request.json();
@@ -118,6 +120,7 @@ export async function PATCH(request: Request) {
         });
       });
 
+      await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'REVISION_PUBLISHED', entityType: 'document_revision', entityId: target.id, summary: 'Draft revision published; previous published revision superseded.', metadata: { documentId: target.documentId } });
       return NextResponse.json({ success: true });
     } catch (error) {
       console.error('[AcroReader] Publishing draft revision failed:', error);
@@ -143,17 +146,20 @@ export async function PATCH(request: Request) {
         if (result.count === 0) {
           return NextResponse.json({ error: 'This document has no published or historical revision to move to draft.' }, { status: 409 });
         }
+        await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'DOCUMENT_UNPUBLISHED', entityType: 'document', entityId: documentId, summary: 'Published and historical revisions moved back to draft.', metadata: { changedRevisions: result.count } });
         return NextResponse.json({ success: true, changed: result.count });
       }
 
       if (action === 'archive-document') {
         if (document.archivedAt) return NextResponse.json({ success: true, alreadyArchived: true });
         await prisma.document.update({ where: { id: documentId }, data: { archivedAt: new Date() } });
+        await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'DOCUMENT_ARCHIVED', entityType: 'document', entityId: documentId, summary: 'Document archived and removed from viewer access.' });
         return NextResponse.json({ success: true });
       }
 
       if (!document.archivedAt) return NextResponse.json({ success: true, alreadyActive: true });
       await prisma.document.update({ where: { id: documentId }, data: { archivedAt: null } });
+      await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'DOCUMENT_RESTORED', entityType: 'document', entityId: documentId, summary: 'Archived document restored.' });
       return NextResponse.json({ success: true });
     } catch (error) {
       console.error('[AcroReader] Document state change failed:', error);
@@ -205,6 +211,7 @@ export async function PATCH(request: Request) {
       });
     });
 
+    await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'DOCUMENT_METADATA_UPDATED', entityType: 'document', entityId: data.documentId, summary: 'Document title, reference, description, folder, aircraft applicability or restriction settings updated.' });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[AcroReader] Document metadata update failed:', error);
@@ -274,6 +281,8 @@ export async function DELETE(request: Request) {
 
     // DocumentRevision and join records are configured to cascade with Document.
     await prisma.document.delete({ where: { id: documentId } });
+    const actor = await auth();
+    await recordAuditEvent({ actor: { id: actor?.user?.id, email: actor?.user?.email, role: actor?.user?.role }, action: 'DOCUMENT_PERMANENTLY_DELETED', entityType: 'document', entityId: documentId, summary: 'Document and verified private revision files permanently deleted.', metadata: { title: document.title, deletedFiles: paths.length } });
 
     return NextResponse.json({ success: true, deletedFiles: paths.length });
   } catch (error) {

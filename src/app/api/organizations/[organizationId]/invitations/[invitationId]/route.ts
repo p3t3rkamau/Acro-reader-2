@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { prisma } from '@/lib/db/prisma';
+import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
 
@@ -44,5 +45,6 @@ export async function DELETE(_request: Request, context: Context) {
     return NextResponse.json({ error: 'The pending invitation was not found.' }, { status: 404 });
   }
 
+  await recordAuditEvent({ actor: { id: session.user.id, email: session.user.email, role: session.user.role }, action: 'INVITATION_REVOKED', entityType: 'organization_invitation', entityId: invitationId, summary: 'Pending organisation invitation revoked.', metadata: { organizationId } });
   return NextResponse.json({ success: true });
 }
