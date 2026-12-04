@@ -52,6 +52,8 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  EmailVerificationToken: 'EmailVerificationToken',
+  OrganizationInvitation: 'OrganizationInvitation',
   Account: 'Account',
   Session: 'Session',
   VerificationToken: 'VerificationToken',
@@ -66,7 +68,8 @@ export const ModelName = {
   DocumentCategory: 'DocumentCategory',
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
-  DocumentEntitlement: 'DocumentEntitlement'
+  DocumentEntitlement: 'DocumentEntitlement',
+  AuthRateLimitBucket: 'AuthRateLimitBucket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -98,6 +101,34 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const EmailVerificationTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailVerificationTokenScalarFieldEnum = (typeof EmailVerificationTokenScalarFieldEnum)[keyof typeof EmailVerificationTokenScalarFieldEnum]
+
+
+export const OrganizationInvitationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  email: 'email',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  invitedById: 'invitedById',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type OrganizationInvitationScalarFieldEnum = (typeof OrganizationInvitationScalarFieldEnum)[keyof typeof OrganizationInvitationScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {
@@ -305,6 +336,16 @@ export const DocumentEntitlementScalarFieldEnum = {
 } as const
 
 export type DocumentEntitlementScalarFieldEnum = (typeof DocumentEntitlementScalarFieldEnum)[keyof typeof DocumentEntitlementScalarFieldEnum]
+
+
+export const AuthRateLimitBucketScalarFieldEnum = {
+  bucketKey: 'bucketKey',
+  hits: 'hits',
+  windowStartedAt: 'windowStartedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AuthRateLimitBucketScalarFieldEnum = (typeof AuthRateLimitBucketScalarFieldEnum)[keyof typeof AuthRateLimitBucketScalarFieldEnum]
 
 
 export const SortOrder = {
