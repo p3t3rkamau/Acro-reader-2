@@ -23,7 +23,10 @@ Configure both variables for the required Vercel environments (Development, Prev
 
 ## How the application uses the stores
 
-- New uploads use a 15-minute signed PUT URL scoped to one pathname, the PDF content type and a 5 GB maximum. The browser sends the file directly to the private store; the Vercel Function does not receive the PDF body.
+- New uploads use Vercel Blob client uploads with multipart transfer enabled. The browser sends PDF parts directly to the private store; the Vercel Function only authorises the upload and handles the signed completion callback, so the PDF body never passes through the function.
+- The upload token is issued only after an active administrator session is confirmed. It is scoped to a unique `acroreader/` PDF pathname, `application/pdf`, a 5 GB maximum and a 15-minute expiry.
+- Multipart uploads retry failed parts rather than restarting the entire PDF transfer. The UI reports upload progress, then independently verifies the private Blob metadata and PDF header before creating the revision in Neon.
+- Local development can upload to Blob, but Vercel's completion callback cannot reach `localhost`; test the complete callback flow on a deployed Preview URL or configure a secure HTTPS tunnel for local development.
 - The upload registration service independently checks the private Blob metadata and PDF header before saving the revision. New revisions are marked `PRIVATE` in Neon.
 - The public catalogue contains only same-origin reader URLs, never direct Blob URLs.
 - The PDF endpoint requires an authorised viewer session and forwards HTTP Range requests to Blob.
