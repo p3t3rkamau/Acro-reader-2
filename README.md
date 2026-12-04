@@ -51,3 +51,19 @@ The server-rendered aircraft catalogue reads document metadata from the dedicate
 
 The initial Prisma schema and migration are in place. The catalogue service does not expose storage paths or PDF URLs. Connecting catalogue documents to the PDF reader requires the separate authenticated, entitlement-aware, HTTP range-capable file-delivery endpoint described in `backend/ARCHITECTURE.md`.
 
+
+
+## M2 authentication branch
+
+The M2 feature branch adds public account registration, single-use email verification, durable database-backed rate limiting, and organisation invitation/acceptance endpoints. Existing administrator-provisioned viewer accounts remain supported and verified as before.
+
+Before enabling registration in a deployment:
+
+1. Apply the additive Prisma migrations on the intended database.
+2. Configure `AUTH_SECRET` (at least 32 characters), `APP_URL`, `RESEND_API_KEY` and `RESEND_FROM_EMAIL` as server-only variables.
+3. Verify the sender domain with Resend before production use.
+4. Set `PUBLIC_REGISTRATION_ENABLED=true` only after email delivery and rate limiting have been tested.
+
+Registration creates an active account with `emailVerified = null`; it does not create an organisation membership or grant access to manuals. A user can sign in only after verification. Organisation invitation acceptance requires a verified signed-in account whose email matches the invitation. Invitations do not grant aircraft/document entitlements.
+
+The Resend integration is isolated behind `src/lib/email/send-email.ts`. Rate-limit identities are HMAC-hashed using `AUTH_SECRET`; raw IP addresses and verification tokens are not stored.

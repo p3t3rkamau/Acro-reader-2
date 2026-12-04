@@ -6,6 +6,7 @@ import styles from '../admin/admin.module.scss';
 
 export default async function ViewerLoginPage() {
   const session = await auth();
+  const registrationEnabled = process.env.PUBLIC_REGISTRATION_ENABLED === 'true';
   if (session?.user?.role === 'ADMIN') redirect('/admin');
   if (session?.user?.role === 'VIEWER') redirect('/');
 
@@ -17,6 +18,8 @@ export default async function ViewerLoginPage() {
         <h1>Sign in to read.</h1>
         <p className={styles.intro}>The catalogue is public. Viewing protected aviation manuals requires an authorised account.</p>
         <ViewerLoginForm />
+        {registrationEnabled && <Link href="/register" className={styles.back}>Create an account</Link>}
+        <Link href="/verify-email?status=invalid" className={styles.back}>Need a new verification email?</Link>
         <Link href="/" className={styles.back}>← Browse public catalogue</Link>
       </section>
     </main>

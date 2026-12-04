@@ -67,8 +67,44 @@ model User {
   accounts          Account[]
   sessions          Session[]
   uploadedRevisions DocumentRevision[] @relation("RevisionUploader")
+  emailVerificationTokens EmailVerificationToken[]
+  sentInvitations   OrganizationInvitation[] @relation("InvitationInviter")
 
   @@map("users")
+}
+
+model EmailVerificationToken {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("email_verification_tokens")
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(cuid())
+  organizationId String
+  email          String
+  role           OrganizationRole
+  tokenHash      String           @unique
+  invitedById    String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email, expiresAt])
+  @@index([invitedById])
+  @@map("organization_invitations")
 }
 
 model Account {
@@ -123,6 +159,7 @@ model Organization {
 
   memberships  OrganizationMember[]
   entitlements OrganizationEntitlement[]
+  invitations  OrganizationInvitation[]
 
   @@map("organizations")
 }
@@ -201,17 +238,17 @@ model AircraftModel {
 }
 
 model AircraftVariant {
-  id              String   @id @default(cuid())
-  modelId         String
-  slug            String
-  name            String
+  id               String   @id @default(cuid())
+  modelId          String
+  slug             String
+  name             String
   // Temporary bridge used to migrate DASH_100 through DASH_400 safely.
-  legacySeriesCode String? @unique
-  description     String?  @db.Text
-  sortOrder       Int      @default(0)
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  legacySeriesCode String?  @unique
+  description      String?  @db.Text
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   model        AircraftModel @relation(fields: [modelId], references: [id], onDelete: Restrict)
   documents    DocumentAircraftVariant[]
@@ -227,8 +264,8 @@ model DocumentAircraftVariant {
   variantId  String
   createdAt  DateTime @default(now())
 
-  document Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  variant  AircraftVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  document Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  variant   AircraftVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
 
   @@id([documentId, variantId])
   @@index([variantId])
@@ -241,7 +278,7 @@ model OrganizationEntitlementVariant {
   createdAt     DateTime @default(now())
 
   entitlement OrganizationEntitlement @relation(fields: [entitlementId], references: [id], onDelete: Cascade)
-  variant      AircraftVariant         @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  variant      AircraftVariant        @relation(fields: [variantId], references: [id], onDelete: Restrict)
 
   @@id([entitlementId, variantId])
   @@index([variantId])
@@ -269,18 +306,18 @@ model DocumentCategory {
 }
 
 model Document {
-  id            String         @id @default(cuid())
+  id              String         @id @default(cuid())
   // Legacy field retained temporarily; new catalogue relationships use variants.
-  aircraftSeries AircraftSeries?
-  categoryId    String
-  slug          String
-  title         String
+  aircraftSeries  AircraftSeries?
+  categoryId      String
+  slug            String
+  title           String
   referenceNumber String?
-  description   String?        @db.Text
-  isRestricted  Boolean        @default(false)
-  archivedAt    DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  description     String?        @db.Text
+  isRestricted    Boolean        @default(false)
+  archivedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   category  DocumentCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   revisions DocumentRevision[]
@@ -295,29 +332,29 @@ model Document {
 }
 
 model DocumentRevision {
-  id               String         @id @default(cuid())
-  documentId       String
-  revision         String
-  effectiveDate    DateTime
-  status           RevisionStatus @default(DRAFT)
-  changeSummary    String?        @db.Text
-  storagePath      String?        @unique
-  fileUrl          String?        @db.Text
-  storageVisibility StorageVisibility @default(PUBLIC)
+  id                     String           @id @default(cuid())
+  documentId             String
+  revision               String
+  effectiveDate          DateTime
+  status                 RevisionStatus   @default(DRAFT)
+  changeSummary          String?          @db.Text
+  storagePath            String?          @unique
+  fileUrl                String?          @db.Text
+  storageVisibility      StorageVisibility @default(PUBLIC)
   legacyPublicStoragePath String?
-  legacyPublicUrl   String?        @db.Text
-  originalFileName String?
-  mimeType         String         @default("application/pdf")
-  sizeBytes        BigInt?
-  checksum         String?
-  uploadedById     String?
-  supersedesId     String?        @unique
-  publishedAt      DateTime?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  legacyPublicUrl        String?          @db.Text
+  originalFileName       String?
+  mimeType               String           @default("application/pdf")
+  sizeBytes              BigInt?
+  checksum               String?
+  uploadedById           String?
+  supersedesId           String?          @unique
+  publishedAt            DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
 
-  document     Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  uploadedBy   User?            @relation("RevisionUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  document     Document          @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  uploadedBy   User?             @relation("RevisionUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
   supersedes   DocumentRevision? @relation("RevisionSupersession", fields: [supersedesId], references: [id], onDelete: SetNull)
   supersededBy DocumentRevision? @relation("RevisionSupersession")
 
@@ -328,10 +365,10 @@ model DocumentRevision {
 }
 
 model DocumentEntitlement {
-  id             String   @id @default(cuid())
-  entitlementId  String
-  documentId     String
-  createdAt      DateTime @default(now())
+  id            String   @id @default(cuid())
+  entitlementId String
+  documentId    String
+  createdAt     DateTime @default(now())
 
   entitlement OrganizationEntitlement @relation(fields: [entitlementId], references: [id], onDelete: Cascade)
   document    Document                @relation(fields: [documentId], references: [id], onDelete: Cascade)
@@ -339,4 +376,15 @@ model DocumentEntitlement {
   @@unique([entitlementId, documentId])
   @@index([documentId])
   @@map("document_entitlements")
+}
+
+
+model AuthRateLimitBucket {
+  bucketKey       String   @id
+  hits            Int      @default(0)
+  windowStartedAt DateTime
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+  @@map("auth_rate_limit_buckets")
 }
