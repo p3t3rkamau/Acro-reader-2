@@ -8,7 +8,7 @@ const sections = [
   { href: '/admin/documents', number: '02', title: 'Document library', description: 'View uploaded PDFs, edit document details, review revisions and publish drafts.', action: 'Manage documents', icon: '▣' },
   { href: '/admin/catalogue', number: '03', title: 'Aircraft & folders', description: 'Organise manufacturers, aircraft models, variants and document folders.', action: 'Manage structure', icon: '▤' },
   { href: '/admin/viewers', number: '04', title: 'Viewer access', description: 'Create authorised accounts and manage who can open protected PDFs.', action: 'Manage viewers', icon: '♙' },
-  { href: '/admin/storage', number: '05', title: 'Private storage', description: 'Review legacy files and migrate public PDFs into protected storage.', action: 'Review storage', icon: '▣' },
+  { href: '/admin/organizations', number: '05', title: 'Organisations & licensing', description: 'Manage aviation customers, memberships, aircraft licences and document exceptions.', action: 'Manage organisations', icon: '▦' },
 ];
 
 export default async function AdminDashboardPage() {

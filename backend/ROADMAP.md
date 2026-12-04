@@ -105,12 +105,26 @@ Confirmed decisions:
 Acceptance: a user can register, verify and sign in; an invited user can accept an invitation only with the matching verified email; suspended/unverified users are denied; no account receives manual access without membership and entitlement checks.
 
 ### M3 — Organisations and licensing
-- Organisation and membership models.
-- Organisation roles.
-- Aircraft-series entitlements, optional document-level restrictions, effective dates, expiry and revocation.
-- Central server-side permission service.
 
-Acceptance: test users can access only the aircraft series/documents licensed to their active organisation.
+Implementation on `feature/m3-organisations-licensing`:
+- [x] Global administrator can create and edit organisations; creation requires an active, verified initial OWNER.
+- [x] Organisation membership listing and role/status management (OWNER, ADMIN, EDITOR, VIEWER; ACTIVE, SUSPENDED, REVOKED).
+- [x] Existing M2 invitation flow creates membership only after matching verified-email acceptance.
+- [x] Aircraft-variant entitlements with optional start and end dates.
+- [x] Revocation immediately blocks access on the next PDF request.
+- [x] Document-level grants can be attached to an active organisation entitlement, including document-only entitlements.
+- [x] Restricted documents require an explicit document grant even if the organisation holds an aircraft-series entitlement.
+- [x] Central server-side document permission service checks active user, active membership, entitlement dates/status, document archive state and published revision.
+- [x] Every PDF GET/HEAD/range request passes through the same entitlement check; PDF.js and its reader contract are unchanged.
+- [x] One document can be linked to multiple aircraft variants. The catalogue service already renders that single document record in each linked variant folder.
+- [ ] Automated authorization tests and manual multi-organisation/expiry/revocation verification.
+- [ ] Owner/admin self-service management UI and role-specific document operations are extended in later administration work.
+
+**Confirmed licensing rule:** an active aircraft-variant entitlement grants access to every non-restricted published document linked to that variant. A document marked Restricted requires an explicit document-level grant. A document-only entitlement grants access only to the document(s) explicitly attached to it. An entitlement is effective only within its start/end dates and while its status is ACTIVE.
+
+**Multi-series manuals:** upload one PDF once and select every applicable variant (for example, Series 100, 200 and 300). AcroReader stores one document and one revision history, links it to all selected variants, and renders it in each corresponding catalogue folder.
+
+Acceptance: viewers can open only published documents covered by an active organisation membership and effective aircraft or document entitlement.
 
 ### M4 — Aviation document catalogue
 - Aircraft series, categories, document types.

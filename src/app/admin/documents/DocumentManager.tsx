@@ -22,6 +22,7 @@ type DocumentRecord = {
   description: string | null;
   categoryId: string;
   archivedAt: string | null;
+  isRestricted: boolean;
   category: { id: string; title: string };
   variants: Array<{ variant: { id: string; name: string; model: { name: string; manufacturer: { name: string } } } }>;
   revisions: Revision[];
@@ -195,6 +196,7 @@ export default function DocumentManager() {
           description: form.get('description'),
           categoryId: form.get('categoryId'),
           variantIds,
+          isRestricted: form.get('isRestricted') === 'on',
         }),
       });
       const result = await response.json();
@@ -294,6 +296,10 @@ export default function DocumentManager() {
                 <label>Folder / department
                   <input value={document.category.title} readOnly />
                   <input type="hidden" name="categoryId" value={document.categoryId} />
+                </label>
+                <label className={styles.fullWidth} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <input type="checkbox" name="isRestricted" defaultChecked={document.isRestricted} style={{ width: 16, minHeight: 16 }} />
+                  Restricted document — require an explicit document licence, even when the organisation has an aircraft-series licence.
                 </label>
                 <div className={styles.fullWidth}>
                   <strong>Aircraft applicability</strong>

@@ -162,3 +162,44 @@ Production readiness:
 - Use a verified sender identity in production; the default Resend testing sender is for development/testing.
 - Configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `APP_URL` and `AUTH_SECRET` separately in local development and Vercel environments.
 - Keep provider-specific code inside `src/lib/email/send-email.ts` so a future provider change does not affect auth services.
+
+
+## M3 organisation and entitlement enforcement
+
+### Organisation roles
+
+- `OWNER`: full organisation control, including ownership and access management.
+- `ADMIN`: manage memberships, invitations and licences; cannot transfer or remove the final owner.
+- `EDITOR`: intended for organisation document-content workflows; capability helper is available for M4 operations.
+- `VIEWER`: read-only access to documents covered by the organisation's licences.
+
+All active organisation members may read licensed documents. Membership suspension or revocation is checked on every PDF request, not just at login.
+
+### Licence rules
+
+- An active, in-date aircraft-variant entitlement grants access to all non-restricted published documents linked to that variant.
+- A document linked to multiple variants appears in every matching catalogue folder, but it remains one document record with one revision history.
+- A document with `isRestricted = true` requires an explicit `DocumentEntitlement` grant, even when the organisation has an aircraft-variant entitlement.
+- A document-only entitlement has no aircraft variants and grants access only to the explicitly attached document(s).
+- Entitlements must have status `ACTIVE`, have started, and not have reached `endsAt`. Revoked or expired entitlements do not grant access.
+
+### Server-side access flow
+
+`src/lib/permissions/document-access.ts` is the central document entitlement check. For each viewer PDF GET, HEAD or Range request, the protected route checks:
+
+1. Active verified user.
+2. Existing, non-archived document with a published revision.
+3. At least one active organisation membership.
+4. At least one active entitlement within its effective dates.
+5. Either a matching aircraft variant entitlement (for a non-restricted document) or an explicit document grant.
+
+The global environment-configured administrator retains the existing admin preview capability. The existing PDF.js reader, same-origin URL contract, and byte-range streaming implementation remain unchanged.
+
+### M3 API surface
+
+- `GET/POST/PATCH /api/admin/organizations`: global admin organisation listing, creation with an initial verified OWNER, and organisation detail edits.
+- `GET/PATCH /api/organizations/:organizationId/members`: member listing and role/status updates for organisation OWNER/ADMIN.
+- `GET/POST /api/organizations/:organizationId/entitlements`: list and create aircraft or document-only entitlements.
+- `DELETE /api/organizations/:organizationId/entitlements/:entitlementId`: revoke an active entitlement.
+- `POST/DELETE /api/organizations/:organizationId/entitlements/:entitlementId/documents`: add or remove a document-level grant.
+- Existing M2 invitation endpoints handle invitation creation, listing, revocation and verified-email acceptance. Email sending remains dependent on the configured Resend domain.

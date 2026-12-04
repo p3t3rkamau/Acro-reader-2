@@ -280,6 +280,7 @@ export default function UploadDocumentForm() {
 
         <fieldset className={styles.fullWidth}>
           <legend>Aircraft variant(s)</legend>
+          <small>Select every series covered by this document. One PDF and revision history can appear in multiple aircraft folders.</small>
           {variants.length ? (
             <div className={styles.formGrid}>
               {variants.map((variant) => (

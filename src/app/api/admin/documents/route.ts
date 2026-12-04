@@ -72,6 +72,7 @@ const updateSchema = z.object({
   description: z.string().trim().max(4000).optional().nullable(),
   categoryId: z.string().min(1),
   variantIds: z.array(z.string().min(1)).min(1).max(100),
+  isRestricted: z.boolean().default(false),
 });
 
 const publishSchema = z.object({
@@ -192,6 +193,7 @@ export async function PATCH(request: Request) {
           referenceNumber: data.referenceNumber || null,
           description: data.description || null,
           categoryId: data.categoryId,
+          isRestricted: data.isRestricted,
         },
       });
       await tx.documentAircraftVariant.deleteMany({ where: { documentId: data.documentId } });
