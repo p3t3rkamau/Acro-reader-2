@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canEditOrganizationDocuments } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
+import { canUserAccessDocument } from '@/lib/permissions/document-access';
 import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
@@ -62,9 +63,12 @@ export async function POST(request: Request, context: Context) {
 
   const edition = await prisma.organizationDocumentEdition.findFirst({
     where: { id: editionId, organizationId, archivedAt: null },
-    select: { id: true },
+    select: { id: true, documentId: true },
   });
   if (!edition) return NextResponse.json({ error: 'The organisation edition could not be found.' }, { status: 404 });
+  if (userRole !== 'ADMIN' && !await canUserAccessDocument(userId, edition.documentId, organizationId)) {
+    return NextResponse.json({ error: 'This organisation is no longer licensed for the selected document.' }, { status: 403 });
+  }
 
   const expectedPrefix = `acroreader/organization-editions/${organizationId}/`;
   if (!parsed.data.pathname.startsWith(expectedPrefix)) {
@@ -141,9 +145,12 @@ export async function PATCH(request: Request, context: Context) {
       editionId,
       edition: { is: { organizationId, archivedAt: null } },
     },
-    select: { id: true, status: true, storageVisibility: true, storagePath: true, fileUrl: true },
+    select: { id: true, status: true, storageVisibility: true, storagePath: true, fileUrl: true, edition: { select: { documentId: true } } },
   });
   if (!target) return NextResponse.json({ error: 'The revision could not be found.' }, { status: 404 });
+  if (userRole !== 'ADMIN' && !await canUserAccessDocument(userId, target.edition.documentId, organizationId)) {
+    return NextResponse.json({ error: 'This organisation is no longer licensed for the selected document.' }, { status: 403 });
+  }
   if (target.status !== 'DRAFT' || target.storageVisibility !== 'PRIVATE' || !target.storagePath || !target.fileUrl) {
     return NextResponse.json({ error: 'Only a verified private draft revision can be published.' }, { status: 409 });
   }
