@@ -11,6 +11,38 @@ type RouteContext = {
   params: Promise<{ documentId: string }>;
 };
 
+async function canAccessStandardEdition(userId: string, documentId: string, requestedOrganizationId?: string | null) {
+  const memberships = await prisma.organizationMember.findMany({
+    where: {
+      userId,
+      status: 'ACTIVE',
+      ...(requestedOrganizationId ? { organizationId: requestedOrganizationId } : {}),
+    },
+    select: { organizationId: true },
+  });
+
+  for (const membership of memberships) {
+    const entitled = await canUserAccessDocument(userId, documentId, membership.organizationId);
+    if (!entitled) continue;
+
+    const customEdition = await prisma.organizationDocumentEdition.findFirst({
+      where: {
+        organizationId: membership.organizationId,
+        documentId,
+        archivedAt: null,
+        revisions: { some: { status: 'PUBLISHED' } },
+      },
+      select: { id: true },
+    });
+
+    // A published custom edition replaces the standard PDF for this
+    // organisation. Other organisations continue using the standard edition.
+    if (!customEdition) return true;
+  }
+
+  return false;
+}
+
 async function deliverFile(request: Request, context: RouteContext, method: 'GET' | 'HEAD') {
   const session = await getViewerSession();
   const requestUrl = new URL(request.url);
@@ -70,8 +102,9 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
       return NextResponse.json({ error: 'This document is not available through protected storage.' }, { status: 404 });
     }
 
+    const requestedOrganizationId = requestUrl.searchParams.get('organizationId');
     const licensed = session?.user.id
-      ? await canUserAccessDocument(session.user.id, documentId)
+      ? await canAccessStandardEdition(session.user.id, documentId, requestedOrganizationId)
       : false;
     const trialAccess = trialToken && revisionId
       ? await getTrialLinkAccess(trialToken, documentId, revisionId)
