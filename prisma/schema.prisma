@@ -328,6 +328,7 @@ model Document {
   grants    DocumentEntitlement[]
   variants  DocumentAircraftVariant[]
   viewHistory DocumentViewHistory[]
+  trialLinkItems DocumentShareLinkItem[]
 
   @@unique([aircraftSeries, slug])
   @@index([aircraftSeries, categoryId])
@@ -363,6 +364,7 @@ model DocumentRevision {
   supersedes   DocumentRevision? @relation("RevisionSupersession", fields: [supersedesId], references: [id], onDelete: SetNull)
   supersededBy DocumentRevision? @relation("RevisionSupersession")
   viewHistory   DocumentViewHistory[]
+  trialLinkItems DocumentShareLinkItem[]
 
   @@unique([documentId, revision])
   @@index([documentId, status, effectiveDate])
@@ -405,6 +407,40 @@ model DocumentViewHistory {
   @@index([userId, lastOpenedAt])
   @@index([documentId])
   @@map("document_view_history")
+}
+
+model DocumentShareLink {
+  id             String   @id @default(cuid())
+  tokenHash      String   @unique
+  label          String
+  createdByEmail String?
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  allowPrint     Boolean  @default(false)
+  allowDownload  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items DocumentShareLinkItem[]
+
+  @@index([expiresAt, revokedAt])
+  @@map("document_share_links")
+}
+
+model DocumentShareLinkItem {
+  id         String   @id @default(cuid())
+  linkId     String
+  documentId String
+  revisionId String
+  createdAt  DateTime @default(now())
+
+  link     DocumentShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  document Document          @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  revision DocumentRevision  @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, documentId])
+  @@index([documentId, revisionId])
+  @@map("document_share_link_items")
 }
 
 model AuthRateLimitBucket {
