@@ -20,7 +20,8 @@ export default function PDFApp() {
     const requestedPage = Number.parseInt(params.get('page') ?? '', 10);
     setInitialPage(Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : undefined);
     if (!raw) return;
-    const parsed = parsePDFUrl(raw);
+    const parsed = parsePDFUrl(raw)
+      ?? (raw.startsWith('/api/documents/') ? new URL(raw, window.location.origin) : null);
     if (parsed) setSource({ kind: 'url', url: parsed.href });
     else setStartupError('The link in the address bar is not a valid web address.');
   }, []);
