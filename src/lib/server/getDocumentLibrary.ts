@@ -206,6 +206,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
               documentId: true,
               titleOverride: true,
               referenceNumberOverride: true,
+              descriptionOverride: true,
               revisions: {
                 where: { status: { in: ['PUBLISHED', 'SUPERSEDED'] } },
                 select: { id: true, revision: true, effectiveDate: true, status: true },
