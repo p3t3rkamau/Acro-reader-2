@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import PDFApp from '@/components/pdf-viewer/PDFApp';
 import { getViewerSession } from '@/lib/auth/requireViewer';
+import { getTrialLinkAccess } from '@/lib/permissions/trial-link-access';
 
 type Props = {
   searchParams: Promise<{ url?: string }>;
@@ -13,7 +14,21 @@ export default async function ReaderPage({ searchParams }: Props) {
   // are served only through our authenticated same-origin endpoint.
   if (url?.includes('/api/documents/')) {
     const session = await getViewerSession();
-    if (!session) {
+    let validTrial = false;
+
+    // Passwordless trial links must use a relative same-origin file URL. This
+    // prevents a valid token being forwarded to an arbitrary external host.
+    if (!session && url.startsWith('/api/documents/')) {
+      const requested = new URL(url, 'https://acroreader.invalid');
+      const match = requested.pathname.match(/^\\/api\\/documents\\/([^/]+)\\/file$/);
+      const trialToken = requested.searchParams.get('trial');
+      const revisionId = requested.searchParams.get('revision');
+      if (match && trialToken && revisionId) {
+        validTrial = Boolean(await getTrialLinkAccess(trialToken, match[1], revisionId));
+      }
+    }
+
+    if (!session && !validTrial) {
       // Preserve the selected manual through sign-in. ViewerLoginForm accepts
       // only an internal returnTo path, so this cannot become an open redirect.
       const readerPath = `/reader?${new URLSearchParams({ url }).toString()}`;
