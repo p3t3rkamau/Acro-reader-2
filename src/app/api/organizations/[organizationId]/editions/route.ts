@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { prisma } from '@/lib/db/prisma';
 import { canEditOrganizationDocuments, getActiveOrganizationRole } from '@/lib/permissions/organization-access';
-import { canUserAccessDocument } from '@/lib/permissions/document-access';
+import { getAccessibleDocumentIdsForOrganization } from '@/lib/permissions/document-access';
 import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
@@ -74,19 +74,16 @@ export async function GET(_request: Request, context: Context) {
     }),
   ]);
 
-  const visibleEditions = isGlobalAdmin
-    ? editions
-    : (await Promise.all(editions.map(async (edition) => ({
-        edition,
-        allowed: await canUserAccessDocument(userId, edition.documentId, organizationId),
-      })))).filter((item) => item.allowed).map((item) => item.edition);
+  const accessibleDocumentIds = isGlobalAdmin
+    ? new Set(candidateDocuments.map((document) => document.id))
+    : await getAccessibleDocumentIdsForOrganization(
+        userId,
+        organizationId,
+        candidateDocuments.map((document) => document.id),
+      );
 
-  const eligibleDocuments = isGlobalAdmin
-    ? candidateDocuments
-    : (await Promise.all(candidateDocuments.map(async (document) => ({
-        document,
-        allowed: await canUserAccessDocument(userId, document.id, organizationId),
-      })))).filter((item) => item.allowed).map((item) => item.document);
+  const visibleEditions = editions.filter((edition) => accessibleDocumentIds.has(edition.documentId));
+  const eligibleDocuments = candidateDocuments.filter((document) => accessibleDocumentIds.has(document.id));
 
   return NextResponse.json({
     editions: visibleEditions.map((edition) => ({
