@@ -7,12 +7,8 @@ import { getViewerSession } from '@/lib/auth/requireViewer';
 type Props = { searchParams: Promise<{ organizationId?: string }> };
 
 export default async function HomePage({ searchParams }: Props) {
-  const [{ organizationId }, context, session] = await Promise.all([
-    searchParams,
-    getLibraryOrganizationContext((await searchParams).organizationId),
-    getViewerSession(),
-  ]);
-
+  const [{ organizationId }, session] = await Promise.all([searchParams, getViewerSession()]);
+  const context = await getLibraryOrganizationContext(organizationId);
   if (organizationId && !context.selected) notFound();
 
   const selectedId = context.selected?.id;
