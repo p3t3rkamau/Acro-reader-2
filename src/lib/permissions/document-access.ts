@@ -10,7 +10,7 @@ import { prisma } from '@/lib/db/prisma';
  * An aircraft entitlement therefore covers every document linked to that
  * variant. Direct document grants are additive exceptions.
  */
-export async function canUserAccessDocument(userId: string, documentId: string): Promise<boolean> {
+export async function canUserAccessDocument(userId: string, documentId: string, organizationId?: string): Promise<boolean> {
   const now = new Date();
 
   const [user, document, memberships] = await Promise.all([
@@ -32,7 +32,7 @@ export async function canUserAccessDocument(userId: string, documentId: string):
       },
     }),
     prisma.organizationMember.findMany({
-      where: { userId, status: 'ACTIVE' },
+      where: { userId, status: 'ACTIVE', ...(organizationId ? { organizationId } : {}) },
       select: { organizationId: true },
     }),
   ]);
