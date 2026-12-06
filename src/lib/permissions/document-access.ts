@@ -64,3 +64,67 @@ export async function canUserAccessDocument(userId: string, documentId: string, 
 
   return Boolean(entitlement);
 }
+
+
+/**
+ * Batch entitlement resolver for catalogue pages. It avoids checking every
+ * document with a separate set of Prisma queries.
+ */
+export async function getAccessibleDocumentIdsForOrganization(
+  userId: string,
+  organizationId: string,
+  documentIds: string[],
+): Promise<Set<string>> {
+  if (documentIds.length === 0) return new Set();
+
+  const now = new Date();
+  const [user, membership, entitlements] = await Promise.all([
+    prisma.user.findFirst({
+      where: { id: userId, status: 'ACTIVE', emailVerified: { not: null } },
+      select: { id: true },
+    }),
+    prisma.organizationMember.findFirst({
+      where: { userId, organizationId, status: 'ACTIVE' },
+      select: { id: true },
+    }),
+    prisma.organizationEntitlement.findMany({
+      where: {
+        organizationId,
+        status: 'ACTIVE',
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
+        ],
+      },
+      select: {
+        variants: { select: { variantId: true } },
+        documentGrants: { select: { documentId: true } },
+      },
+    }),
+  ]);
+
+  if (!user || !membership || entitlements.length === 0) return new Set();
+
+  const variantIds = new Set(entitlements.flatMap((item) => item.variants.map((variant) => variant.variantId)));
+  const explicitDocumentIds = new Set(entitlements.flatMap((item) => item.documentGrants.map((grant) => grant.documentId)));
+
+  const documents = await prisma.document.findMany({
+    where: {
+      id: { in: documentIds },
+      archivedAt: null,
+      revisions: { some: { status: 'PUBLISHED' } },
+    },
+    select: {
+      id: true,
+      isRestricted: true,
+      variants: { select: { variantId: true } },
+    },
+  });
+
+  return new Set(documents
+    .filter((document) =>
+      explicitDocumentIds.has(document.id) ||
+      (!document.isRestricted && document.variants.some((variant) => variantIds.has(variant.variantId))),
+    )
+    .map((document) => document.id));
+}
