@@ -38,6 +38,8 @@ export default function PDFApp() {
 
     const match = parsed.pathname.match(/^\/api\/documents\/([^/]+)\/file$/);
     const revisionId = parsed.searchParams.get('revision');
+    // Passwordless trial sessions do not create authenticated viewer history.
+    if (parsed.searchParams.has('trial')) return;
     if (!match || !revisionId || parsed.origin !== window.location.origin) return;
 
     const documentId = match[1];
