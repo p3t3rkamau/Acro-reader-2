@@ -178,6 +178,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
           id: true,
           title: true,
           referenceNumber: true,
+          description: true,
           categoryId: true,
           variants: { select: { variantId: true } },
           revisions: {
@@ -270,6 +271,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
             id: revision.id,
             title: edition?.titleOverride || record.title,
             referenceNumber: edition?.referenceNumberOverride || record.referenceNumber || undefined,
+            description: edition?.descriptionOverride || record.description || undefined,
             revision: revision.revision,
             effectiveDate: revision.effectiveDate.toISOString().slice(0, 10),
             status: revision.status === 'PUBLISHED' ? 'current' : 'superseded',
