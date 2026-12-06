@@ -2,6 +2,7 @@ export type LibraryDocument = {
   id: string;
   title: string;
   referenceNumber?: string;
+  description?: string;
   revision: string;
   effectiveDate: string;
   status: 'current' | 'superseded';
