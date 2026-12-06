@@ -74,6 +74,13 @@ export async function GET(_request: Request, context: Context) {
     }),
   ]);
 
+  const visibleEditions = isGlobalAdmin
+    ? editions
+    : (await Promise.all(editions.map(async (edition) => ({
+        edition,
+        allowed: await canUserAccessDocument(userId, edition.documentId, organizationId),
+      })))).filter((item) => item.allowed).map((item) => item.edition);
+
   const eligibleDocuments = isGlobalAdmin
     ? candidateDocuments
     : (await Promise.all(candidateDocuments.map(async (document) => ({
@@ -82,7 +89,7 @@ export async function GET(_request: Request, context: Context) {
       })))).filter((item) => item.allowed).map((item) => item.document);
 
   return NextResponse.json({
-    editions: editions.map((edition) => ({
+    editions: visibleEditions.map((edition) => ({
       ...edition,
       revisions: edition.revisions.map((revision) => ({
         ...revision,
