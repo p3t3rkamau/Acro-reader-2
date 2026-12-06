@@ -166,3 +166,27 @@
 .coverageList small { color:#718295; text-align:right; }
 .licenceHistory { margin-top:30px; padding-top:22px; border-top:1px solid #e5ebf0; }
 @media(max-width:680px) { .licenceStats { grid-template-columns:repeat(2,minmax(0,1fr)); }.licenceOversightHeader { align-items:flex-start; }.coverageList>div { flex-direction:column; }.coverageList small { text-align:left; } }
+
+
+/* M2 temporary customer trial links */
+.trialDocumentList { display:grid; max-height:360px; overflow:auto; border:1px solid #e0e7ed; border-radius:9px; }
+.trialDocumentChoice { display:flex!important; grid-template-columns:18px minmax(0,1fr); align-items:flex-start!important; gap:12px!important; padding:13px 15px; border-bottom:1px solid #edf1f4; cursor:pointer; }
+.trialDocumentChoice:last-child { border-bottom:0; }
+.trialDocumentChoice input { width:16px!important; min-height:16px!important; margin-top:2px; }
+.trialDocumentChoice span { display:grid; gap:5px; }
+.trialDocumentChoice strong { color:#28445a; font-size:12px; }
+.trialDocumentChoice small { color:#81909e; font-size:10px; font-weight:500; }
+.trialCreated { margin-top:18px; padding:16px; border:1px solid #cfe5db; border-radius:9px; background:#f3faf6; }
+.trialCreated strong { color:#23664e; font-size:13px; }
+.trialCreated p { overflow-wrap:anywhere; color:#496b5c; font-size:12px; }
+.trialCreated button { min-height:36px; padding:8px 12px; border:1px solid #23664e; border-radius:7px; background:#23664e; color:#fff; font:inherit; font-size:11px; font-weight:750; cursor:pointer; }
+.trialLinkCard { margin-top:13px; padding:16px; border:1px solid #e0e7ed; border-radius:9px; background:#fbfcfd; }
+.trialLinkHeader { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.trialLinkHeader h3 { margin:0; color:#1b354b; font-size:14px; }
+.trialLinkHeader small { display:block; margin-top:6px; color:#8292a0; font-size:10px; }
+.trialLinkCard>p { color:#687d8f; font-size:11px; line-height:1.6; }
+.trialActive,.trialInactive { padding:5px 8px; border-radius:20px; font-size:9px; font-weight:850; letter-spacing:.08em; }
+.trialActive { background:#eaf7f1; color:#18735e; }
+.trialInactive { background:#edf1f4; color:#657687; }
+.trialLinkCard button { min-height:33px; padding:7px 11px; font-size:10px; }
+@media(max-width:680px) { .trialLinkHeader { flex-direction:column; }.trialDocumentChoice { padding:12px; } }
