@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canEditOrganizationDocuments } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
+import { canUserAccessDocument } from '@/lib/permissions/document-access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,9 +45,12 @@ export async function POST(request: Request, context: Context) {
 
   const edition = await prisma.organizationDocumentEdition.findFirst({
     where: { id: parsed.data.editionId, organizationId, archivedAt: null },
-    select: { id: true },
+    select: { id: true, documentId: true },
   });
   if (!edition) return NextResponse.json({ error: 'The organisation edition could not be found.' }, { status: 404 });
+  if (!isGlobalAdmin && !await canUserAccessDocument(userId, edition.documentId, organizationId)) {
+    return NextResponse.json({ error: 'This organisation is no longer licensed for the selected document.' }, { status: 403 });
+  }
 
   const privateToken = process.env.ACROR_READ_WRITE_TOKEN;
   if (!privateToken) return NextResponse.json({ error: 'Private Blob storage is not configured.' }, { status: 503 });
