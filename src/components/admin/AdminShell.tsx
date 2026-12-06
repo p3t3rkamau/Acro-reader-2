@@ -9,6 +9,7 @@ const navigation = [
   { href: '/admin/documents', label: 'Document library', key: 'documents', icon: '▣' },
   { href: '/admin/catalogue', label: 'Aircraft & folders', key: 'catalogue', icon: '▤' },
   { href: '/admin/viewers', label: 'Viewer access', key: 'viewers', icon: '♙' },
+  { href: '/admin/trial-links', label: 'Trial document links', key: 'trialLinks', icon: '↗' },
   { href: '/admin/organizations', label: 'Organisations & licensing', key: 'organizations', icon: '▦' },
   { href: '/admin/audit', label: 'Audit history', key: 'audit', icon: '◷' },
 ] as const;
