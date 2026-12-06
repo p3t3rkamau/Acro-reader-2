@@ -165,6 +165,24 @@ export default function OrganizationEditionManager({ organizationId, organizatio
     } finally { setBusy(false); }
   }
 
+  async function restoreStandard(edition: Edition) {
+    if (!window.confirm(`Restore the standard AcroReader version of “${edition.document.title}” for ${organizationName}? The custom edition will be archived, but its revision history and stored PDFs will be retained.`)) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const response = await fetch(`/api/organizations/${organizationId}/editions/${edition.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'restore-standard' }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Could not restore the standard edition.');
+      await load();
+      setMessage('The standard document is active again for this organisation. Custom revision history has been retained.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not restore the standard edition.');
+    } finally { setBusy(false); }
+  }
+
   async function publishRevision(edition: Edition, item: Revision) {
     if (!window.confirm(`Publish custom revision ${item.revision} for ${edition.document.title}? This replaces the previous custom revision for this organisation only.`)) return;
     setBusy(true); setError(''); setMessage('');
@@ -228,6 +246,7 @@ export default function OrganizationEditionManager({ organizationId, organizatio
               <span className={edition.revisions.some((item) => item.status === 'PUBLISHED') ? styles.trialActive : styles.trialInactive}>{edition.revisions.some((item) => item.status === 'PUBLISHED') ? 'CUSTOM ACTIVE' : 'NOT PUBLISHED'}</span>
             </div>
             {edition.descriptionOverride && <p>{edition.descriptionOverride}</p>}
+            {canEdit && <button type="button" className={styles.dangerButton} disabled={busy} onClick={() => void restoreStandard(edition)}>Restore standard version</button>}
             {canEdit && (
               <div className={styles.formGrid}>
                 <label>Revision
