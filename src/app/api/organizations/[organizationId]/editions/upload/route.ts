@@ -31,10 +31,11 @@ function safeFilename(value: string) {
 export async function POST(request: Request, context: Context) {
   const { organizationId } = await context.params;
   const session = await getViewerSession();
-  if (!session?.user?.id) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
+  const userId = session?.user?.id;
+  if (!session || !userId) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
 
   const isGlobalAdmin = session.user.role === 'ADMIN';
-  if (!isGlobalAdmin && !await canEditOrganizationDocuments(organizationId, session.user.id)) {
+  if (!isGlobalAdmin && !await canEditOrganizationDocuments(organizationId, userId)) {
     return NextResponse.json({ error: 'An organisation OWNER, ADMIN or EDITOR role is required.' }, { status: 403 });
   }
 
