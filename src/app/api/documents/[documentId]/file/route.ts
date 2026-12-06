@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { canUserAccessDocument } from '@/lib/permissions/document-access';
+import { getTrialLinkAccess } from '@/lib/permissions/trial-link-access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,12 +13,17 @@ type RouteContext = {
 
 async function deliverFile(request: Request, context: RouteContext, method: 'GET' | 'HEAD') {
   const session = await getViewerSession();
-  if (!session) {
-    return NextResponse.json({ error: 'An authorised viewer session is required.' }, { status: 401 });
+  const requestUrl = new URL(request.url);
+  const trialToken = requestUrl.searchParams.get('trial');
+  if (!session && !trialToken) {
+    return NextResponse.json({ error: 'An authorised viewer session or valid trial link is required.' }, { status: 401 });
   }
 
   const { documentId } = await context.params;
-  const revisionId = new URL(request.url).searchParams.get('revision');
+  const revisionId = requestUrl.searchParams.get('revision');
+  if (trialToken && !revisionId) {
+    return NextResponse.json({ error: 'A trial link must identify an exact document revision.' }, { status: 400 });
+  }
 
   const document = await prisma.document.findUnique({
     where: { id: documentId },
@@ -28,7 +34,7 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
         where: revisionId
           ? {
               id: revisionId,
-              status: session.user.role === 'ADMIN'
+              status: session?.user.role === 'ADMIN'
                 ? { in: ['DRAFT', 'PUBLISHED', 'SUPERSEDED'] }
                 : { in: ['PUBLISHED', 'SUPERSEDED'] },
             }
@@ -47,7 +53,7 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
     },
   });
 
-  if (document?.archivedAt && session.user.role !== 'ADMIN') {
+  if (document?.archivedAt && session?.user.role !== 'ADMIN') {
     return NextResponse.json({ error: 'This document is archived.' }, { status: 404 });
   }
 
@@ -59,14 +65,19 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
   // Global administrators retain their management/preview access during
   // legacy migration. Viewer delivery must never fall back to a public Blob:
   // a public URL remains readable even if this route checks entitlements.
-  if (session.user.role !== 'ADMIN') {
+  if (session?.user.role !== 'ADMIN') {
     if (revision.storageVisibility !== 'PRIVATE') {
       return NextResponse.json({ error: 'This document is not available through protected storage.' }, { status: 404 });
     }
 
-    const allowed = await canUserAccessDocument(session.user.id, documentId);
-    if (!allowed) {
-      return NextResponse.json({ error: 'You are not licensed to access this document.' }, { status: 403 });
+    const licensed = session?.user.id
+      ? await canUserAccessDocument(session.user.id, documentId)
+      : false;
+    const trialAccess = trialToken && revisionId
+      ? await getTrialLinkAccess(trialToken, documentId, revisionId)
+      : null;
+    if (!licensed && !trialAccess) {
+      return NextResponse.json({ error: 'You are not licensed to access this document, or the trial link has expired or been revoked.' }, { status: 403 });
     }
   }
 
@@ -137,7 +148,7 @@ async function deliverFile(request: Request, context: RouteContext, method: 'GET
   responseHeaders.set('Content-Disposition', 'inline');
   responseHeaders.set('Cache-Control', 'private, no-store, max-age=0');
   responseHeaders.set('X-Content-Type-Options', 'nosniff');
-  responseHeaders.set('Referrer-Policy', 'same-origin');
+  responseHeaders.set('Referrer-Policy', 'no-referrer');
 
   if (upstream.status === 200 || upstream.status === 206) {
     const acceptRanges = upstream.headers.get('accept-ranges');
