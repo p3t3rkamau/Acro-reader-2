@@ -10,13 +10,8 @@ type Props = {
 };
 
 export default async function LibraryPage({ params, searchParams }: Props) {
-  const [{ segments }, { organizationId }, context, session] = await Promise.all([
-    params,
-    searchParams,
-    searchParams.then((value) => getLibraryOrganizationContext(value.organizationId)),
-    getViewerSession(),
-  ]);
-
+  const [{ segments }, { organizationId }, session] = await Promise.all([params, searchParams, getViewerSession()]);
+  const context = await getLibraryOrganizationContext(organizationId);
   if (organizationId && !context.selected) notFound();
 
   const selectedId = context.selected?.id;
