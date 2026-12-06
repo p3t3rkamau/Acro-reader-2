@@ -71,6 +71,7 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   sentInvitations   OrganizationInvitation[] @relation("InvitationInviter")
   auditEvents       AuditEvent[]
+  documentViews     DocumentViewHistory[]
 
   @@map("users")
 }
@@ -326,6 +327,7 @@ model Document {
   revisions DocumentRevision[]
   grants    DocumentEntitlement[]
   variants  DocumentAircraftVariant[]
+  viewHistory DocumentViewHistory[]
 
   @@unique([aircraftSeries, slug])
   @@index([aircraftSeries, categoryId])
@@ -360,6 +362,7 @@ model DocumentRevision {
   uploadedBy   User?             @relation("RevisionUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
   supersedes   DocumentRevision? @relation("RevisionSupersession", fields: [supersedesId], references: [id], onDelete: SetNull)
   supersededBy DocumentRevision? @relation("RevisionSupersession")
+  viewHistory   DocumentViewHistory[]
 
   @@unique([documentId, revision])
   @@index([documentId, status, effectiveDate])
@@ -381,6 +384,28 @@ model DocumentEntitlement {
   @@map("document_entitlements")
 }
 
+
+
+model DocumentViewHistory {
+  id           String   @id @default(cuid())
+  userId       String
+  documentId   String
+  revisionId   String
+  lastPage     Int      @default(1)
+  lastOpenedAt DateTime @default(now())
+  openCount    Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  revision DocumentRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, revisionId])
+  @@index([userId, lastOpenedAt])
+  @@index([documentId])
+  @@map("document_view_history")
+}
 
 model AuthRateLimitBucket {
   bucketKey       String   @id

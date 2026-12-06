@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PDFSource } from '@/types/pdf';
 import { parsePDFUrl } from '@/utils/fileValidation';
 import { OpenScreen } from './OpenScreen';
@@ -9,6 +9,9 @@ import PDFViewer from './PDFViewer';
 export default function PDFApp() {
   const [source, setSource] = useState<PDFSource | null>(null);
   const [startupError, setStartupError] = useState<string | null>(null);
+  const progressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const trackedDocumentKey = useRef<string | null>(null);
+  const pendingOpen = useRef(false);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get('url');
@@ -18,13 +21,59 @@ export default function PDFApp() {
     else setStartupError('The link in the address bar is not a valid web address.');
   }, []);
 
+  const recordPageProgress = useCallback((page: number) => {
+    if (!source || source.kind !== 'url') return;
+
+    let parsed: URL;
+    try {
+      parsed = new URL(source.url, window.location.origin);
+    } catch {
+      return;
+    }
+
+    const match = parsed.pathname.match(/^\/api\/documents\/([^/]+)\/file$/);
+    const revisionId = parsed.searchParams.get('revision');
+    if (!match || !revisionId || parsed.origin !== window.location.origin) return;
+
+    const documentId = match[1];
+    const key = `${documentId}:${revisionId}`;
+    if (trackedDocumentKey.current !== key) {
+      trackedDocumentKey.current = key;
+      pendingOpen.current = true;
+    }
+
+    if (progressTimer.current) clearTimeout(progressTimer.current);
+    progressTimer.current = setTimeout(() => {
+      const opened = pendingOpen.current;
+      pendingOpen.current = false;
+      void fetch('/api/user/document-progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        keepalive: true,
+        body: JSON.stringify({
+          documentId,
+          revisionId,
+          page,
+          opened,
+        }),
+      }).catch(() => {
+        // Reading remains available if progress recording is temporarily offline.
+      });
+    }, 900);
+  }, [source]);
+
   const close = useCallback(() => {
+    if (progressTimer.current) clearTimeout(progressTimer.current);
+    progressTimer.current = null;
+    trackedDocumentKey.current = null;
+    pendingOpen.current = false;
     setSource(null);
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
   // A new object per opened document so re-opening the same file creates a fresh engine.
   return source
-    ? <PDFViewer key={source.kind === 'file' ? `${source.file.name}-${source.file.lastModified}-${source.file.size}` : source.url} source={source} onClose={close} />
+    ? <PDFViewer key={source.kind === 'file' ? `${source.file.name}-${source.file.lastModified}-${source.file.size}` : source.url} source={source} onClose={close} onPageChange={recordPageProgress} />
     : <OpenScreen onOpen={setSource} initialError={startupError} />;
 }

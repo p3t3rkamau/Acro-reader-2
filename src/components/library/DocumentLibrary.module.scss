@@ -16,3 +16,20 @@
 .documents { border:1px solid #e2e7ed; border-radius:10px; background:#fff; }.document { display:flex; align-items:center; gap:16px; padding:17px 20px; color:#1c344b; text-decoration:none; border-bottom:1px solid #edf0f3; }.document:last-child { border:0; }.document[href] { transition:background .15s; }.document[href]:hover { background:#f5f9fb; }.document>span { display:grid; gap:4px; flex:1; }.document small { color:#84909d; }.document>b { color:#28836c; font-size:12px; }.empty { display:grid; justify-items:center; gap:12px; padding:60px 20px; text-align:center; color:#748194; }.empty h1,.empty h2 { margin:0; color:#20364b; }.empty p { max-width:520px; }.empty a { color:#1b6688; }.footer { display:flex; justify-content:space-between; padding:54px 0 28px; color:#8994a1; font-size:12px; }.footer span { letter-spacing:.12em; font-size:10px; }
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));}.art{width:170px;transform:scale(.8);}.hero{padding:38px 5%;}}
 @media(max-width:560px){.header{height:64px;padding:0 5%;}.brand{font-size:18px;}.openButton{padding:10px;font-size:12px;}.content{width:90vw;}.breadcrumbs{padding:18px 0;}.hero{min-height:300px;padding:32px 7%;}.art{display:none;}.hero h1{font-size:36px;}.grid{grid-template-columns:1fr;}.folderCard{min-height:170px;}.heading{align-items:start;}.footer{gap:10px;}}
+
+
+.recentSection { padding: 34px 0 4px; }
+.recentHeading { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:16px; }
+.recentHeading span { color:#638095; font-size:11px; font-weight:750; letter-spacing:.16em; }
+.recentHeading h2 { margin:8px 0 4px; font-size:25px; letter-spacing:-.03em; }
+.recentHeading p { margin:0; color:#748194; font-size:13px; }
+.recentList { display:grid; gap:10px; }
+.recentItem { display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid #e2e7ed; border-radius:9px; background:#fff; color:#1c344b; text-decoration:none; transition:background .15s,border-color .15s; }
+.recentItem:hover { background:#f5f9fb; border-color:#9bb9ca; }
+.recentIcon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:8px; background:#edf4f8; color:#1c6486; font-weight:800; }
+.recentCopy { display:grid; gap:4px; min-width:0; flex:1; }
+.recentCopy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.recentCopy small { color:#84909d; font-size:12px; }
+.recentResume { color:#39718d; font-size:12px; font-weight:750; white-space:nowrap; }
+.recentEmpty { padding:18px 20px; border:1px dashed #d4dde5; border-radius:9px; color:#788596; background:#fff; font-size:13px; }
+@media(max-width:560px) { .recentItem { gap:10px; padding:13px; } .recentIcon { width:36px; height:36px; flex-basis:36px; } .recentResume { font-size:11px; } }

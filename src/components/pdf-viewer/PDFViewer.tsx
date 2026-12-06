@@ -15,7 +15,7 @@ import { PDFReport } from './PDFReport';
 import { PDFToolbar } from './PDFToolbar';
 import styles from './PDFViewer.module.scss';
 
-interface Props { source: PDFSource; onClose: () => void }
+interface Props { source: PDFSource; onClose: () => void; onPageChange?: (page: number) => void }
 
 function sourceName(source: PDFSource): string {
   if (source.kind === 'file') return source.file.name;
@@ -26,7 +26,7 @@ function sourceName(source: PDFSource): string {
  * Reader screen: toolbar, bookmarks, the PDF.js scroll container, overlays.
  * All document logic lives in PDFEngine; this component only wires UI to it.
  */
-export default function PDFViewer({ source, onClose }: Props) {
+export default function PDFViewer({ source, onClose, onPageChange }: Props) {
   const layout = useLayoutMode();
   const phone = layout === 'phone';
   const layoutRef = useRef(layout);
@@ -56,6 +56,11 @@ export default function PDFViewer({ source, onClose }: Props) {
   const { state, engine, passwordRequest } = usePDFDocument(source, containerRef, viewerRef, { onJump, onNotice, compactPages: phone });
   const name = sourceName(source);
   const title = state.title ?? name;
+
+  // Report ready-page changes to the host without changing PDF.js rendering.
+  useEffect(() => {
+    if (state.status === 'ready' && state.currentPage > 0) onPageChange?.(state.currentPage);
+  }, [onPageChange, state.currentPage, state.status]);
 
   usePDFKeyboard(engine);
 

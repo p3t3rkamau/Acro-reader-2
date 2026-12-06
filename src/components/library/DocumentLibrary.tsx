@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { auth } from '../../../auth';
 import AdminLogoutButton from '@/components/admin/AdminLogoutButton';
+import RecentlyOpened from '@/components/library/RecentlyOpened';
 import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryFolder } from '@/data/documentLibrary';
 import styles from './DocumentLibrary.module.scss';
 
@@ -59,6 +60,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
           <div className={styles.heroText}><span className={styles.eyebrow}><i /> AVIATION DOCUMENT PORTAL</span><h1>{path.length ? folder.title : <>Your aviation library.<br /><span>Clear, current, accessible.</span></>}</h1><p>{folder.description}</p>{!path.length && <a href="#aircraft-library" className={styles.heroLink}>Explore aircraft library <Glyph name="arrow" size={18} /></a>}</div>
           <div className={styles.art}><div /><Glyph name="plane" size={104} /><small>DOCUMENTS<br />AT YOUR FINGERTIPS</small></div>
         </section>
+        {!path.length && session?.user?.role === 'VIEWER' && <RecentlyOpened />}
         {childFolders.length > 0 && <section className={styles.section} id="aircraft-library"><div className={styles.heading}><div><span>BROWSE THE LIBRARY</span><h2>{path.length ? 'Explore folders' : 'Aircraft families'}</h2><p>Choose a category to continue to the available manuals.</p></div><b>{String(childFolders.length).padStart(2, '0')} <small>ITEMS</small></b></div><div className={styles.grid}>{childFolders.map((child, i) => <FolderCard key={child.slug} folder={child} index={i} href={`/library/${[...path, child.slug].join('/')}`} />)}</div></section>}
         {documents.length > 0 && <section className={styles.section}><div className={styles.heading}><div><span>AVAILABLE ONLINE</span><h2>Published documents</h2></div></div><div className={styles.documents}>{documents.map((doc) => { const content = <><Glyph name="file" size={21} /><span><strong>{doc.title}</strong><small>{doc.referenceNumber ? `Ref. ${doc.referenceNumber} · ` : ''}Revision {doc.revision} · Effective {doc.effectiveDate}</small></span><b>{doc.status === 'current' ? 'Current' : 'Superseded'}</b></>; return doc.fileUrl ? <Link className={styles.document} key={doc.id} href={`/reader?url=${encodeURIComponent(doc.fileUrl)}`}>{content}</Link> : <article className={styles.document} key={doc.id}>{content}</article>; })}</div></section>}
         {!childFolders.length && !documents.length && <div className={styles.empty}><Glyph name="folder" size={28} /><h2>No documents published here yet</h2><p>No published documents are assigned to this folder yet. Documents will appear here when an administrator adds and publishes them.</p><Link href="/">Back to aircraft library <Glyph name="arrow" size={16} /></Link></div>}
