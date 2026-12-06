@@ -20,11 +20,14 @@ export default async function ReaderPage({ searchParams }: Props) {
     // prevents a valid token being forwarded to an arbitrary external host.
     if (!session && url.startsWith('/api/documents/')) {
       const requested = new URL(url, 'https://acroreader.invalid');
-      const match = requested.pathname.match(/^\\/api\\/documents\\/([^/]+)\\/file$/);
+      const segments = requested.pathname.split('/');
+      const documentId = segments.length === 5 && segments[1] === 'api' && segments[2] === 'documents' && segments[4] === 'file'
+        ? segments[3]
+        : null;
       const trialToken = requested.searchParams.get('trial');
       const revisionId = requested.searchParams.get('revision');
-      if (match && trialToken && revisionId) {
-        validTrial = Boolean(await getTrialLinkAccess(trialToken, match[1], revisionId));
+      if (documentId && trialToken && revisionId) {
+        validTrial = Boolean(await getTrialLinkAccess(trialToken, documentId, revisionId));
       }
     }
 
