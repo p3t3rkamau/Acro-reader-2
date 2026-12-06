@@ -105,7 +105,7 @@ export async function POST(request: Request, context: Context) {
     });
 
     await recordAuditEvent({
-      actor: { id: session.user.id, email: session.user.email, role: session.user.role },
+      actor: { id: userId, email: session.user.email, role: userRole },
       action: 'ORGANIZATION_EDITION_REVISION_UPLOADED',
       entityType: 'organization_document_edition_revision',
       entityId: revision.id,
@@ -125,8 +125,10 @@ export async function POST(request: Request, context: Context) {
 export async function PATCH(request: Request, context: Context) {
   const { organizationId, editionId } = await context.params;
   const session = await getViewerSession();
-  if (!session?.user?.id) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
-  if (!await canEdit(organizationId, session.user.id, session.user.role)) {
+  const userId = session?.user?.id ?? '';
+  if (!session || !userId) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
+  const userRole = session.user.role ?? 'VIEWER';
+  if (!await canEdit(organizationId, userId, userRole)) {
     return NextResponse.json({ error: 'An organisation OWNER, ADMIN or EDITOR role is required.' }, { status: 403 });
   }
 
