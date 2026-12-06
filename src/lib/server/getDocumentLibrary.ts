@@ -3,6 +3,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import type { LibraryDocument, LibraryFolder } from '@/data/documentLibrary';
 import { prisma } from '@/lib/db/prisma';
+import { canUserAccessDocument } from '@/lib/permissions/document-access';
 
 type CategoryRecord = {
   id: string;
@@ -96,7 +97,7 @@ function findFolderAtPath(root: LibraryFolder, path: string[]): LibraryFolder | 
   return current;
 }
 
-export async function getDocumentLibrary(): Promise<LibraryFolder> {
+export async function getDocumentLibrary(options: { organizationId?: string; userId?: string; isGlobalAdmin?: boolean } = {}): Promise<LibraryFolder> {
   const root: LibraryFolder = {
     slug: 'library',
     title: 'Aircraft Documentation',
@@ -112,7 +113,7 @@ export async function getDocumentLibrary(): Promise<LibraryFolder> {
       ?? (host?.startsWith('localhost') ? 'http' : 'https');
     const appOrigin = process.env.APP_URL ?? (host ? `${protocol}://${host}` : 'http://localhost:3000');
 
-    const [manufacturers, categories, documents] = await Promise.all([
+    const [manufacturers, categories, documents, editions] = await Promise.all([
       prisma.aircraftManufacturer.findMany({
         where: { isActive: true },
         orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
@@ -191,9 +192,31 @@ export async function getDocumentLibrary(): Promise<LibraryFolder> {
           },
         },
       }),
+      options.organizationId
+        ? prisma.organizationDocumentEdition.findMany({
+            where: {
+              organizationId: options.organizationId,
+              archivedAt: null,
+              document: { archivedAt: null },
+              revisions: { some: { status: 'PUBLISHED' } },
+            },
+            select: {
+              id: true,
+              documentId: true,
+              titleOverride: true,
+              referenceNumberOverride: true,
+              revisions: {
+                where: { status: { in: ['PUBLISHED', 'SUPERSEDED'] } },
+                select: { id: true, revision: true, effectiveDate: true, status: true },
+                orderBy: [{ effectiveDate: 'desc' }, { createdAt: 'desc' }],
+              },
+            },
+          })
+        : Promise.resolve([]),
     ]);
 
     const categoriesById = new Map(categories.map((category) => [category.id, category]));
+    const editionsByDocument = new Map(editions.map((edition) => [edition.documentId, edition]));
     const variantFolders = new Map<string, LibraryFolder>();
 
     root.folders = manufacturers.map((manufacturer) => ({
@@ -222,6 +245,14 @@ export async function getDocumentLibrary(): Promise<LibraryFolder> {
     }));
 
     for (const record of documents) {
+      if (options.organizationId && options.userId && !options.isGlobalAdmin) {
+        const allowed = await canUserAccessDocument(options.userId, record.id, options.organizationId);
+        if (!allowed) continue;
+      }
+
+      const edition = options.organizationId ? editionsByDocument.get(record.id) : undefined;
+      const customRevisions = edition?.revisions ?? [];
+      const displayRevisions = customRevisions.length ? customRevisions : record.revisions;
       const categoryPath = findCategoryPath(record.categoryId, categoriesById)
         .map((category) => category.slug);
 
@@ -234,16 +265,21 @@ export async function getDocumentLibrary(): Promise<LibraryFolder> {
         const target = findFolderAtPath(variantFolder, categoryPath);
         if (!target) continue;
 
-        for (const revision of record.revisions) {
+        for (const revision of displayRevisions) {
           const libraryDocument: LibraryDocument = {
             id: revision.id,
-            title: record.title,
-            referenceNumber: record.referenceNumber ?? undefined,
+            title: edition?.titleOverride || record.title,
+            referenceNumber: edition?.referenceNumberOverride || record.referenceNumber || undefined,
             revision: revision.revision,
             effectiveDate: revision.effectiveDate.toISOString().slice(0, 10),
             status: revision.status === 'PUBLISHED' ? 'current' : 'superseded',
             // The browser receives only our same-origin route, never a Blob URL.
-            fileUrl: new URL(`/api/documents/${record.id}/file?revision=${encodeURIComponent(revision.id)}`, appOrigin).toString(),
+            fileUrl: new URL(
+              customRevisions.length && edition
+                ? `/api/organization-editions/${edition.id}/file?revision=${encodeURIComponent(revision.id)}`
+                : `/api/documents/${record.id}/file?revision=${encodeURIComponent(revision.id)}`,
+              appOrigin,
+            ).toString(),
           };
 
           target.documents ??= [];
