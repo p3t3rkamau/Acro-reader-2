@@ -234,6 +234,7 @@ export type DocumentWhereInput = {
   revisions?: Prisma.DocumentRevisionListRelationFilter
   grants?: Prisma.DocumentEntitlementListRelationFilter
   variants?: Prisma.DocumentAircraftVariantListRelationFilter
+  viewHistory?: Prisma.DocumentViewHistoryListRelationFilter
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -252,6 +253,7 @@ export type DocumentOrderByWithRelationInput = {
   revisions?: Prisma.DocumentRevisionOrderByRelationAggregateInput
   grants?: Prisma.DocumentEntitlementOrderByRelationAggregateInput
   variants?: Prisma.DocumentAircraftVariantOrderByRelationAggregateInput
+  viewHistory?: Prisma.DocumentViewHistoryOrderByRelationAggregateInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -274,6 +276,7 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   revisions?: Prisma.DocumentRevisionListRelationFilter
   grants?: Prisma.DocumentEntitlementListRelationFilter
   variants?: Prisma.DocumentAircraftVariantListRelationFilter
+  viewHistory?: Prisma.DocumentViewHistoryListRelationFilter
 }, "id" | "aircraftSeries_slug">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -325,6 +328,7 @@ export type DocumentCreateInput = {
   revisions?: Prisma.DocumentRevisionCreateNestedManyWithoutDocumentInput
   grants?: Prisma.DocumentEntitlementCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -342,6 +346,7 @@ export type DocumentUncheckedCreateInput = {
   revisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutDocumentInput
   grants?: Prisma.DocumentEntitlementUncheckedCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUpdateInput = {
@@ -359,6 +364,7 @@ export type DocumentUpdateInput = {
   revisions?: Prisma.DocumentRevisionUpdateManyWithoutDocumentNestedInput
   grants?: Prisma.DocumentEntitlementUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -376,6 +382,7 @@ export type DocumentUncheckedUpdateInput = {
   revisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutDocumentNestedInput
   grants?: Prisma.DocumentEntitlementUncheckedUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateManyInput = {
@@ -565,6 +572,20 @@ export type DocumentUpdateOneRequiredWithoutGrantsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutGrantsInput, Prisma.DocumentUpdateWithoutGrantsInput>, Prisma.DocumentUncheckedUpdateWithoutGrantsInput>
 }
 
+export type DocumentCreateNestedOneWithoutViewHistoryInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutViewHistoryInput, Prisma.DocumentUncheckedCreateWithoutViewHistoryInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutViewHistoryInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutViewHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutViewHistoryInput, Prisma.DocumentUncheckedCreateWithoutViewHistoryInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutViewHistoryInput
+  upsert?: Prisma.DocumentUpsertWithoutViewHistoryInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutViewHistoryInput, Prisma.DocumentUpdateWithoutViewHistoryInput>, Prisma.DocumentUncheckedUpdateWithoutViewHistoryInput>
+}
+
 export type DocumentCreateWithoutVariantsInput = {
   id?: string
   aircraftSeries?: $Enums.AircraftSeries | null
@@ -579,6 +600,7 @@ export type DocumentCreateWithoutVariantsInput = {
   category: Prisma.DocumentCategoryCreateNestedOneWithoutDocumentsInput
   revisions?: Prisma.DocumentRevisionCreateNestedManyWithoutDocumentInput
   grants?: Prisma.DocumentEntitlementCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutVariantsInput = {
@@ -595,6 +617,7 @@ export type DocumentUncheckedCreateWithoutVariantsInput = {
   updatedAt?: Date | string
   revisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutDocumentInput
   grants?: Prisma.DocumentEntitlementUncheckedCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutVariantsInput = {
@@ -627,6 +650,7 @@ export type DocumentUpdateWithoutVariantsInput = {
   category?: Prisma.DocumentCategoryUpdateOneRequiredWithoutDocumentsNestedInput
   revisions?: Prisma.DocumentRevisionUpdateManyWithoutDocumentNestedInput
   grants?: Prisma.DocumentEntitlementUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutVariantsInput = {
@@ -643,6 +667,7 @@ export type DocumentUncheckedUpdateWithoutVariantsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutDocumentNestedInput
   grants?: Prisma.DocumentEntitlementUncheckedUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutCategoryInput = {
@@ -659,6 +684,7 @@ export type DocumentCreateWithoutCategoryInput = {
   revisions?: Prisma.DocumentRevisionCreateNestedManyWithoutDocumentInput
   grants?: Prisma.DocumentEntitlementCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutCategoryInput = {
@@ -675,6 +701,7 @@ export type DocumentUncheckedCreateWithoutCategoryInput = {
   revisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutDocumentInput
   grants?: Prisma.DocumentEntitlementUncheckedCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutCategoryInput = {
@@ -734,6 +761,7 @@ export type DocumentCreateWithoutRevisionsInput = {
   category: Prisma.DocumentCategoryCreateNestedOneWithoutDocumentsInput
   grants?: Prisma.DocumentEntitlementCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutRevisionsInput = {
@@ -750,6 +778,7 @@ export type DocumentUncheckedCreateWithoutRevisionsInput = {
   updatedAt?: Date | string
   grants?: Prisma.DocumentEntitlementUncheckedCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutRevisionsInput = {
@@ -782,6 +811,7 @@ export type DocumentUpdateWithoutRevisionsInput = {
   category?: Prisma.DocumentCategoryUpdateOneRequiredWithoutDocumentsNestedInput
   grants?: Prisma.DocumentEntitlementUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutRevisionsInput = {
@@ -798,6 +828,7 @@ export type DocumentUncheckedUpdateWithoutRevisionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grants?: Prisma.DocumentEntitlementUncheckedUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutGrantsInput = {
@@ -814,6 +845,7 @@ export type DocumentCreateWithoutGrantsInput = {
   category: Prisma.DocumentCategoryCreateNestedOneWithoutDocumentsInput
   revisions?: Prisma.DocumentRevisionCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutGrantsInput = {
@@ -830,6 +862,7 @@ export type DocumentUncheckedCreateWithoutGrantsInput = {
   updatedAt?: Date | string
   revisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutDocumentInput
   variants?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutDocumentInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutGrantsInput = {
@@ -862,6 +895,7 @@ export type DocumentUpdateWithoutGrantsInput = {
   category?: Prisma.DocumentCategoryUpdateOneRequiredWithoutDocumentsNestedInput
   revisions?: Prisma.DocumentRevisionUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutGrantsInput = {
@@ -877,6 +911,91 @@ export type DocumentUncheckedUpdateWithoutGrantsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutDocumentNestedInput
+  variants?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutViewHistoryInput = {
+  id?: string
+  aircraftSeries?: $Enums.AircraftSeries | null
+  slug: string
+  title: string
+  referenceNumber?: string | null
+  description?: string | null
+  isRestricted?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category: Prisma.DocumentCategoryCreateNestedOneWithoutDocumentsInput
+  revisions?: Prisma.DocumentRevisionCreateNestedManyWithoutDocumentInput
+  grants?: Prisma.DocumentEntitlementCreateNestedManyWithoutDocumentInput
+  variants?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutViewHistoryInput = {
+  id?: string
+  aircraftSeries?: $Enums.AircraftSeries | null
+  categoryId: string
+  slug: string
+  title: string
+  referenceNumber?: string | null
+  description?: string | null
+  isRestricted?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  revisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutDocumentInput
+  grants?: Prisma.DocumentEntitlementUncheckedCreateNestedManyWithoutDocumentInput
+  variants?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutViewHistoryInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutViewHistoryInput, Prisma.DocumentUncheckedCreateWithoutViewHistoryInput>
+}
+
+export type DocumentUpsertWithoutViewHistoryInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutViewHistoryInput, Prisma.DocumentUncheckedUpdateWithoutViewHistoryInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutViewHistoryInput, Prisma.DocumentUncheckedCreateWithoutViewHistoryInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutViewHistoryInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutViewHistoryInput, Prisma.DocumentUncheckedUpdateWithoutViewHistoryInput>
+}
+
+export type DocumentUpdateWithoutViewHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  aircraftSeries?: Prisma.NullableEnumAircraftSeriesFieldUpdateOperationsInput | $Enums.AircraftSeries | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.DocumentCategoryUpdateOneRequiredWithoutDocumentsNestedInput
+  revisions?: Prisma.DocumentRevisionUpdateManyWithoutDocumentNestedInput
+  grants?: Prisma.DocumentEntitlementUpdateManyWithoutDocumentNestedInput
+  variants?: Prisma.DocumentAircraftVariantUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutViewHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  aircraftSeries?: Prisma.NullableEnumAircraftSeriesFieldUpdateOperationsInput | $Enums.AircraftSeries | null
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutDocumentNestedInput
+  grants?: Prisma.DocumentEntitlementUncheckedUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
@@ -907,6 +1026,7 @@ export type DocumentUpdateWithoutCategoryInput = {
   revisions?: Prisma.DocumentRevisionUpdateManyWithoutDocumentNestedInput
   grants?: Prisma.DocumentEntitlementUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutCategoryInput = {
@@ -923,6 +1043,7 @@ export type DocumentUncheckedUpdateWithoutCategoryInput = {
   revisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutDocumentNestedInput
   grants?: Prisma.DocumentEntitlementUncheckedUpdateManyWithoutDocumentNestedInput
   variants?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutDocumentNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutCategoryInput = {
@@ -947,12 +1068,14 @@ export type DocumentCountOutputType = {
   revisions: number
   grants: number
   variants: number
+  viewHistory: number
 }
 
 export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   revisions?: boolean | DocumentCountOutputTypeCountRevisionsArgs
   grants?: boolean | DocumentCountOutputTypeCountGrantsArgs
   variants?: boolean | DocumentCountOutputTypeCountVariantsArgs
+  viewHistory?: boolean | DocumentCountOutputTypeCountViewHistoryArgs
 }
 
 /**
@@ -986,6 +1109,13 @@ export type DocumentCountOutputTypeCountVariantsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.DocumentAircraftVariantWhereInput
 }
 
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountViewHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentViewHistoryWhereInput
+}
+
 
 export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1003,6 +1133,7 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   revisions?: boolean | Prisma.Document$revisionsArgs<ExtArgs>
   grants?: boolean | Prisma.Document$grantsArgs<ExtArgs>
   variants?: boolean | Prisma.Document$variantsArgs<ExtArgs>
+  viewHistory?: boolean | Prisma.Document$viewHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
@@ -1056,6 +1187,7 @@ export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   revisions?: boolean | Prisma.Document$revisionsArgs<ExtArgs>
   grants?: boolean | Prisma.Document$grantsArgs<ExtArgs>
   variants?: boolean | Prisma.Document$variantsArgs<ExtArgs>
+  viewHistory?: boolean | Prisma.Document$viewHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1072,6 +1204,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     revisions: Prisma.$DocumentRevisionPayload<ExtArgs>[]
     grants: Prisma.$DocumentEntitlementPayload<ExtArgs>[]
     variants: Prisma.$DocumentAircraftVariantPayload<ExtArgs>[]
+    viewHistory: Prisma.$DocumentViewHistoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1483,6 +1616,7 @@ export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime
   revisions<T extends Prisma.Document$revisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$revisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   grants<T extends Prisma.Document$grantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$grantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentEntitlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   variants<T extends Prisma.Document$variantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$variantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentAircraftVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  viewHistory<T extends Prisma.Document$viewHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$viewHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentViewHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1993,6 +2127,30 @@ export type Document$variantsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.DocumentAircraftVariantScalarFieldEnum | Prisma.DocumentAircraftVariantScalarFieldEnum[]
+}
+
+/**
+ * Document.viewHistory
+ */
+export type Document$viewHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentViewHistory
+   */
+  select?: Prisma.DocumentViewHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentViewHistory
+   */
+  omit?: Prisma.DocumentViewHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentViewHistoryInclude<ExtArgs> | null
+  where?: Prisma.DocumentViewHistoryWhereInput
+  orderBy?: Prisma.DocumentViewHistoryOrderByWithRelationInput | Prisma.DocumentViewHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentViewHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentViewHistoryScalarFieldEnum | Prisma.DocumentViewHistoryScalarFieldEnum[]
 }
 
 /**

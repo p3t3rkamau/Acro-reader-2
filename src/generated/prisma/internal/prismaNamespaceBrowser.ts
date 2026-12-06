@@ -69,6 +69,7 @@ export const ModelName = {
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
   DocumentEntitlement: 'DocumentEntitlement',
+  DocumentViewHistory: 'DocumentViewHistory',
   AuthRateLimitBucket: 'AuthRateLimitBucket',
   AuditEvent: 'AuditEvent'
 } as const
@@ -338,6 +339,21 @@ export const DocumentEntitlementScalarFieldEnum = {
 } as const
 
 export type DocumentEntitlementScalarFieldEnum = (typeof DocumentEntitlementScalarFieldEnum)[keyof typeof DocumentEntitlementScalarFieldEnum]
+
+
+export const DocumentViewHistoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  documentId: 'documentId',
+  revisionId: 'revisionId',
+  lastPage: 'lastPage',
+  lastOpenedAt: 'lastOpenedAt',
+  openCount: 'openCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentViewHistoryScalarFieldEnum = (typeof DocumentViewHistoryScalarFieldEnum)[keyof typeof DocumentViewHistoryScalarFieldEnum]
 
 
 export const AuthRateLimitBucketScalarFieldEnum = {

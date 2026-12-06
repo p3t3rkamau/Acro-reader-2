@@ -415,6 +415,7 @@ export const ModelName = {
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
   DocumentEntitlement: 'DocumentEntitlement',
+  DocumentViewHistory: 'DocumentViewHistory',
   AuthRateLimitBucket: 'AuthRateLimitBucket',
   AuditEvent: 'AuditEvent'
 } as const
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "emailVerificationToken" | "organizationInvitation" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "organizationEntitlement" | "aircraftManufacturer" | "aircraftModel" | "aircraftVariant" | "documentAircraftVariant" | "organizationEntitlementVariant" | "documentCategory" | "document" | "documentRevision" | "documentEntitlement" | "authRateLimitBucket" | "auditEvent"
+    modelProps: "user" | "emailVerificationToken" | "organizationInvitation" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "organizationEntitlement" | "aircraftManufacturer" | "aircraftModel" | "aircraftVariant" | "documentAircraftVariant" | "organizationEntitlementVariant" | "documentCategory" | "document" | "documentRevision" | "documentEntitlement" | "documentViewHistory" | "authRateLimitBucket" | "auditEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1768,6 +1769,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DocumentViewHistory: {
+      payload: Prisma.$DocumentViewHistoryPayload<ExtArgs>
+      fields: Prisma.DocumentViewHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentViewHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentViewHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentViewHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentViewHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.DocumentViewHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.DocumentViewHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.DocumentViewHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentViewHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentViewHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        update: {
+          args: Prisma.DocumentViewHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentViewHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentViewHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentViewHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentViewHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentViewHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocumentViewHistory>
+        }
+        groupBy: {
+          args: Prisma.DocumentViewHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentViewHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentViewHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentViewHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
     AuthRateLimitBucket: {
       payload: Prisma.$AuthRateLimitBucketPayload<ExtArgs>
       fields: Prisma.AuthRateLimitBucketFieldRefs
@@ -2206,6 +2281,21 @@ export const DocumentEntitlementScalarFieldEnum = {
 export type DocumentEntitlementScalarFieldEnum = (typeof DocumentEntitlementScalarFieldEnum)[keyof typeof DocumentEntitlementScalarFieldEnum]
 
 
+export const DocumentViewHistoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  documentId: 'documentId',
+  revisionId: 'revisionId',
+  lastPage: 'lastPage',
+  lastOpenedAt: 'lastOpenedAt',
+  openCount: 'openCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentViewHistoryScalarFieldEnum = (typeof DocumentViewHistoryScalarFieldEnum)[keyof typeof DocumentViewHistoryScalarFieldEnum]
+
+
 export const AuthRateLimitBucketScalarFieldEnum = {
   bucketKey: 'bucketKey',
   hits: 'hits',
@@ -2636,6 +2726,7 @@ export type GlobalOmitConfig = {
   document?: Prisma.DocumentOmit
   documentRevision?: Prisma.DocumentRevisionOmit
   documentEntitlement?: Prisma.DocumentEntitlementOmit
+  documentViewHistory?: Prisma.DocumentViewHistoryOmit
   authRateLimitBucket?: Prisma.AuthRateLimitBucketOmit
   auditEvent?: Prisma.AuditEventOmit
 }
