@@ -240,6 +240,7 @@ export async function DELETE(request: Request) {
         id: true,
         title: true,
         revisions: { select: { id: true, storagePath: true, storageVisibility: true, legacyPublicStoragePath: true } },
+        organizationEditions: { select: { revisions: { select: { storagePath: true, storageVisibility: true } } } },
       },
     });
 
@@ -250,7 +251,11 @@ export async function DELETE(request: Request) {
 
     // Never silently delete a record that still points to a public or unknown
     // storage location. All revisions must be confirmed private first.
-    const nonPrivate = document.revisions.filter((revision) => revision.storageVisibility !== 'PRIVATE');
+    const allStorageRevisions = [
+      ...document.revisions,
+      ...document.organizationEditions.flatMap((edition) => edition.revisions),
+    ];
+    const nonPrivate = allStorageRevisions.filter((revision) => revision.storageVisibility !== 'PRIVATE');
     if (nonPrivate.length) {
       return NextResponse.json({
         error: 'This document still has revision(s) marked as public storage. Migrate and verify them before permanent deletion.',
@@ -262,7 +267,7 @@ export async function DELETE(request: Request) {
       }, { status: 409 });
     }
 
-    const paths = [...new Set(document.revisions.map((revision) => revision.storagePath).filter((path): path is string => Boolean(path)))];
+    const paths = [...new Set(allStorageRevisions.map((revision) => revision.storagePath).filter((path): path is string => Boolean(path)))];
 
     // Verify every private object before deleting any of them.
     for (const pathname of paths) {
