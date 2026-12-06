@@ -9,12 +9,16 @@ import PDFViewer from './PDFViewer';
 export default function PDFApp() {
   const [source, setSource] = useState<PDFSource | null>(null);
   const [startupError, setStartupError] = useState<string | null>(null);
+  const [initialPage, setInitialPage] = useState<number | undefined>(undefined);
   const progressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackedDocumentKey = useRef<string | null>(null);
   const pendingOpen = useRef(false);
 
   useEffect(() => {
-    const raw = new URLSearchParams(window.location.search).get('url');
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('url');
+    const requestedPage = Number.parseInt(params.get('page') ?? '', 10);
+    setInitialPage(Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : undefined);
     if (!raw) return;
     const parsed = parsePDFUrl(raw);
     if (parsed) setSource({ kind: 'url', url: parsed.href });
@@ -74,6 +78,6 @@ export default function PDFApp() {
 
   // A new object per opened document so re-opening the same file creates a fresh engine.
   return source
-    ? <PDFViewer key={source.kind === 'file' ? `${source.file.name}-${source.file.lastModified}-${source.file.size}` : source.url} source={source} onClose={close} onPageChange={recordPageProgress} />
+    ? <PDFViewer key={source.kind === 'file' ? `${source.file.name}-${source.file.lastModified}-${source.file.size}` : source.url} source={source} onClose={close} onPageChange={recordPageProgress} initialPage={initialPage} />
     : <OpenScreen onOpen={setSource} initialError={startupError} />;
 }

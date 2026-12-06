@@ -15,7 +15,7 @@ import { PDFReport } from './PDFReport';
 import { PDFToolbar } from './PDFToolbar';
 import styles from './PDFViewer.module.scss';
 
-interface Props { source: PDFSource; onClose: () => void; onPageChange?: (page: number) => void }
+interface Props { source: PDFSource; onClose: () => void; onPageChange?: (page: number) => void; initialPage?: number }
 
 function sourceName(source: PDFSource): string {
   if (source.kind === 'file') return source.file.name;
@@ -26,7 +26,7 @@ function sourceName(source: PDFSource): string {
  * Reader screen: toolbar, bookmarks, the PDF.js scroll container, overlays.
  * All document logic lives in PDFEngine; this component only wires UI to it.
  */
-export default function PDFViewer({ source, onClose, onPageChange }: Props) {
+export default function PDFViewer({ source, onClose, onPageChange, initialPage }: Props) {
   const layout = useLayoutMode();
   const phone = layout === 'phone';
   const layoutRef = useRef(layout);
@@ -56,6 +56,15 @@ export default function PDFViewer({ source, onClose, onPageChange }: Props) {
   const { state, engine, passwordRequest } = usePDFDocument(source, containerRef, viewerRef, { onJump, onNotice, compactPages: phone });
   const name = sourceName(source);
   const title = state.title ?? name;
+
+  const initialPageApplied = useRef(false);
+
+  // Resume a previously saved page only once after PDF.js has finished loading.
+  useEffect(() => {
+    if (initialPageApplied.current || state.status !== 'ready' || !engine || !initialPage || initialPage <= 1) return;
+    initialPageApplied.current = true;
+    engine.goToPage(Math.min(initialPage, state.numPages));
+  }, [engine, initialPage, state.numPages, state.status]);
 
   // Report ready-page changes to the host without changing PDF.js rendering.
   useEffect(() => {

@@ -61,7 +61,7 @@ export async function GET(request: Request) {
         effectiveDate: item.revision.effectiveDate.toISOString().slice(0, 10),
         lastPage: item.lastPage,
         lastOpenedAt: item.lastOpenedAt.toISOString(),
-        href: `/reader?${new URLSearchParams({ url: fileUrl }).toString()}`,
+        href: `/reader?${new URLSearchParams({ url: fileUrl, page: String(item.lastPage) }).toString()}`,
       };
     });
 
