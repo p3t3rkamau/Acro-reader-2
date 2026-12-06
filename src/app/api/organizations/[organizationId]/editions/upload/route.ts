@@ -69,7 +69,7 @@ export async function POST(request: Request, context: Context) {
       operations: ['put'],
       validUntil,
       allowedContentTypes: ['application/pdf'],
-      maximumSizeInBytes: MAX_PDF_SIZE,
+      maximumSizeInBytes: parsed.data.fileSize,
       token: privateToken,
     });
     const { presignedUrl } = await presignUrl(signedToken, {
@@ -78,7 +78,7 @@ export async function POST(request: Request, context: Context) {
       access: 'private',
       validUntil,
       allowedContentTypes: ['application/pdf'],
-      maximumSizeInBytes: MAX_PDF_SIZE,
+      maximumSizeInBytes: parsed.data.fileSize,
     });
     return NextResponse.json({ pathname, presignedUrl, validUntil });
   } catch (error) {
