@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'AcroReader document trial',
   robots: { index: false, follow: false },
+  referrer: 'no-referrer',
 };
 
 type Props = { params: Promise<{ token: string }> };
