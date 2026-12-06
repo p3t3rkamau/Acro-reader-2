@@ -3,7 +3,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import type { LibraryDocument, LibraryFolder } from '@/data/documentLibrary';
 import { prisma } from '@/lib/db/prisma';
-import { canUserAccessDocument } from '@/lib/permissions/document-access';
+import { getAccessibleDocumentIdsForOrganization } from '@/lib/permissions/document-access';
 
 type CategoryRecord = {
   id: string;
@@ -217,6 +217,9 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
 
     const categoriesById = new Map(categories.map((category) => [category.id, category]));
     const editionsByDocument = new Map(editions.map((edition) => [edition.documentId, edition]));
+    const accessibleDocumentIds = options.organizationId && options.userId && !options.isGlobalAdmin
+      ? await getAccessibleDocumentIdsForOrganization(options.userId, options.organizationId, documents.map((document) => document.id))
+      : null;
     const variantFolders = new Map<string, LibraryFolder>();
 
     root.folders = manufacturers.map((manufacturer) => ({
@@ -245,10 +248,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
     }));
 
     for (const record of documents) {
-      if (options.organizationId && options.userId && !options.isGlobalAdmin) {
-        const allowed = await canUserAccessDocument(options.userId, record.id, options.organizationId);
-        if (!allowed) continue;
-      }
+      if (accessibleDocumentIds && !accessibleDocumentIds.has(record.id)) continue;
 
       const edition = options.organizationId ? editionsByDocument.get(record.id) : undefined;
       const customRevisions = edition?.revisions ?? [];
