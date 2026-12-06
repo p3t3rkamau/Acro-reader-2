@@ -10,7 +10,8 @@ type Context = { params: Promise<{ editionId: string }> };
 
 async function deliver(request: Request, context: Context, method: 'GET' | 'HEAD') {
   const session = await getViewerSession();
-  if (!session?.user?.id) {
+  const userId = session?.user?.id ?? '';
+  if (!session || !userId) {
     return NextResponse.json({ error: 'An authorised viewer session is required.' }, { status: 401 });
   }
 
@@ -26,7 +27,7 @@ async function deliver(request: Request, context: Context, method: 'GET' | 'HEAD
       organization: {
         memberships: session.user.role === 'ADMIN'
           ? undefined
-          : { some: { userId: session.user.id, status: 'ACTIVE' } },
+          : { some: { userId, status: 'ACTIVE' } },
       },
       document: { archivedAt: null },
       revisions: {
@@ -62,7 +63,7 @@ async function deliver(request: Request, context: Context, method: 'GET' | 'HEAD
   if (!edition) return NextResponse.json({ error: 'The organisation edition is unavailable.' }, { status: 404 });
 
   if (session.user.role !== 'ADMIN') {
-    const allowed = await canUserAccessDocument(session.user.id, edition.documentId, edition.organizationId);
+    const allowed = await canUserAccessDocument(userId, edition.documentId, edition.organizationId);
     if (!allowed) return NextResponse.json({ error: 'Your organisation licence does not cover this document.' }, { status: 403 });
   }
 
