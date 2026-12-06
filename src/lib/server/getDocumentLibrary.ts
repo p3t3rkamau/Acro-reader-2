@@ -277,7 +277,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
             fileUrl: new URL(
               customRevisions.length && edition
                 ? `/api/organization-editions/${edition.id}/file?revision=${encodeURIComponent(revision.id)}`
-                : `/api/documents/${record.id}/file?revision=${encodeURIComponent(revision.id)}`,
+                : `/api/documents/${record.id}/file?revision=${encodeURIComponent(revision.id)}${options.organizationId ? `&organizationId=${encodeURIComponent(options.organizationId)}` : ''}`,
               appOrigin,
             ).toString(),
           };
