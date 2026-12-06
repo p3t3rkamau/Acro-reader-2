@@ -78,7 +78,7 @@ export async function GET(_request: Request, context: Context) {
     ? candidateDocuments
     : (await Promise.all(candidateDocuments.map(async (document) => ({
         document,
-        allowed: await canUserAccessDocument(session.user.id, document.id, organizationId),
+        allowed: await canUserAccessDocument(userId, document.id, organizationId),
       })))).filter((item) => item.allowed).map((item) => item.document);
 
   return NextResponse.json({
@@ -90,17 +90,19 @@ export async function GET(_request: Request, context: Context) {
       })),
     })),
     eligibleDocuments,
-    canEdit: isGlobalAdmin || await canEditOrganizationDocuments(organizationId, session.user.id),
+    canEdit: isGlobalAdmin || await canEditOrganizationDocuments(organizationId, userId),
   }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } });
 }
 
 export async function POST(request: Request, context: Context) {
   const { organizationId } = await context.params;
   const session = await getViewerSession();
-  if (!session?.user?.id) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
+  const userId = session?.user?.id ?? '';
+  if (!session || !userId) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
 
-  const isGlobalAdmin = session.user.role === 'ADMIN';
-  if (!isGlobalAdmin && !await canEditOrganizationDocuments(organizationId, session.user.id)) {
+  const userRole = session.user.role ?? 'VIEWER';
+  const isGlobalAdmin = userRole === 'ADMIN';
+  if (!isGlobalAdmin && !await canEditOrganizationDocuments(organizationId, userId)) {
     return NextResponse.json({ error: 'An organisation OWNER, ADMIN or EDITOR role is required.' }, { status: 403 });
   }
 
@@ -117,32 +119,51 @@ export async function POST(request: Request, context: Context) {
   });
   if (!document) return NextResponse.json({ error: 'Choose an active document with a published standard revision.' }, { status: 404 });
 
-  if (!isGlobalAdmin && !await canUserAccessDocument(session.user.id, document.id, organizationId)) {
+  if (!isGlobalAdmin && !await canUserAccessDocument(userId, document.id, organizationId)) {
     return NextResponse.json({ error: 'This organisation is not licensed for the selected standard document.' }, { status: 403 });
   }
 
   try {
-    const edition = await prisma.organizationDocumentEdition.create({
-      data: {
-        organizationId,
-        documentId: document.id,
-        titleOverride: parsed.data.titleOverride || null,
-        referenceNumberOverride: parsed.data.referenceNumberOverride || null,
-        descriptionOverride: parsed.data.descriptionOverride || null,
-      },
-      select: { id: true, documentId: true, titleOverride: true },
+    const existing = await prisma.organizationDocumentEdition.findUnique({
+      where: { organizationId_documentId: { organizationId, documentId: document.id } },
+      select: { id: true, archivedAt: true },
     });
+    if (existing && !existing.archivedAt) {
+      return NextResponse.json({ error: 'A custom edition already exists for this document in this organisation.' }, { status: 409 });
+    }
+
+    const edition = existing
+      ? await prisma.organizationDocumentEdition.update({
+          where: { id: existing.id },
+          data: {
+            archivedAt: null,
+            titleOverride: parsed.data.titleOverride || null,
+            referenceNumberOverride: parsed.data.referenceNumberOverride || null,
+            descriptionOverride: parsed.data.descriptionOverride || null,
+          },
+          select: { id: true, documentId: true, titleOverride: true },
+        })
+      : await prisma.organizationDocumentEdition.create({
+          data: {
+            organizationId,
+            documentId: document.id,
+            titleOverride: parsed.data.titleOverride || null,
+            referenceNumberOverride: parsed.data.referenceNumberOverride || null,
+            descriptionOverride: parsed.data.descriptionOverride || null,
+          },
+          select: { id: true, documentId: true, titleOverride: true },
+        });
 
     await recordAuditEvent({
-      actor: { id: session.user.id, email: session.user.email, role: session.user.role },
-      action: 'ORGANIZATION_EDITION_CREATED',
+      actor: { id: userId, email: session.user.email, role: userRole },
+      action: existing ? 'ORGANIZATION_EDITION_REACTIVATED' : 'ORGANIZATION_EDITION_CREATED',
       entityType: 'organization_document_edition',
       entityId: edition.id,
-      summary: 'Organisation-specific document edition created.',
+      summary: existing ? 'Archived organisation-specific document edition reactivated.' : 'Organisation-specific document edition created.',
       metadata: { organizationId, documentId: document.id, documentTitle: document.title },
     });
 
-    return NextResponse.json({ success: true, edition }, { status: 201 });
+    return NextResponse.json({ success: true, edition }, { status: existing ? 200 : 201 });
   } catch (error) {
     const code = (error as { code?: string })?.code;
     if (code === 'P2002') return NextResponse.json({ error: 'A custom edition already exists for this document in this organisation.' }, { status: 409 });
