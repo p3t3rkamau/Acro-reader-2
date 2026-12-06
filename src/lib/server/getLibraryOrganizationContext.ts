@@ -7,7 +7,8 @@ export type LibraryOrganizationOption = { id: string; name: string; slug: string
 
 export async function getLibraryOrganizationContext(requestedOrganizationId?: string) {
   const session = await getViewerSession();
-  if (!session?.user?.id) {
+  const userId = session?.user?.id ?? '';
+  if (!session || !userId) {
     return { organizations: [] as LibraryOrganizationOption[], selected: null as LibraryOrganizationOption | null };
   }
 
@@ -18,7 +19,7 @@ export async function getLibraryOrganizationContext(requestedOrganizationId?: st
       })
     : (await prisma.organizationMember.findMany({
         where: {
-          userId: session.user.id,
+          userId,
           status: 'ACTIVE',
           user: { status: 'ACTIVE', emailVerified: { not: null } },
         },
