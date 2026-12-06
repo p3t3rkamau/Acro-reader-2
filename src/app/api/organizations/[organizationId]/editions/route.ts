@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { prisma } from '@/lib/db/prisma';
 import { canEditOrganizationDocuments, getActiveOrganizationRole } from '@/lib/permissions/organization-access';
-import { getAccessibleDocumentIdsForOrganization } from '@/lib/permissions/document-access';
+import { canUserAccessDocument, getAccessibleDocumentIdsForOrganization } from '@/lib/permissions/document-access';
 import { recordAuditEvent } from '@/lib/audit/record-audit-event';
 
 export const runtime = 'nodejs';
