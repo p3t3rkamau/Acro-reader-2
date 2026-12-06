@@ -127,7 +127,7 @@ export default function OrganizationEditionManager({ organizationId, organizatio
 
   async function uploadRevision(edition: Edition) {
     if (!file) { setError('Choose a PDF file first.'); return; }
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+    if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) {
       setError('Only PDF files can be uploaded.'); return;
     }
     if (!revision.trim()) { setError('Enter the custom revision number.'); return; }
@@ -137,7 +137,7 @@ export default function OrganizationEditionManager({ organizationId, organizatio
       const planResponse = await fetch(`/api/organizations/${organizationId}/editions/upload`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ editionId: edition.id, originalFileName: file.name, fileSize: file.size }),
+        body: JSON.stringify({ editionId: edition.id, originalFileName: file.name, revision: revision.trim(), fileSize: file.size }),
       });
       const plan = await planResponse.json();
       if (!planResponse.ok) throw new Error(plan.error ?? 'Could not prepare the PDF upload.');
