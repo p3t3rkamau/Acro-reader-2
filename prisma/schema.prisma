@@ -72,6 +72,7 @@ model User {
   sentInvitations   OrganizationInvitation[] @relation("InvitationInviter")
   auditEvents       AuditEvent[]
   documentViews     DocumentViewHistory[]
+  uploadedEditionRevisions OrganizationDocumentEditionRevision[] @relation("EditionRevisionUploader")
 
   @@map("users")
 }
@@ -164,6 +165,7 @@ model Organization {
   memberships  OrganizationMember[]
   entitlements OrganizationEntitlement[]
   invitations  OrganizationInvitation[]
+  documentEditions OrganizationDocumentEdition[]
 
   @@map("organizations")
 }
@@ -329,6 +331,7 @@ model Document {
   variants  DocumentAircraftVariant[]
   viewHistory DocumentViewHistory[]
   trialLinkItems DocumentShareLinkItem[]
+  organizationEditions OrganizationDocumentEdition[]
 
   @@unique([aircraftSeries, slug])
   @@index([aircraftSeries, categoryId])
@@ -370,6 +373,55 @@ model DocumentRevision {
   @@index([documentId, status, effectiveDate])
   @@index([uploadedById])
   @@map("document_revisions")
+}
+
+model OrganizationDocumentEdition {
+  id                       String   @id @default(cuid())
+  organizationId            String
+  documentId                String
+  titleOverride             String?
+  referenceNumberOverride   String?
+  descriptionOverride       String?  @db.Text
+  archivedAt                DateTime?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  revisions    OrganizationDocumentEditionRevision[]
+
+  @@unique([organizationId, documentId])
+  @@index([documentId])
+  @@index([organizationId, archivedAt])
+  @@map("organization_document_editions")
+}
+
+model OrganizationDocumentEditionRevision {
+  id                String           @id @default(cuid())
+  editionId         String
+  revision          String
+  effectiveDate     DateTime
+  status            RevisionStatus   @default(DRAFT)
+  changeSummary     String?          @db.Text
+  storagePath       String?          @unique
+  fileUrl           String?          @db.Text
+  storageVisibility StorageVisibility @default(PRIVATE)
+  originalFileName  String?
+  mimeType          String           @default("application/pdf")
+  sizeBytes         BigInt?
+  checksum          String?
+  uploadedById      String?
+  publishedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  edition    OrganizationDocumentEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  uploadedBy User?                       @relation("EditionRevisionUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@unique([editionId, revision])
+  @@index([editionId, status, effectiveDate])
+  @@index([uploadedById])
+  @@map("organization_document_edition_revisions")
 }
 
 model DocumentEntitlement {
