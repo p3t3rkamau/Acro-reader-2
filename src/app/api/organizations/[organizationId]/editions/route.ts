@@ -26,10 +26,11 @@ async function authorize(organizationId: string, userId: string) {
 export async function GET(_request: Request, context: Context) {
   const { organizationId } = await context.params;
   const session = await getViewerSession();
-  if (!session?.user?.id) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
+  const userId = session?.user?.id;
+  if (!session || !userId) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
 
   const isGlobalAdmin = session.user.role === 'ADMIN';
-  const role = isGlobalAdmin ? null : await authorize(organizationId, session.user.id);
+  const role = isGlobalAdmin ? null : await authorize(organizationId, userId);
   if (!isGlobalAdmin && !role) return NextResponse.json({ error: 'You are not a member of this organisation.' }, { status: 403 });
 
   const [editions, candidateDocuments] = await Promise.all([
