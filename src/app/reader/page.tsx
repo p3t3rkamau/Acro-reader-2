@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
 import PDFApp from '@/components/pdf-viewer/PDFApp';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { getTrialLinkAccess } from '@/lib/permissions/trial-link-access';
 
-export const metadata = { referrer: 'no-referrer' as const };
+export const metadata: Metadata = { referrer: 'no-referrer' };
 
 type Props = {
   searchParams: Promise<{ url?: string }>;
