@@ -10,11 +10,12 @@ type Props = { searchParams: Promise<{ organizationId?: string }> };
 
 export default async function OrganizationEditionsPage({ searchParams }: Props) {
   const [{ organizationId }, session] = await Promise.all([searchParams, getViewerSession()]);
-  if (!session?.user?.id) redirect('/login');
+  const userId = session?.user?.id ?? '';
+  if (!session || !userId) redirect('/login');
   if (!organizationId) notFound();
 
   const isGlobalAdmin = session.user.role === 'ADMIN';
-  const role = isGlobalAdmin ? null : await getActiveOrganizationRole(organizationId, session.user.id);
+  const role = isGlobalAdmin ? null : await getActiveOrganizationRole(organizationId, userId);
   if (!isGlobalAdmin && !role) notFound();
 
   const organization = await prisma.organization.findUnique({
