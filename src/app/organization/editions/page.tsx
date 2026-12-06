@@ -1,9 +1,10 @@
 import { notFound, redirect } from 'next/navigation';
-import AdminShell from '@/components/admin/AdminShell';
+import Link from 'next/link';
 import { getViewerSession } from '@/lib/auth/requireViewer';
 import { getActiveOrganizationRole } from '@/lib/permissions/organization-access';
 import { prisma } from '@/lib/db/prisma';
 import OrganizationEditionManager from './OrganizationEditionManager';
+import styles from '../../admin/admin.module.scss';
 
 type Props = { searchParams: Promise<{ organizationId?: string }> };
 
@@ -25,18 +26,21 @@ export default async function OrganizationEditionsPage({ searchParams }: Props) 
   const canEdit = isGlobalAdmin || role === 'OWNER' || role === 'ADMIN' || role === 'EDITOR';
 
   return (
-    <AdminShell
-      active="organizationEditions"
-      eyebrow="TENANT DOCUMENT CONTROL"
-      title="Custom document editions"
-      description={`Manage organisation-specific manuals for ${organization.name}. Standard documents and other organisations remain untouched.`}
-      email={session.user.email ?? undefined}
-    >
-      <OrganizationEditionManager
-        organizationId={organization.id}
-        organizationName={organization.name}
-        canEdit={canEdit}
-      />
-    </AdminShell>
+    <main className={styles.dashboard}>
+      <header className={styles.dashboardHeader}>
+        <Link href="/" className={styles.brand}>ACRO<span>READER</span></Link>
+        <Link href={`/?organizationId=${encodeURIComponent(organization.id)}`} className={styles.back}>Back to organisation library</Link>
+      </header>
+      <div className={styles.dashboardMain}>
+        <p className={styles.eyebrow}>TENANT DOCUMENT CONTROL</p>
+        <h1>Custom document editions</h1>
+        <p>Manage organisation-specific manuals for {organization.name}. Standard documents and other organisations remain untouched.</p>
+        <OrganizationEditionManager
+          organizationId={organization.id}
+          organizationName={organization.name}
+          canEdit={canEdit}
+        />
+      </div>
+    </main>
   );
 }
