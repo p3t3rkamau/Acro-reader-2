@@ -1,0 +1,246 @@
+diff --git a/src/app/admin/admin.module.scss b/src/app/admin/admin.module.scss
+--- a/src/app/admin/admin.module.scss
++++ b/src/app/admin/admin.module.scss
+@@ -192,1 +192,153 @@
+-@media(max-width:680px) { .trialLinkHeader { flex-direction:column; }.trialDocumentChoice { padding:12px; } }
++@media(max-width:680px) { .trialLinkHeader { flex-direction:column; }.trialDocumentChoice { padding:12px; } }
++
++/* AcroReader administration UI refresh — presentation only. */
++.adminApp {
++  --admin-ink: #14283b;
++  --admin-muted: #687d90;
++  --admin-line: #e3eaf0;
++  --admin-blue: #176184;
++  background: #f5f7fa;
++  color: var(--admin-ink);
++  grid-template-columns: 264px minmax(0, 1fr);
++}
++
++.sidebar {
++  z-index: 5;
++  padding: 28px 17px 20px;
++  background: linear-gradient(180deg, #102b43 0%, #0d2438 100%);
++  box-shadow: 8px 0 28px #102b4310;
++}
++
++.sidebarBrand { padding: 0 10px 30px; letter-spacing: .07em; }
++.brandMark {
++  width: 42px;
++  height: 42px;
++  border: 1px solid #75b6d0;
++  border-radius: 13px;
++  background: linear-gradient(145deg, #245875, #173d58);
++  box-shadow: 0 5px 16px #061a2b55;
++}
++.navLabel { padding: 10px 12px 12px; }
++.navigation { gap: 5px; }
++.navLink, .navActive {
++  min-height: 44px;
++  border: 1px solid transparent;
++  border-radius: 10px;
++  font-size: 12px;
++}
++.navLink:hover { border-color: #ffffff12; background: #ffffff0d; }
++.navActive {
++  border-color: #6eb2d02b;
++  background: linear-gradient(90deg, #245875, #1b4562);
++  box-shadow: inset 3px 0 #8bd0e9, 0 5px 14px #061a2b25;
++}
++.navIndicator { display: none; }
++.sidebarFooter { padding: 18px 10px 2px; }
++
++.adminContent { min-width: 0; }
++.topbar {
++  position: sticky;
++  z-index: 4;
++  top: 0;
++  height: 66px;
++  padding: 0 clamp(20px, 3.2vw, 48px);
++  border-bottom-color: #e7edf2;
++  background: #ffffffed;
++  backdrop-filter: blur(14px);
++}
++.breadcrumb { gap: 10px; }
++.breadcrumb strong { color: #243e53; }
++.accountEmail { color: #63798b; }
++.logout { border-radius: 9px; transition: .18s ease; }
++.logout:hover { border-color: #b8ccd9; background: #f2f7fa; color: #173e5b; }
++
++.dashboardMain {
++  width: min(1500px, 100%);
++  padding: clamp(26px, 3vw, 44px) clamp(20px, 3.2vw, 48px) 58px;
++}
++.pageHeading { align-items: flex-end; margin-bottom: 28px; }
++.pageHeading h1 {
++  color: #142b40;
++  font-size: clamp(27px, 2.5vw, 35px);
++  letter-spacing: -.045em;
++}
++.eyebrow { margin-bottom: 9px; color: #287596; font-size: 10px; }
++.pageDescription { color: #718497; font-size: 13px; }
++.adminBadge { border-radius: 999px; background: #fbfdfe; }
++.adminFooter { padding: 18px clamp(20px, 3.2vw, 48px); }
++
++.card, .orgWorkspaceIntro, .orgWorkspaceCard {
++  border-color: var(--admin-line);
++  border-radius: 14px;
++  box-shadow: 0 5px 20px #1c3a5208;
++}
++.card { padding: clamp(18px, 2vw, 26px); }
++.card h2, .card h3 { letter-spacing: -.02em; }
++.card > p, .orgWorkspaceIntro p, .orgWorkspaceMeta { line-height: 1.7; }
++.uploadForm { gap: 18px; }
++
++.formGrid { gap: 16px; }
++.formGrid label, .orgWorkspaceForm label { color: #304b60; font-size: 12px; }
++.formGrid input, .formGrid select, .formGrid textarea,
++.orgWorkspaceForm input, .orgWorkspaceForm select,
++.orgWorkspaceToolbar select, .adminTable select {
++  border-color: #d6e1e9;
++  border-radius: 9px;
++  background-color: #fff;
++  transition: border-color .16s ease, box-shadow .16s ease;
++}
++.formGrid input, .formGrid select, .formGrid textarea,
++.orgWorkspaceForm input, .orgWorkspaceForm select { min-height: 45px; }
++.formGrid input:focus, .formGrid select:focus, .formGrid textarea:focus,
++.orgWorkspaceForm input:focus, .orgWorkspaceForm select:focus,
++.orgWorkspaceToolbar select:focus, .adminTable select:focus {
++  outline: 0;
++  border-color: #4b91b1;
++  box-shadow: 0 0 0 3px #4b91b11c;
++}
++.formGrid fieldset { border-color: #dce6ed; border-radius: 11px; background: #fbfcfd; }
++.formGrid legend { color: #29465d; }
++
++.uploadForm > button, .formGrid button, .card button, .orgWorkspaceForm button {
++  min-height: 41px;
++  border-radius: 9px;
++  background: #174966;
++  box-shadow: 0 3px 8px #17496618;
++  transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
++}
++.uploadForm > button:hover, .formGrid button:hover, .card button:hover, .orgWorkspaceForm button:hover {
++  transform: translateY(-1px);
++  background: #216484;
++  box-shadow: 0 6px 14px #17496620;
++}
++.formGrid button[type="button"], .card button.secondary, .secondaryButton {
++  background: #f5f8fa;
++  box-shadow: none;
++}
++.dangerButton, .card button.dangerButton, .formGrid button.dangerButton {
++  background: #b93838;
++  box-shadow: none;
++}
++.success, .error, .warning { border-radius: 10px; line-height: 1.65; }
++.progress { height: 9px; background: #e6edf2; }
++
++.welcomePanel {
++  position: relative;
++  min-height: 205px;
++  padding: clamp(24px, 3vw, 38px);
++  border: 1px solid #2c607d;
++  border-radius: 18px;
++  background: radial-gradient(circle at 88% 12%, #3c789455, transparent 28%), linear-gradient(115deg, #102e47 0%, #1b4d6b 100%);
++  box-shadow: 0 14px 32px #153b551b;
++}
++.welcomePanel h2 { font-size: clamp(25px, 2.6vw, 31px); }
++.welcomePanel p { max-width: 570px; font-size: 13px; }
++.welcomeSymbol { border-radius: 30px; background: #ffffff08; }
++.sectionIntro { margin: 32px 0 17px; }
++.sectionIntro h2 { font-size: 19px; }
++.workspaceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
++.workspaceCard {
++  min-height: 184px;
++  padding: 22px 23px;
++  border-radius: 14px;
++  box-shadow: 0 4px 16px #1b3b5208;
++}
++.workspaceCard:hover { border-color: #a9c6d6; box-shadow: 0 12px 26px #1b3b5214; }
++.workspaceIcon { border: 1px solid #e0edf3; background: #f0f7fa; }
++.workspaceCard h3 { font-size: 15px; }
++.workspaceCard > p { color: #708396; }
++.workspaceAction { color: #176184; }
++.helpPanel { border-radius: 12px; background: #f4f9fb; }
++
++.tableWrap { border: 1px solid #e4ebf0; border-radius: 11px; background: #fff; }
++.adminTable { font-size: 12px; }
++.adminTable th { padding: 13px 12px; background: #f7f9fb; color: #63798b; white-space: nowrap; }
++.adminTable td { padding: 13px 12px; line-height: 1.5; }
++.adminTable tr:last-child td { border-bottom: 0; }
++.adminTable tbody tr:hover { background: #f9fbfc; }
++.licenceStats { gap: 13px; }
++.licenceStats > div { border-color: #e2eaf0; border-radius: 11px; background: #f9fbfc; }
++.licenceStats strong { font-size: 25px; letter-spacing: -.04em; }
++.licenceOversightCard, .trialLinkCard, .entitlementCard {
++  border-color: #e1e9ef;
++  border-radius: 12px;
++  background: #fff;
++}
++.coverageList { border: 1px solid #e8eef2; border-radius: 10px; background: #f8fafb; }
++.trialDocumentList { border-color: #dfe8ee; border-radius: 11px; }
++.trialDocumentChoice:hover { background: #f7fafc; }
++.trialCreated { border-radius: 11px; }
++
++@media (max-width: 900px) {
++  .adminApp { grid-template-columns: 224px minmax(0, 1fr); }
++  .dashboardMain { padding: 28px 24px 46px; }
++  .topbar { padding: 0 24px; }
++}
++
++@media (max-width: 680px) {
++  .adminApp { grid-template-columns: minmax(0, 1fr); }
++  .sidebar {
++    position: sticky;
++    top: 0;
++    height: auto;
++    padding: 12px 12px 10px;
++    box-shadow: 0 5px 18px #102b431c;
++  }
++  .sidebarBrand { padding: 0 5px 11px; font-size: 13px; }
++  .brandMark { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
++  .sidebarBrand small { font-size: 8px; }
++  .navigation {
++    display: flex;
++    flex-wrap: nowrap;
++    gap: 6px;
++    overflow-x: auto;
++    padding: 1px 0 4px;
++    scrollbar-width: thin;
++  }
++  .navLink, .navActive { flex: 0 0 auto; min-height: 36px; padding: 0 11px; white-space: nowrap; }
++  .topbar { position: static; height: 52px; padding: 0 16px; }
++  .breadcrumb { font-size: 11px; }
++  .topbarRight { gap: 8px; }
++  .accountEmail { display: none; }
++  .dashboardMain { padding: 24px 15px 36px; }
++  .pageHeading { margin-bottom: 22px; }
++  .pageHeading h1 { font-size: 27px; }
++  .pageDescription { font-size: 12px; }
++  .adminBadge { margin-top: 14px; }
++  .welcomePanel { min-height: 0; padding: 23px; border-radius: 14px; }
++  .welcomePanel h2 { font-size: 24px; }
++  .workspaceGrid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
++  .workspaceCard { min-height: 0; padding: 18px; }
++  .workspaceCard > p { min-height: 0; }
++  .sectionIntro { align-items: flex-start; flex-direction: column; margin-top: 27px; }
++  .card { padding: 17px; }
++  .formGrid { grid-template-columns: minmax(0, 1fr); }
++  .fullWidth { grid-column: auto; }
++  .licenceStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .licenceStats > div { padding: 12px; }
++  .licenceStats strong { font-size: 22px; }
++  .orgWorkspaceIntro, .orgWorkspaceCard { padding: 17px; }
++  .tableWrap { max-width: calc(100vw - 30px); }
++  .adminFooter { padding: 15px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .navLink, .navActive, .workspaceCard, .logout,
++  .uploadForm > button, .formGrid button, .card button, .orgWorkspaceForm button {
++    transition: none;
++  }
++  .workspaceCard:hover, .uploadForm > button:hover, .formGrid button:hover,
++  .card button:hover, .orgWorkspaceForm button:hover { transform: none; }
++}
