@@ -47,7 +47,8 @@ export async function POST(request: Request, context: Context) {
   const session = await getViewerSession();
   const userId = session?.user?.id ?? '';
   if (!session || !userId) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
-  if (!await canEdit(organizationId, userId, session.user.role)) {
+  const userRole = session.user.role ?? 'VIEWER';
+  if (!await canEdit(organizationId, userId, userRole)) {
     return NextResponse.json({ error: 'An organisation OWNER, ADMIN or EDITOR role is required.' }, { status: 403 });
   }
 
