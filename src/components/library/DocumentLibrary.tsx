@@ -69,6 +69,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
               <button type="submit" className={styles.openButton}>View</button>
             </form>
           )}
+          {organizationId ? <Link href={`/organization/editions?organizationId=${encodeURIComponent(organizationId)}`} className={styles.openButton}>Custom editions</Link> : null}
           {session?.user?.role === 'ADMIN' ? <Link href="/admin" className={styles.openButton}>Administration</Link> : null}
           {session?.user?.role === 'VIEWER' ? <Link href="/organization" className={styles.openButton}>Organisation workspace</Link> : null}
           {session?.user?.role === 'VIEWER' || session?.user?.role === 'ADMIN' ? <AdminLogoutButton /> : <Link href="/login" className={styles.openButton}>Sign in to read</Link>}
@@ -76,7 +77,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
         </div>
       </header>
       <div className={styles.content}>
-        <nav className={styles.breadcrumbs} aria-label="Breadcrumb">{breadcrumbs.map((crumb, i) => <span key={crumb.href}>{i > 0 && <Glyph name="chevron" size={14} />}{i === breadcrumbs.length - 1 ? <strong>{crumb.title}</strong> : <Link href={crumb.href}>{crumb.title}</Link>}</span>)}</nav>
+        <nav className={styles.breadcrumbs} aria-label="Breadcrumb">{breadcrumbs.map((crumb, i) => <span key={crumb.href}>{i > 0 && <Glyph name="chevron" size={14} />}{i === breadcrumbs.length - 1 ? <strong>{crumb.title}</strong> : <Link href={organizationId ? `${crumb.href}?organizationId=${encodeURIComponent(organizationId)}` : crumb.href}>{crumb.title}</Link>}</span>)}</nav>
         {organizationId && organizationName && <div style={{ margin: '0 0 18px', padding: '11px 14px', border: '1px solid #d9e8ef', borderRadius: 8, background: '#f1f7fa', color: '#31566d', fontSize: 12 }}>Organisation edition: <strong>{organizationName}</strong> · Custom manuals replace standard versions where published.</div>}
         <section className={styles.hero}>
           <div className={styles.heroText}><span className={styles.eyebrow}><i /> AVIATION DOCUMENT PORTAL</span><h1>{path.length ? folder.title : <>Your aviation library.<br /><span>Clear, current, accessible.</span></>}</h1><p>{folder.description}</p>{!path.length && <a href="#aircraft-library" className={styles.heroLink}>Explore aircraft library <Glyph name="arrow" size={18} /></a>}</div>
