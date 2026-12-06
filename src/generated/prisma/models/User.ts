@@ -221,6 +221,8 @@ export type UserWhereInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenListRelationFilter
   sentInvitations?: Prisma.OrganizationInvitationListRelationFilter
   auditEvents?: Prisma.AuditEventListRelationFilter
+  documentViews?: Prisma.DocumentViewHistoryListRelationFilter
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -240,6 +242,8 @@ export type UserOrderByWithRelationInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenOrderByRelationAggregateInput
   sentInvitations?: Prisma.OrganizationInvitationOrderByRelationAggregateInput
   auditEvents?: Prisma.AuditEventOrderByRelationAggregateInput
+  documentViews?: Prisma.DocumentViewHistoryOrderByRelationAggregateInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -262,6 +266,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   emailVerificationTokens?: Prisma.EmailVerificationTokenListRelationFilter
   sentInvitations?: Prisma.OrganizationInvitationListRelationFilter
   auditEvents?: Prisma.AuditEventListRelationFilter
+  documentViews?: Prisma.DocumentViewHistoryListRelationFilter
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -311,6 +317,8 @@ export type UserCreateInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -330,6 +338,8 @@ export type UserUncheckedCreateInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUpdateInput = {
@@ -349,6 +359,8 @@ export type UserUpdateInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -368,6 +380,8 @@ export type UserUncheckedUpdateInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -560,6 +574,36 @@ export type UserUpdateOneWithoutUploadedRevisionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUploadedRevisionsInput, Prisma.UserUpdateWithoutUploadedRevisionsInput>, Prisma.UserUncheckedUpdateWithoutUploadedRevisionsInput>
 }
 
+export type UserCreateNestedOneWithoutUploadedEditionRevisionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedEditionRevisionsInput, Prisma.UserUncheckedCreateWithoutUploadedEditionRevisionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedEditionRevisionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutUploadedEditionRevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedEditionRevisionsInput, Prisma.UserUncheckedCreateWithoutUploadedEditionRevisionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedEditionRevisionsInput
+  upsert?: Prisma.UserUpsertWithoutUploadedEditionRevisionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUploadedEditionRevisionsInput, Prisma.UserUpdateWithoutUploadedEditionRevisionsInput>, Prisma.UserUncheckedUpdateWithoutUploadedEditionRevisionsInput>
+}
+
+export type UserCreateNestedOneWithoutDocumentViewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDocumentViewsInput, Prisma.UserUncheckedCreateWithoutDocumentViewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDocumentViewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDocumentViewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDocumentViewsInput, Prisma.UserUncheckedCreateWithoutDocumentViewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDocumentViewsInput
+  upsert?: Prisma.UserUpsertWithoutDocumentViewsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDocumentViewsInput, Prisma.UserUpdateWithoutDocumentViewsInput>, Prisma.UserUncheckedUpdateWithoutDocumentViewsInput>
+}
+
 export type UserCreateNestedOneWithoutAuditEventsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAuditEventsInput, Prisma.UserUncheckedCreateWithoutAuditEventsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditEventsInput
@@ -592,6 +636,8 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   uploadedRevisions?: Prisma.DocumentRevisionCreateNestedManyWithoutUploadedByInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -610,6 +656,8 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutUploadedByInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -644,6 +692,8 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUpdateManyWithoutUploadedByNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -662,6 +712,8 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -680,6 +732,8 @@ export type UserCreateWithoutSentInvitationsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionCreateNestedManyWithoutUploadedByInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -698,6 +752,8 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutUploadedByInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -732,6 +788,8 @@ export type UserUpdateWithoutSentInvitationsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUpdateManyWithoutUploadedByNestedInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -750,6 +808,8 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -768,6 +828,8 @@ export type UserCreateWithoutAccountsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -786,6 +848,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -820,6 +884,8 @@ export type UserUpdateWithoutAccountsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -838,6 +904,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -856,6 +924,8 @@ export type UserCreateWithoutSessionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -874,6 +944,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -908,6 +980,8 @@ export type UserUpdateWithoutSessionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -926,6 +1000,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -944,6 +1020,8 @@ export type UserCreateWithoutMembershipsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -962,6 +1040,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -996,6 +1076,8 @@ export type UserUpdateWithoutMembershipsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -1014,6 +1096,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutUploadedRevisionsInput = {
@@ -1032,6 +1116,8 @@ export type UserCreateWithoutUploadedRevisionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedRevisionsInput = {
@@ -1050,6 +1136,8 @@ export type UserUncheckedCreateWithoutUploadedRevisionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedRevisionsInput = {
@@ -1084,6 +1172,8 @@ export type UserUpdateWithoutUploadedRevisionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedRevisionsInput = {
@@ -1102,6 +1192,200 @@ export type UserUncheckedUpdateWithoutUploadedRevisionsInput = {
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserCreateWithoutUploadedEditionRevisionsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  uploadedRevisions?: Prisma.DocumentRevisionCreateNestedManyWithoutUploadedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutUploadedEditionRevisionsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  uploadedRevisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutUploadedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutUploadedEditionRevisionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedEditionRevisionsInput, Prisma.UserUncheckedCreateWithoutUploadedEditionRevisionsInput>
+}
+
+export type UserUpsertWithoutUploadedEditionRevisionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUploadedEditionRevisionsInput, Prisma.UserUncheckedUpdateWithoutUploadedEditionRevisionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedEditionRevisionsInput, Prisma.UserUncheckedCreateWithoutUploadedEditionRevisionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutUploadedEditionRevisionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUploadedEditionRevisionsInput, Prisma.UserUncheckedUpdateWithoutUploadedEditionRevisionsInput>
+}
+
+export type UserUpdateWithoutUploadedEditionRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  uploadedRevisions?: Prisma.DocumentRevisionUpdateManyWithoutUploadedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutUploadedEditionRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedRevisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDocumentViewsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  uploadedRevisions?: Prisma.DocumentRevisionCreateNestedManyWithoutUploadedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutDocumentViewsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  uploadedRevisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutUploadedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutDocumentViewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDocumentViewsInput, Prisma.UserUncheckedCreateWithoutDocumentViewsInput>
+}
+
+export type UserUpsertWithoutDocumentViewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDocumentViewsInput, Prisma.UserUncheckedUpdateWithoutDocumentViewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDocumentViewsInput, Prisma.UserUncheckedCreateWithoutDocumentViewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDocumentViewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDocumentViewsInput, Prisma.UserUncheckedUpdateWithoutDocumentViewsInput>
+}
+
+export type UserUpdateWithoutDocumentViewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  uploadedRevisions?: Prisma.DocumentRevisionUpdateManyWithoutUploadedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDocumentViewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedRevisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -1120,6 +1404,8 @@ export type UserCreateWithoutAuditEventsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionCreateNestedManyWithoutUploadedByInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  documentViews?: Prisma.DocumentViewHistoryCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -1138,6 +1424,8 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUncheckedCreateNestedManyWithoutUploadedByInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -1172,6 +1460,8 @@ export type UserUpdateWithoutAuditEventsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUpdateManyWithoutUploadedByNestedInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -1190,6 +1480,8 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   uploadedRevisions?: Prisma.DocumentRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
   emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  documentViews?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEditionRevisions?: Prisma.OrganizationDocumentEditionRevisionUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 
@@ -1205,6 +1497,8 @@ export type UserCountOutputType = {
   emailVerificationTokens: number
   sentInvitations: number
   auditEvents: number
+  documentViews: number
+  uploadedEditionRevisions: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1215,6 +1509,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   emailVerificationTokens?: boolean | UserCountOutputTypeCountEmailVerificationTokensArgs
   sentInvitations?: boolean | UserCountOutputTypeCountSentInvitationsArgs
   auditEvents?: boolean | UserCountOutputTypeCountAuditEventsArgs
+  documentViews?: boolean | UserCountOutputTypeCountDocumentViewsArgs
+  uploadedEditionRevisions?: boolean | UserCountOutputTypeCountUploadedEditionRevisionsArgs
 }
 
 /**
@@ -1276,6 +1572,20 @@ export type UserCountOutputTypeCountAuditEventsArgs<ExtArgs extends runtime.Type
   where?: Prisma.AuditEventWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDocumentViewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentViewHistoryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountUploadedEditionRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationDocumentEditionRevisionWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1294,6 +1604,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   emailVerificationTokens?: boolean | Prisma.User$emailVerificationTokensArgs<ExtArgs>
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   auditEvents?: boolean | Prisma.User$auditEventsArgs<ExtArgs>
+  documentViews?: boolean | Prisma.User$documentViewsArgs<ExtArgs>
+  uploadedEditionRevisions?: boolean | Prisma.User$uploadedEditionRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1342,6 +1654,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   emailVerificationTokens?: boolean | Prisma.User$emailVerificationTokensArgs<ExtArgs>
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   auditEvents?: boolean | Prisma.User$auditEventsArgs<ExtArgs>
+  documentViews?: boolean | Prisma.User$documentViewsArgs<ExtArgs>
+  uploadedEditionRevisions?: boolean | Prisma.User$uploadedEditionRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1357,6 +1671,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     emailVerificationTokens: Prisma.$EmailVerificationTokenPayload<ExtArgs>[]
     sentInvitations: Prisma.$OrganizationInvitationPayload<ExtArgs>[]
     auditEvents: Prisma.$AuditEventPayload<ExtArgs>[]
+    documentViews: Prisma.$DocumentViewHistoryPayload<ExtArgs>[]
+    uploadedEditionRevisions: Prisma.$OrganizationDocumentEditionRevisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1769,6 +2085,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   emailVerificationTokens<T extends Prisma.User$emailVerificationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentInvitations<T extends Prisma.User$sentInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditEvents<T extends Prisma.User$auditEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documentViews<T extends Prisma.User$documentViewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$documentViewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentViewHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  uploadedEditionRevisions<T extends Prisma.User$uploadedEditionRevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedEditionRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationDocumentEditionRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2365,6 +2683,54 @@ export type User$auditEventsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AuditEventScalarFieldEnum | Prisma.AuditEventScalarFieldEnum[]
+}
+
+/**
+ * User.documentViews
+ */
+export type User$documentViewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentViewHistory
+   */
+  select?: Prisma.DocumentViewHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentViewHistory
+   */
+  omit?: Prisma.DocumentViewHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentViewHistoryInclude<ExtArgs> | null
+  where?: Prisma.DocumentViewHistoryWhereInput
+  orderBy?: Prisma.DocumentViewHistoryOrderByWithRelationInput | Prisma.DocumentViewHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentViewHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentViewHistoryScalarFieldEnum | Prisma.DocumentViewHistoryScalarFieldEnum[]
+}
+
+/**
+ * User.uploadedEditionRevisions
+ */
+export type User$uploadedEditionRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationDocumentEditionRevision
+   */
+  select?: Prisma.OrganizationDocumentEditionRevisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationDocumentEditionRevision
+   */
+  omit?: Prisma.OrganizationDocumentEditionRevisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationDocumentEditionRevisionInclude<ExtArgs> | null
+  where?: Prisma.OrganizationDocumentEditionRevisionWhereInput
+  orderBy?: Prisma.OrganizationDocumentEditionRevisionOrderByWithRelationInput | Prisma.OrganizationDocumentEditionRevisionOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationDocumentEditionRevisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationDocumentEditionRevisionScalarFieldEnum | Prisma.OrganizationDocumentEditionRevisionScalarFieldEnum[]
 }
 
 /**

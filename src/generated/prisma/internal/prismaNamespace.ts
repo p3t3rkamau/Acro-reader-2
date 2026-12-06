@@ -414,7 +414,12 @@ export const ModelName = {
   DocumentCategory: 'DocumentCategory',
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
+  OrganizationDocumentEdition: 'OrganizationDocumentEdition',
+  OrganizationDocumentEditionRevision: 'OrganizationDocumentEditionRevision',
   DocumentEntitlement: 'DocumentEntitlement',
+  DocumentViewHistory: 'DocumentViewHistory',
+  DocumentShareLink: 'DocumentShareLink',
+  DocumentShareLinkItem: 'DocumentShareLinkItem',
   AuthRateLimitBucket: 'AuthRateLimitBucket',
   AuditEvent: 'AuditEvent'
 } as const
@@ -432,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "emailVerificationToken" | "organizationInvitation" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "organizationEntitlement" | "aircraftManufacturer" | "aircraftModel" | "aircraftVariant" | "documentAircraftVariant" | "organizationEntitlementVariant" | "documentCategory" | "document" | "documentRevision" | "documentEntitlement" | "authRateLimitBucket" | "auditEvent"
+    modelProps: "user" | "emailVerificationToken" | "organizationInvitation" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "organizationEntitlement" | "aircraftManufacturer" | "aircraftModel" | "aircraftVariant" | "documentAircraftVariant" | "organizationEntitlementVariant" | "documentCategory" | "document" | "documentRevision" | "organizationDocumentEdition" | "organizationDocumentEditionRevision" | "documentEntitlement" | "documentViewHistory" | "documentShareLink" | "documentShareLinkItem" | "authRateLimitBucket" | "auditEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1694,6 +1699,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OrganizationDocumentEdition: {
+      payload: Prisma.$OrganizationDocumentEditionPayload<ExtArgs>
+      fields: Prisma.OrganizationDocumentEditionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationDocumentEditionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationDocumentEditionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationDocumentEditionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationDocumentEditionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationDocumentEditionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationDocumentEditionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationDocumentEditionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationDocumentEditionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationDocumentEditionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>
+        }
+        update: {
+          args: Prisma.OrganizationDocumentEditionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationDocumentEditionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationDocumentEditionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationDocumentEditionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationDocumentEditionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationDocumentEditionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationDocumentEdition>
+        }
+        groupBy: {
+          args: Prisma.OrganizationDocumentEditionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDocumentEditionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationDocumentEditionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDocumentEditionCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrganizationDocumentEditionRevision: {
+      payload: Prisma.$OrganizationDocumentEditionRevisionPayload<ExtArgs>
+      fields: Prisma.OrganizationDocumentEditionRevisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationDocumentEditionRevisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationDocumentEditionRevisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationDocumentEditionRevisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationDocumentEditionRevisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationDocumentEditionRevisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationDocumentEditionRevisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationDocumentEditionRevisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationDocumentEditionRevisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationDocumentEditionRevisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>
+        }
+        update: {
+          args: Prisma.OrganizationDocumentEditionRevisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationDocumentEditionRevisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationDocumentEditionRevisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationDocumentEditionRevisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationDocumentEditionRevisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationDocumentEditionRevisionPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationDocumentEditionRevisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationDocumentEditionRevision>
+        }
+        groupBy: {
+          args: Prisma.OrganizationDocumentEditionRevisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDocumentEditionRevisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationDocumentEditionRevisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationDocumentEditionRevisionCountAggregateOutputType> | number
+        }
+      }
+    }
     DocumentEntitlement: {
       payload: Prisma.$DocumentEntitlementPayload<ExtArgs>
       fields: Prisma.DocumentEntitlementFieldRefs
@@ -1765,6 +1918,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DocumentEntitlementCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DocumentEntitlementCountAggregateOutputType> | number
+        }
+      }
+    }
+    DocumentViewHistory: {
+      payload: Prisma.$DocumentViewHistoryPayload<ExtArgs>
+      fields: Prisma.DocumentViewHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentViewHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentViewHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentViewHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentViewHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.DocumentViewHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.DocumentViewHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.DocumentViewHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentViewHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentViewHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        update: {
+          args: Prisma.DocumentViewHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentViewHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentViewHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentViewHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentViewHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentViewHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentViewHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocumentViewHistory>
+        }
+        groupBy: {
+          args: Prisma.DocumentViewHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentViewHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentViewHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentViewHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    DocumentShareLink: {
+      payload: Prisma.$DocumentShareLinkPayload<ExtArgs>
+      fields: Prisma.DocumentShareLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentShareLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentShareLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentShareLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentShareLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>
+        }
+        findMany: {
+          args: Prisma.DocumentShareLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>[]
+        }
+        create: {
+          args: Prisma.DocumentShareLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>
+        }
+        createMany: {
+          args: Prisma.DocumentShareLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentShareLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentShareLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>
+        }
+        update: {
+          args: Prisma.DocumentShareLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentShareLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentShareLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentShareLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentShareLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentShareLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocumentShareLink>
+        }
+        groupBy: {
+          args: Prisma.DocumentShareLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentShareLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentShareLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentShareLinkCountAggregateOutputType> | number
+        }
+      }
+    }
+    DocumentShareLinkItem: {
+      payload: Prisma.$DocumentShareLinkItemPayload<ExtArgs>
+      fields: Prisma.DocumentShareLinkItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentShareLinkItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentShareLinkItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentShareLinkItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentShareLinkItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>
+        }
+        findMany: {
+          args: Prisma.DocumentShareLinkItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>[]
+        }
+        create: {
+          args: Prisma.DocumentShareLinkItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>
+        }
+        createMany: {
+          args: Prisma.DocumentShareLinkItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentShareLinkItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentShareLinkItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>
+        }
+        update: {
+          args: Prisma.DocumentShareLinkItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentShareLinkItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentShareLinkItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentShareLinkItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentShareLinkItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentShareLinkItemPayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentShareLinkItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocumentShareLinkItem>
+        }
+        groupBy: {
+          args: Prisma.DocumentShareLinkItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentShareLinkItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentShareLinkItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentShareLinkItemCountAggregateOutputType> | number
         }
       }
     }
@@ -2196,6 +2571,44 @@ export const DocumentRevisionScalarFieldEnum = {
 export type DocumentRevisionScalarFieldEnum = (typeof DocumentRevisionScalarFieldEnum)[keyof typeof DocumentRevisionScalarFieldEnum]
 
 
+export const OrganizationDocumentEditionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  documentId: 'documentId',
+  titleOverride: 'titleOverride',
+  referenceNumberOverride: 'referenceNumberOverride',
+  descriptionOverride: 'descriptionOverride',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationDocumentEditionScalarFieldEnum = (typeof OrganizationDocumentEditionScalarFieldEnum)[keyof typeof OrganizationDocumentEditionScalarFieldEnum]
+
+
+export const OrganizationDocumentEditionRevisionScalarFieldEnum = {
+  id: 'id',
+  editionId: 'editionId',
+  revision: 'revision',
+  effectiveDate: 'effectiveDate',
+  status: 'status',
+  changeSummary: 'changeSummary',
+  storagePath: 'storagePath',
+  fileUrl: 'fileUrl',
+  storageVisibility: 'storageVisibility',
+  originalFileName: 'originalFileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  checksum: 'checksum',
+  uploadedById: 'uploadedById',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationDocumentEditionRevisionScalarFieldEnum = (typeof OrganizationDocumentEditionRevisionScalarFieldEnum)[keyof typeof OrganizationDocumentEditionRevisionScalarFieldEnum]
+
+
 export const DocumentEntitlementScalarFieldEnum = {
   id: 'id',
   entitlementId: 'entitlementId',
@@ -2204,6 +2617,48 @@ export const DocumentEntitlementScalarFieldEnum = {
 } as const
 
 export type DocumentEntitlementScalarFieldEnum = (typeof DocumentEntitlementScalarFieldEnum)[keyof typeof DocumentEntitlementScalarFieldEnum]
+
+
+export const DocumentViewHistoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  documentId: 'documentId',
+  revisionId: 'revisionId',
+  lastPage: 'lastPage',
+  lastOpenedAt: 'lastOpenedAt',
+  openCount: 'openCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentViewHistoryScalarFieldEnum = (typeof DocumentViewHistoryScalarFieldEnum)[keyof typeof DocumentViewHistoryScalarFieldEnum]
+
+
+export const DocumentShareLinkScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  label: 'label',
+  createdByEmail: 'createdByEmail',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  allowPrint: 'allowPrint',
+  allowDownload: 'allowDownload',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentShareLinkScalarFieldEnum = (typeof DocumentShareLinkScalarFieldEnum)[keyof typeof DocumentShareLinkScalarFieldEnum]
+
+
+export const DocumentShareLinkItemScalarFieldEnum = {
+  id: 'id',
+  linkId: 'linkId',
+  documentId: 'documentId',
+  revisionId: 'revisionId',
+  createdAt: 'createdAt'
+} as const
+
+export type DocumentShareLinkItemScalarFieldEnum = (typeof DocumentShareLinkItemScalarFieldEnum)[keyof typeof DocumentShareLinkItemScalarFieldEnum]
 
 
 export const AuthRateLimitBucketScalarFieldEnum = {
@@ -2635,7 +3090,12 @@ export type GlobalOmitConfig = {
   documentCategory?: Prisma.DocumentCategoryOmit
   document?: Prisma.DocumentOmit
   documentRevision?: Prisma.DocumentRevisionOmit
+  organizationDocumentEdition?: Prisma.OrganizationDocumentEditionOmit
+  organizationDocumentEditionRevision?: Prisma.OrganizationDocumentEditionRevisionOmit
   documentEntitlement?: Prisma.DocumentEntitlementOmit
+  documentViewHistory?: Prisma.DocumentViewHistoryOmit
+  documentShareLink?: Prisma.DocumentShareLinkOmit
+  documentShareLinkItem?: Prisma.DocumentShareLinkItemOmit
   authRateLimitBucket?: Prisma.AuthRateLimitBucketOmit
   auditEvent?: Prisma.AuditEventOmit
 }

@@ -340,6 +340,8 @@ export type DocumentRevisionWhereInput = {
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   supersedes?: Prisma.XOR<Prisma.DocumentRevisionNullableScalarRelationFilter, Prisma.DocumentRevisionWhereInput> | null
   supersededBy?: Prisma.XOR<Prisma.DocumentRevisionNullableScalarRelationFilter, Prisma.DocumentRevisionWhereInput> | null
+  viewHistory?: Prisma.DocumentViewHistoryListRelationFilter
+  trialLinkItems?: Prisma.DocumentShareLinkItemListRelationFilter
 }
 
 export type DocumentRevisionOrderByWithRelationInput = {
@@ -367,6 +369,8 @@ export type DocumentRevisionOrderByWithRelationInput = {
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   supersedes?: Prisma.DocumentRevisionOrderByWithRelationInput
   supersededBy?: Prisma.DocumentRevisionOrderByWithRelationInput
+  viewHistory?: Prisma.DocumentViewHistoryOrderByRelationAggregateInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemOrderByRelationAggregateInput
 }
 
 export type DocumentRevisionWhereUniqueInput = Prisma.AtLeast<{
@@ -398,6 +402,8 @@ export type DocumentRevisionWhereUniqueInput = Prisma.AtLeast<{
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   supersedes?: Prisma.XOR<Prisma.DocumentRevisionNullableScalarRelationFilter, Prisma.DocumentRevisionWhereInput> | null
   supersededBy?: Prisma.XOR<Prisma.DocumentRevisionNullableScalarRelationFilter, Prisma.DocumentRevisionWhereInput> | null
+  viewHistory?: Prisma.DocumentViewHistoryListRelationFilter
+  trialLinkItems?: Prisma.DocumentShareLinkItemListRelationFilter
 }, "id" | "storagePath" | "supersedesId" | "documentId_revision">
 
 export type DocumentRevisionOrderByWithAggregationInput = {
@@ -476,6 +482,8 @@ export type DocumentRevisionCreateInput = {
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedRevisionsInput
   supersedes?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersededByInput
   supersededBy?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionUncheckedCreateInput = {
@@ -500,6 +508,8 @@ export type DocumentRevisionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionUpdateInput = {
@@ -524,6 +534,8 @@ export type DocumentRevisionUpdateInput = {
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedRevisionsNestedInput
   supersedes?: Prisma.DocumentRevisionUpdateOneWithoutSupersededByNestedInput
   supersededBy?: Prisma.DocumentRevisionUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateInput = {
@@ -548,6 +560,8 @@ export type DocumentRevisionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionCreateManyInput = {
@@ -713,6 +727,11 @@ export type DocumentRevisionSumOrderByAggregateInput = {
   sizeBytes?: Prisma.SortOrder
 }
 
+export type DocumentRevisionScalarRelationFilter = {
+  is?: Prisma.DocumentRevisionWhereInput
+  isNot?: Prisma.DocumentRevisionWhereInput
+}
+
 export type DocumentRevisionCreateNestedManyWithoutUploadedByInput = {
   create?: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutUploadedByInput, Prisma.DocumentRevisionUncheckedCreateWithoutUploadedByInput> | Prisma.DocumentRevisionCreateWithoutUploadedByInput[] | Prisma.DocumentRevisionUncheckedCreateWithoutUploadedByInput[]
   connectOrCreate?: Prisma.DocumentRevisionCreateOrConnectWithoutUploadedByInput | Prisma.DocumentRevisionCreateOrConnectWithoutUploadedByInput[]
@@ -861,6 +880,34 @@ export type DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentRevisionUpdateToOneWithWhereWithoutSupersedesInput, Prisma.DocumentRevisionUpdateWithoutSupersedesInput>, Prisma.DocumentRevisionUncheckedUpdateWithoutSupersedesInput>
 }
 
+export type DocumentRevisionCreateNestedOneWithoutViewHistoryInput = {
+  create?: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutViewHistoryInput, Prisma.DocumentRevisionUncheckedCreateWithoutViewHistoryInput>
+  connectOrCreate?: Prisma.DocumentRevisionCreateOrConnectWithoutViewHistoryInput
+  connect?: Prisma.DocumentRevisionWhereUniqueInput
+}
+
+export type DocumentRevisionUpdateOneRequiredWithoutViewHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutViewHistoryInput, Prisma.DocumentRevisionUncheckedCreateWithoutViewHistoryInput>
+  connectOrCreate?: Prisma.DocumentRevisionCreateOrConnectWithoutViewHistoryInput
+  upsert?: Prisma.DocumentRevisionUpsertWithoutViewHistoryInput
+  connect?: Prisma.DocumentRevisionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentRevisionUpdateToOneWithWhereWithoutViewHistoryInput, Prisma.DocumentRevisionUpdateWithoutViewHistoryInput>, Prisma.DocumentRevisionUncheckedUpdateWithoutViewHistoryInput>
+}
+
+export type DocumentRevisionCreateNestedOneWithoutTrialLinkItemsInput = {
+  create?: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUncheckedCreateWithoutTrialLinkItemsInput>
+  connectOrCreate?: Prisma.DocumentRevisionCreateOrConnectWithoutTrialLinkItemsInput
+  connect?: Prisma.DocumentRevisionWhereUniqueInput
+}
+
+export type DocumentRevisionUpdateOneRequiredWithoutTrialLinkItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUncheckedCreateWithoutTrialLinkItemsInput>
+  connectOrCreate?: Prisma.DocumentRevisionCreateOrConnectWithoutTrialLinkItemsInput
+  upsert?: Prisma.DocumentRevisionUpsertWithoutTrialLinkItemsInput
+  connect?: Prisma.DocumentRevisionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentRevisionUpdateToOneWithWhereWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUpdateWithoutTrialLinkItemsInput>, Prisma.DocumentRevisionUncheckedUpdateWithoutTrialLinkItemsInput>
+}
+
 export type DocumentRevisionCreateWithoutUploadedByInput = {
   id?: string
   revision: string
@@ -882,6 +929,8 @@ export type DocumentRevisionCreateWithoutUploadedByInput = {
   document: Prisma.DocumentCreateNestedOneWithoutRevisionsInput
   supersedes?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersededByInput
   supersededBy?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionUncheckedCreateWithoutUploadedByInput = {
@@ -905,6 +954,8 @@ export type DocumentRevisionUncheckedCreateWithoutUploadedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionCreateOrConnectWithoutUploadedByInput = {
@@ -980,6 +1031,8 @@ export type DocumentRevisionCreateWithoutDocumentInput = {
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedRevisionsInput
   supersedes?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersededByInput
   supersededBy?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionUncheckedCreateWithoutDocumentInput = {
@@ -1003,6 +1056,8 @@ export type DocumentRevisionUncheckedCreateWithoutDocumentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionCreateOrConnectWithoutDocumentInput = {
@@ -1052,6 +1107,8 @@ export type DocumentRevisionCreateWithoutSupersededByInput = {
   document: Prisma.DocumentCreateNestedOneWithoutRevisionsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedRevisionsInput
   supersedes?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersededByInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionUncheckedCreateWithoutSupersededByInput = {
@@ -1075,6 +1132,8 @@ export type DocumentRevisionUncheckedCreateWithoutSupersededByInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionCreateOrConnectWithoutSupersededByInput = {
@@ -1103,6 +1162,8 @@ export type DocumentRevisionCreateWithoutSupersedesInput = {
   document: Prisma.DocumentCreateNestedOneWithoutRevisionsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedRevisionsInput
   supersededBy?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionUncheckedCreateWithoutSupersedesInput = {
@@ -1126,6 +1187,8 @@ export type DocumentRevisionUncheckedCreateWithoutSupersedesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutRevisionInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedCreateNestedManyWithoutRevisionInput
 }
 
 export type DocumentRevisionCreateOrConnectWithoutSupersedesInput = {
@@ -1165,6 +1228,8 @@ export type DocumentRevisionUpdateWithoutSupersededByInput = {
   document?: Prisma.DocumentUpdateOneRequiredWithoutRevisionsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedRevisionsNestedInput
   supersedes?: Prisma.DocumentRevisionUpdateOneWithoutSupersededByNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateWithoutSupersededByInput = {
@@ -1188,6 +1253,8 @@ export type DocumentRevisionUncheckedUpdateWithoutSupersededByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUpsertWithoutSupersedesInput = {
@@ -1222,6 +1289,8 @@ export type DocumentRevisionUpdateWithoutSupersedesInput = {
   document?: Prisma.DocumentUpdateOneRequiredWithoutRevisionsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedRevisionsNestedInput
   supersededBy?: Prisma.DocumentRevisionUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateWithoutSupersedesInput = {
@@ -1245,6 +1314,240 @@ export type DocumentRevisionUncheckedUpdateWithoutSupersedesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedUpdateManyWithoutRevisionNestedInput
+}
+
+export type DocumentRevisionCreateWithoutViewHistoryInput = {
+  id?: string
+  revision: string
+  effectiveDate: Date | string
+  status?: $Enums.RevisionStatus
+  changeSummary?: string | null
+  storagePath?: string | null
+  fileUrl?: string | null
+  storageVisibility?: $Enums.StorageVisibility
+  legacyPublicStoragePath?: string | null
+  legacyPublicUrl?: string | null
+  originalFileName?: string | null
+  mimeType?: string
+  sizeBytes?: bigint | number | null
+  checksum?: string | null
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutRevisionsInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedRevisionsInput
+  supersedes?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersededByInput
+  supersededBy?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersedesInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemCreateNestedManyWithoutRevisionInput
+}
+
+export type DocumentRevisionUncheckedCreateWithoutViewHistoryInput = {
+  id?: string
+  documentId: string
+  revision: string
+  effectiveDate: Date | string
+  status?: $Enums.RevisionStatus
+  changeSummary?: string | null
+  storagePath?: string | null
+  fileUrl?: string | null
+  storageVisibility?: $Enums.StorageVisibility
+  legacyPublicStoragePath?: string | null
+  legacyPublicUrl?: string | null
+  originalFileName?: string | null
+  mimeType?: string
+  sizeBytes?: bigint | number | null
+  checksum?: string | null
+  uploadedById?: string | null
+  supersedesId?: string | null
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  supersededBy?: Prisma.DocumentRevisionUncheckedCreateNestedOneWithoutSupersedesInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedCreateNestedManyWithoutRevisionInput
+}
+
+export type DocumentRevisionCreateOrConnectWithoutViewHistoryInput = {
+  where: Prisma.DocumentRevisionWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutViewHistoryInput, Prisma.DocumentRevisionUncheckedCreateWithoutViewHistoryInput>
+}
+
+export type DocumentRevisionUpsertWithoutViewHistoryInput = {
+  update: Prisma.XOR<Prisma.DocumentRevisionUpdateWithoutViewHistoryInput, Prisma.DocumentRevisionUncheckedUpdateWithoutViewHistoryInput>
+  create: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutViewHistoryInput, Prisma.DocumentRevisionUncheckedCreateWithoutViewHistoryInput>
+  where?: Prisma.DocumentRevisionWhereInput
+}
+
+export type DocumentRevisionUpdateToOneWithWhereWithoutViewHistoryInput = {
+  where?: Prisma.DocumentRevisionWhereInput
+  data: Prisma.XOR<Prisma.DocumentRevisionUpdateWithoutViewHistoryInput, Prisma.DocumentRevisionUncheckedUpdateWithoutViewHistoryInput>
+}
+
+export type DocumentRevisionUpdateWithoutViewHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
+  changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageVisibility?: Prisma.EnumStorageVisibilityFieldUpdateOperationsInput | $Enums.StorageVisibility
+  legacyPublicStoragePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyPublicUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutRevisionsNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedRevisionsNestedInput
+  supersedes?: Prisma.DocumentRevisionUpdateOneWithoutSupersededByNestedInput
+  supersededBy?: Prisma.DocumentRevisionUpdateOneWithoutSupersedesNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUpdateManyWithoutRevisionNestedInput
+}
+
+export type DocumentRevisionUncheckedUpdateWithoutViewHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
+  changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageVisibility?: Prisma.EnumStorageVisibilityFieldUpdateOperationsInput | $Enums.StorageVisibility
+  legacyPublicStoragePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyPublicUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supersededBy?: Prisma.DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedUpdateManyWithoutRevisionNestedInput
+}
+
+export type DocumentRevisionCreateWithoutTrialLinkItemsInput = {
+  id?: string
+  revision: string
+  effectiveDate: Date | string
+  status?: $Enums.RevisionStatus
+  changeSummary?: string | null
+  storagePath?: string | null
+  fileUrl?: string | null
+  storageVisibility?: $Enums.StorageVisibility
+  legacyPublicStoragePath?: string | null
+  legacyPublicUrl?: string | null
+  originalFileName?: string | null
+  mimeType?: string
+  sizeBytes?: bigint | number | null
+  checksum?: string | null
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutRevisionsInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedRevisionsInput
+  supersedes?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersededByInput
+  supersededBy?: Prisma.DocumentRevisionCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryCreateNestedManyWithoutRevisionInput
+}
+
+export type DocumentRevisionUncheckedCreateWithoutTrialLinkItemsInput = {
+  id?: string
+  documentId: string
+  revision: string
+  effectiveDate: Date | string
+  status?: $Enums.RevisionStatus
+  changeSummary?: string | null
+  storagePath?: string | null
+  fileUrl?: string | null
+  storageVisibility?: $Enums.StorageVisibility
+  legacyPublicStoragePath?: string | null
+  legacyPublicUrl?: string | null
+  originalFileName?: string | null
+  mimeType?: string
+  sizeBytes?: bigint | number | null
+  checksum?: string | null
+  uploadedById?: string | null
+  supersedesId?: string | null
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  supersededBy?: Prisma.DocumentRevisionUncheckedCreateNestedOneWithoutSupersedesInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedCreateNestedManyWithoutRevisionInput
+}
+
+export type DocumentRevisionCreateOrConnectWithoutTrialLinkItemsInput = {
+  where: Prisma.DocumentRevisionWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUncheckedCreateWithoutTrialLinkItemsInput>
+}
+
+export type DocumentRevisionUpsertWithoutTrialLinkItemsInput = {
+  update: Prisma.XOR<Prisma.DocumentRevisionUpdateWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUncheckedUpdateWithoutTrialLinkItemsInput>
+  create: Prisma.XOR<Prisma.DocumentRevisionCreateWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUncheckedCreateWithoutTrialLinkItemsInput>
+  where?: Prisma.DocumentRevisionWhereInput
+}
+
+export type DocumentRevisionUpdateToOneWithWhereWithoutTrialLinkItemsInput = {
+  where?: Prisma.DocumentRevisionWhereInput
+  data: Prisma.XOR<Prisma.DocumentRevisionUpdateWithoutTrialLinkItemsInput, Prisma.DocumentRevisionUncheckedUpdateWithoutTrialLinkItemsInput>
+}
+
+export type DocumentRevisionUpdateWithoutTrialLinkItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
+  changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageVisibility?: Prisma.EnumStorageVisibilityFieldUpdateOperationsInput | $Enums.StorageVisibility
+  legacyPublicStoragePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyPublicUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutRevisionsNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedRevisionsNestedInput
+  supersedes?: Prisma.DocumentRevisionUpdateOneWithoutSupersededByNestedInput
+  supersededBy?: Prisma.DocumentRevisionUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutRevisionNestedInput
+}
+
+export type DocumentRevisionUncheckedUpdateWithoutTrialLinkItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
+  changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageVisibility?: Prisma.EnumStorageVisibilityFieldUpdateOperationsInput | $Enums.StorageVisibility
+  legacyPublicStoragePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyPublicUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supersededBy?: Prisma.DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionCreateManyUploadedByInput = {
@@ -1290,6 +1593,8 @@ export type DocumentRevisionUpdateWithoutUploadedByInput = {
   document?: Prisma.DocumentUpdateOneRequiredWithoutRevisionsNestedInput
   supersedes?: Prisma.DocumentRevisionUpdateOneWithoutSupersededByNestedInput
   supersededBy?: Prisma.DocumentRevisionUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateWithoutUploadedByInput = {
@@ -1313,6 +1618,8 @@ export type DocumentRevisionUncheckedUpdateWithoutUploadedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateManyWithoutUploadedByInput = {
@@ -1380,6 +1687,8 @@ export type DocumentRevisionUpdateWithoutDocumentInput = {
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedRevisionsNestedInput
   supersedes?: Prisma.DocumentRevisionUpdateOneWithoutSupersededByNestedInput
   supersededBy?: Prisma.DocumentRevisionUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateWithoutDocumentInput = {
@@ -1403,6 +1712,8 @@ export type DocumentRevisionUncheckedUpdateWithoutDocumentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededBy?: Prisma.DocumentRevisionUncheckedUpdateOneWithoutSupersedesNestedInput
+  viewHistory?: Prisma.DocumentViewHistoryUncheckedUpdateManyWithoutRevisionNestedInput
+  trialLinkItems?: Prisma.DocumentShareLinkItemUncheckedUpdateManyWithoutRevisionNestedInput
 }
 
 export type DocumentRevisionUncheckedUpdateManyWithoutDocumentInput = {
@@ -1427,6 +1738,44 @@ export type DocumentRevisionUncheckedUpdateManyWithoutDocumentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type DocumentRevisionCountOutputType
+ */
+
+export type DocumentRevisionCountOutputType = {
+  viewHistory: number
+  trialLinkItems: number
+}
+
+export type DocumentRevisionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  viewHistory?: boolean | DocumentRevisionCountOutputTypeCountViewHistoryArgs
+  trialLinkItems?: boolean | DocumentRevisionCountOutputTypeCountTrialLinkItemsArgs
+}
+
+/**
+ * DocumentRevisionCountOutputType without action
+ */
+export type DocumentRevisionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentRevisionCountOutputType
+   */
+  select?: Prisma.DocumentRevisionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DocumentRevisionCountOutputType without action
+ */
+export type DocumentRevisionCountOutputTypeCountViewHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentViewHistoryWhereInput
+}
+
+/**
+ * DocumentRevisionCountOutputType without action
+ */
+export type DocumentRevisionCountOutputTypeCountTrialLinkItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentShareLinkItemWhereInput
+}
 
 
 export type DocumentRevisionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1454,6 +1803,9 @@ export type DocumentRevisionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   uploadedBy?: boolean | Prisma.DocumentRevision$uploadedByArgs<ExtArgs>
   supersedes?: boolean | Prisma.DocumentRevision$supersedesArgs<ExtArgs>
   supersededBy?: boolean | Prisma.DocumentRevision$supersededByArgs<ExtArgs>
+  viewHistory?: boolean | Prisma.DocumentRevision$viewHistoryArgs<ExtArgs>
+  trialLinkItems?: boolean | Prisma.DocumentRevision$trialLinkItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.DocumentRevisionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["documentRevision"]>
 
 export type DocumentRevisionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1537,6 +1889,9 @@ export type DocumentRevisionInclude<ExtArgs extends runtime.Types.Extensions.Int
   uploadedBy?: boolean | Prisma.DocumentRevision$uploadedByArgs<ExtArgs>
   supersedes?: boolean | Prisma.DocumentRevision$supersedesArgs<ExtArgs>
   supersededBy?: boolean | Prisma.DocumentRevision$supersededByArgs<ExtArgs>
+  viewHistory?: boolean | Prisma.DocumentRevision$viewHistoryArgs<ExtArgs>
+  trialLinkItems?: boolean | Prisma.DocumentRevision$trialLinkItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.DocumentRevisionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentRevisionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
@@ -1556,6 +1911,8 @@ export type $DocumentRevisionPayload<ExtArgs extends runtime.Types.Extensions.In
     uploadedBy: Prisma.$UserPayload<ExtArgs> | null
     supersedes: Prisma.$DocumentRevisionPayload<ExtArgs> | null
     supersededBy: Prisma.$DocumentRevisionPayload<ExtArgs> | null
+    viewHistory: Prisma.$DocumentViewHistoryPayload<ExtArgs>[]
+    trialLinkItems: Prisma.$DocumentShareLinkItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1976,6 +2333,8 @@ export interface Prisma__DocumentRevisionClient<T, Null = never, ExtArgs extends
   uploadedBy<T extends Prisma.DocumentRevision$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentRevision$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   supersedes<T extends Prisma.DocumentRevision$supersedesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentRevision$supersedesArgs<ExtArgs>>): Prisma.Prisma__DocumentRevisionClient<runtime.Types.Result.GetResult<Prisma.$DocumentRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   supersededBy<T extends Prisma.DocumentRevision$supersededByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentRevision$supersededByArgs<ExtArgs>>): Prisma.Prisma__DocumentRevisionClient<runtime.Types.Result.GetResult<Prisma.$DocumentRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  viewHistory<T extends Prisma.DocumentRevision$viewHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentRevision$viewHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentViewHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  trialLinkItems<T extends Prisma.DocumentRevision$trialLinkItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentRevision$trialLinkItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentShareLinkItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2480,6 +2839,54 @@ export type DocumentRevision$supersededByArgs<ExtArgs extends runtime.Types.Exte
    */
   include?: Prisma.DocumentRevisionInclude<ExtArgs> | null
   where?: Prisma.DocumentRevisionWhereInput
+}
+
+/**
+ * DocumentRevision.viewHistory
+ */
+export type DocumentRevision$viewHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentViewHistory
+   */
+  select?: Prisma.DocumentViewHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentViewHistory
+   */
+  omit?: Prisma.DocumentViewHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentViewHistoryInclude<ExtArgs> | null
+  where?: Prisma.DocumentViewHistoryWhereInput
+  orderBy?: Prisma.DocumentViewHistoryOrderByWithRelationInput | Prisma.DocumentViewHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentViewHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentViewHistoryScalarFieldEnum | Prisma.DocumentViewHistoryScalarFieldEnum[]
+}
+
+/**
+ * DocumentRevision.trialLinkItems
+ */
+export type DocumentRevision$trialLinkItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentShareLinkItem
+   */
+  select?: Prisma.DocumentShareLinkItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentShareLinkItem
+   */
+  omit?: Prisma.DocumentShareLinkItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentShareLinkItemInclude<ExtArgs> | null
+  where?: Prisma.DocumentShareLinkItemWhereInput
+  orderBy?: Prisma.DocumentShareLinkItemOrderByWithRelationInput | Prisma.DocumentShareLinkItemOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentShareLinkItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentShareLinkItemScalarFieldEnum | Prisma.DocumentShareLinkItemScalarFieldEnum[]
 }
 
 /**

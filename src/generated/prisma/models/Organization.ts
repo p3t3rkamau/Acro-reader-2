@@ -193,6 +193,7 @@ export type OrganizationWhereInput = {
   memberships?: Prisma.OrganizationMemberListRelationFilter
   entitlements?: Prisma.OrganizationEntitlementListRelationFilter
   invitations?: Prisma.OrganizationInvitationListRelationFilter
+  documentEditions?: Prisma.OrganizationDocumentEditionListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -205,6 +206,7 @@ export type OrganizationOrderByWithRelationInput = {
   memberships?: Prisma.OrganizationMemberOrderByRelationAggregateInput
   entitlements?: Prisma.OrganizationEntitlementOrderByRelationAggregateInput
   invitations?: Prisma.OrganizationInvitationOrderByRelationAggregateInput
+  documentEditions?: Prisma.OrganizationDocumentEditionOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -220,6 +222,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   memberships?: Prisma.OrganizationMemberListRelationFilter
   entitlements?: Prisma.OrganizationEntitlementListRelationFilter
   invitations?: Prisma.OrganizationInvitationListRelationFilter
+  documentEditions?: Prisma.OrganizationDocumentEditionListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -256,6 +259,7 @@ export type OrganizationCreateInput = {
   memberships?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   entitlements?: Prisma.OrganizationEntitlementCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -268,6 +272,7 @@ export type OrganizationUncheckedCreateInput = {
   memberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   entitlements?: Prisma.OrganizationEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -280,6 +285,7 @@ export type OrganizationUpdateInput = {
   memberships?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   entitlements?: Prisma.OrganizationEntitlementUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -292,6 +298,7 @@ export type OrganizationUncheckedUpdateInput = {
   memberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   entitlements?: Prisma.OrganizationEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -395,6 +402,20 @@ export type OrganizationUpdateOneRequiredWithoutEntitlementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEntitlementsInput, Prisma.OrganizationUpdateWithoutEntitlementsInput>, Prisma.OrganizationUncheckedUpdateWithoutEntitlementsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutDocumentEditionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDocumentEditionsInput, Prisma.OrganizationUncheckedCreateWithoutDocumentEditionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDocumentEditionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutDocumentEditionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDocumentEditionsInput, Prisma.OrganizationUncheckedCreateWithoutDocumentEditionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDocumentEditionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutDocumentEditionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDocumentEditionsInput, Prisma.OrganizationUpdateWithoutDocumentEditionsInput>, Prisma.OrganizationUncheckedUpdateWithoutDocumentEditionsInput>
+}
+
 export type OrganizationCreateWithoutInvitationsInput = {
   id?: string
   name: string
@@ -404,6 +425,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   entitlements?: Prisma.OrganizationEntitlementCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -415,6 +437,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   entitlements?: Prisma.OrganizationEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -442,6 +465,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   entitlements?: Prisma.OrganizationEntitlementUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -453,6 +477,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   entitlements?: Prisma.OrganizationEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMembershipsInput = {
@@ -464,6 +489,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   updatedAt?: Date | string
   entitlements?: Prisma.OrganizationEntitlementCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -475,6 +501,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   updatedAt?: Date | string
   entitlements?: Prisma.OrganizationEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -502,6 +529,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entitlements?: Prisma.OrganizationEntitlementUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -513,6 +541,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entitlements?: Prisma.OrganizationEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEntitlementsInput = {
@@ -524,6 +553,7 @@ export type OrganizationCreateWithoutEntitlementsInput = {
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
@@ -535,6 +565,7 @@ export type OrganizationUncheckedCreateWithoutEntitlementsInput = {
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEntitlementsInput = {
@@ -562,6 +593,7 @@ export type OrganizationUpdateWithoutEntitlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
@@ -572,6 +604,71 @@ export type OrganizationUncheckedUpdateWithoutEntitlementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentEditions?: Prisma.OrganizationDocumentEditionUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutDocumentEditionsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.OrganizationEntitlementCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutDocumentEditionsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  entitlements?: Prisma.OrganizationEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutDocumentEditionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDocumentEditionsInput, Prisma.OrganizationUncheckedCreateWithoutDocumentEditionsInput>
+}
+
+export type OrganizationUpsertWithoutDocumentEditionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutDocumentEditionsInput, Prisma.OrganizationUncheckedUpdateWithoutDocumentEditionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDocumentEditionsInput, Prisma.OrganizationUncheckedCreateWithoutDocumentEditionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutDocumentEditionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutDocumentEditionsInput, Prisma.OrganizationUncheckedUpdateWithoutDocumentEditionsInput>
+}
+
+export type OrganizationUpdateWithoutDocumentEditionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.OrganizationEntitlementUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutDocumentEditionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  entitlements?: Prisma.OrganizationEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -584,12 +681,14 @@ export type OrganizationCountOutputType = {
   memberships: number
   entitlements: number
   invitations: number
+  documentEditions: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | OrganizationCountOutputTypeCountMembershipsArgs
   entitlements?: boolean | OrganizationCountOutputTypeCountEntitlementsArgs
   invitations?: boolean | OrganizationCountOutputTypeCountInvitationsArgs
+  documentEditions?: boolean | OrganizationCountOutputTypeCountDocumentEditionsArgs
 }
 
 /**
@@ -623,6 +722,13 @@ export type OrganizationCountOutputTypeCountInvitationsArgs<ExtArgs extends runt
   where?: Prisma.OrganizationInvitationWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountDocumentEditionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationDocumentEditionWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -634,6 +740,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   entitlements?: boolean | Prisma.Organization$entitlementsArgs<ExtArgs>
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
+  documentEditions?: boolean | Prisma.Organization$documentEditionsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -669,6 +776,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   entitlements?: boolean | Prisma.Organization$entitlementsArgs<ExtArgs>
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
+  documentEditions?: boolean | Prisma.Organization$documentEditionsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -680,6 +788,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     memberships: Prisma.$OrganizationMemberPayload<ExtArgs>[]
     entitlements: Prisma.$OrganizationEntitlementPayload<ExtArgs>[]
     invitations: Prisma.$OrganizationInvitationPayload<ExtArgs>[]
+    documentEditions: Prisma.$OrganizationDocumentEditionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1085,6 +1194,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   memberships<T extends Prisma.Organization$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   entitlements<T extends Prisma.Organization$entitlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$entitlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationEntitlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Organization$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documentEditions<T extends Prisma.Organization$documentEditionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$documentEditionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationDocumentEditionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1582,6 +1692,30 @@ export type Organization$invitationsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.OrganizationInvitationScalarFieldEnum | Prisma.OrganizationInvitationScalarFieldEnum[]
+}
+
+/**
+ * Organization.documentEditions
+ */
+export type Organization$documentEditionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationDocumentEdition
+   */
+  select?: Prisma.OrganizationDocumentEditionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationDocumentEdition
+   */
+  omit?: Prisma.OrganizationDocumentEditionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationDocumentEditionInclude<ExtArgs> | null
+  where?: Prisma.OrganizationDocumentEditionWhereInput
+  orderBy?: Prisma.OrganizationDocumentEditionOrderByWithRelationInput | Prisma.OrganizationDocumentEditionOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationDocumentEditionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationDocumentEditionScalarFieldEnum | Prisma.OrganizationDocumentEditionScalarFieldEnum[]
 }
 
 /**

@@ -127,10 +127,35 @@ export type Document = Prisma.DocumentModel
  */
 export type DocumentRevision = Prisma.DocumentRevisionModel
 /**
+ * Model OrganizationDocumentEdition
+ * 
+ */
+export type OrganizationDocumentEdition = Prisma.OrganizationDocumentEditionModel
+/**
+ * Model OrganizationDocumentEditionRevision
+ * 
+ */
+export type OrganizationDocumentEditionRevision = Prisma.OrganizationDocumentEditionRevisionModel
+/**
  * Model DocumentEntitlement
  * 
  */
 export type DocumentEntitlement = Prisma.DocumentEntitlementModel
+/**
+ * Model DocumentViewHistory
+ * 
+ */
+export type DocumentViewHistory = Prisma.DocumentViewHistoryModel
+/**
+ * Model DocumentShareLink
+ * 
+ */
+export type DocumentShareLink = Prisma.DocumentShareLinkModel
+/**
+ * Model DocumentShareLinkItem
+ * 
+ */
+export type DocumentShareLinkItem = Prisma.DocumentShareLinkItemModel
 /**
  * Model AuthRateLimitBucket
  * 

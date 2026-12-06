@@ -68,7 +68,12 @@ export const ModelName = {
   DocumentCategory: 'DocumentCategory',
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
+  OrganizationDocumentEdition: 'OrganizationDocumentEdition',
+  OrganizationDocumentEditionRevision: 'OrganizationDocumentEditionRevision',
   DocumentEntitlement: 'DocumentEntitlement',
+  DocumentViewHistory: 'DocumentViewHistory',
+  DocumentShareLink: 'DocumentShareLink',
+  DocumentShareLinkItem: 'DocumentShareLinkItem',
   AuthRateLimitBucket: 'AuthRateLimitBucket',
   AuditEvent: 'AuditEvent'
 } as const
@@ -330,6 +335,44 @@ export const DocumentRevisionScalarFieldEnum = {
 export type DocumentRevisionScalarFieldEnum = (typeof DocumentRevisionScalarFieldEnum)[keyof typeof DocumentRevisionScalarFieldEnum]
 
 
+export const OrganizationDocumentEditionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  documentId: 'documentId',
+  titleOverride: 'titleOverride',
+  referenceNumberOverride: 'referenceNumberOverride',
+  descriptionOverride: 'descriptionOverride',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationDocumentEditionScalarFieldEnum = (typeof OrganizationDocumentEditionScalarFieldEnum)[keyof typeof OrganizationDocumentEditionScalarFieldEnum]
+
+
+export const OrganizationDocumentEditionRevisionScalarFieldEnum = {
+  id: 'id',
+  editionId: 'editionId',
+  revision: 'revision',
+  effectiveDate: 'effectiveDate',
+  status: 'status',
+  changeSummary: 'changeSummary',
+  storagePath: 'storagePath',
+  fileUrl: 'fileUrl',
+  storageVisibility: 'storageVisibility',
+  originalFileName: 'originalFileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  checksum: 'checksum',
+  uploadedById: 'uploadedById',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationDocumentEditionRevisionScalarFieldEnum = (typeof OrganizationDocumentEditionRevisionScalarFieldEnum)[keyof typeof OrganizationDocumentEditionRevisionScalarFieldEnum]
+
+
 export const DocumentEntitlementScalarFieldEnum = {
   id: 'id',
   entitlementId: 'entitlementId',
@@ -338,6 +381,48 @@ export const DocumentEntitlementScalarFieldEnum = {
 } as const
 
 export type DocumentEntitlementScalarFieldEnum = (typeof DocumentEntitlementScalarFieldEnum)[keyof typeof DocumentEntitlementScalarFieldEnum]
+
+
+export const DocumentViewHistoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  documentId: 'documentId',
+  revisionId: 'revisionId',
+  lastPage: 'lastPage',
+  lastOpenedAt: 'lastOpenedAt',
+  openCount: 'openCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentViewHistoryScalarFieldEnum = (typeof DocumentViewHistoryScalarFieldEnum)[keyof typeof DocumentViewHistoryScalarFieldEnum]
+
+
+export const DocumentShareLinkScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  label: 'label',
+  createdByEmail: 'createdByEmail',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  allowPrint: 'allowPrint',
+  allowDownload: 'allowDownload',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentShareLinkScalarFieldEnum = (typeof DocumentShareLinkScalarFieldEnum)[keyof typeof DocumentShareLinkScalarFieldEnum]
+
+
+export const DocumentShareLinkItemScalarFieldEnum = {
+  id: 'id',
+  linkId: 'linkId',
+  documentId: 'documentId',
+  revisionId: 'revisionId',
+  createdAt: 'createdAt'
+} as const
+
+export type DocumentShareLinkItemScalarFieldEnum = (typeof DocumentShareLinkItemScalarFieldEnum)[keyof typeof DocumentShareLinkItemScalarFieldEnum]
 
 
 export const AuthRateLimitBucketScalarFieldEnum = {
