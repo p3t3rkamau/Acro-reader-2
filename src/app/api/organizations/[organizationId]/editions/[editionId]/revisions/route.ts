@@ -99,7 +99,7 @@ export async function POST(request: Request, context: Context) {
         originalFileName: parsed.data.originalFileName,
         mimeType: 'application/pdf',
         sizeBytes: BigInt(blob.size),
-        uploadedById: session.user.id === 'acroreader-admin' ? null : session.user.id,
+        uploadedById: userId === 'acroreader-admin' ? null : userId,
       },
       select: { id: true, revision: true, status: true, effectiveDate: true },
     });
@@ -161,7 +161,7 @@ export async function PATCH(request: Request, context: Context) {
     });
 
     await recordAuditEvent({
-      actor: { id: session.user.id, email: session.user.email, role: session.user.role },
+      actor: { id: userId, email: session.user.email, role: userRole },
       action: 'ORGANIZATION_EDITION_REVISION_PUBLISHED',
       entityType: 'organization_document_edition_revision',
       entityId: target.id,
