@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hashTrialToken } from '@/lib/permissions/trial-link-access';
 import { prisma } from '@/lib/db/prisma';
 import styles from './trial.module.scss';
 
 export const dynamic = 'force-dynamic';
-export const metadata = {
+export const metadata: Metadata = {
   title: 'AcroReader document trial',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
