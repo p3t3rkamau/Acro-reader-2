@@ -16,6 +16,7 @@ const MAX_PDF_SIZE = 5 * 1024 * 1024 * 1024;
 const requestSchema = z.object({
   editionId: z.string().min(1),
   originalFileName: z.string().trim().min(1).max(255).regex(/\.pdf$/i),
+  revision: z.string().trim().min(1).max(40),
   fileSize: z.number().int().positive().max(MAX_PDF_SIZE),
 });
 
@@ -48,6 +49,11 @@ export async function POST(request: Request, context: Context) {
     select: { id: true, documentId: true },
   });
   if (!edition) return NextResponse.json({ error: 'The organisation edition could not be found.' }, { status: 404 });
+  const duplicateRevision = await prisma.organizationDocumentEditionRevision.findUnique({
+    where: { editionId_revision: { editionId: edition.id, revision: parsed.data.revision } },
+    select: { id: true },
+  });
+  if (duplicateRevision) return NextResponse.json({ error: 'That revision number already exists for this edition.' }, { status: 409 });
   if (!isGlobalAdmin && !await canUserAccessDocument(userId, edition.documentId, organizationId)) {
     return NextResponse.json({ error: 'This organisation is no longer licensed for the selected document.' }, { status: 403 });
   }
