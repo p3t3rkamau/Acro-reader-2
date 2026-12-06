@@ -31,7 +31,7 @@ function safeFilename(value: string) {
 export async function POST(request: Request, context: Context) {
   const { organizationId } = await context.params;
   const session = await getViewerSession();
-  const userId = session?.user?.id;
+  const userId = session?.user?.id ?? '';
   if (!session || !userId) return NextResponse.json({ error: 'Sign in is required.' }, { status: 401 });
 
   const isGlobalAdmin = session.user.role === 'ADMIN';
