@@ -1,0 +1,568 @@
+diff --git a/src/components/library/DocumentLibrary.module.scss b/src/components/library/DocumentLibrary.module.scss
+index 723f836..bd7e6ad 100644
+--- a/src/components/library/DocumentLibrary.module.scss
++++ b/src/components/library/DocumentLibrary.module.scss
+@@ -1,35 +1,87 @@
+-@use '../../styles/variables' as v;
+-.page { min-height:100vh; background:#f6f7f9; color:#172333; }
+-.header { height:76px; display:flex; align-items:center; justify-content:space-between; padding:0 max(5vw,24px); background:#fff; border-bottom:1px solid #e5e9ef; }
+-.brand { color:#142b45; font-size:21px; font-weight:850; letter-spacing:.08em; text-decoration:none; }
+-.brand span { color:#1b78a5; }
+-.openButton,.heroLink { display:inline-flex; align-items:center; gap:10px; border-radius:7px; padding:12px 17px; background:#143653; color:#fff; text-decoration:none; font-weight:650; }
+-.content { width:min(1160px,90vw); margin:auto; }
+-.breadcrumbs { display:flex; align-items:center; gap:9px; padding:26px 0; color:#778496; font-size:13px; }
+-.breadcrumbs span { display:flex; align-items:center; gap:8px; }.breadcrumbs a { color:inherit; text-decoration:none; }.breadcrumbs strong { color:#24384e; }
+-.hero { position:relative; display:flex; align-items:center; justify-content:space-between; min-height:340px; padding:48px 6%; overflow:hidden; border-radius:14px; background:linear-gradient(115deg,#102b45,#164d70 70%,#1b6685); color:#fff; }
+-.heroText { position:relative; z-index:1; max-width:650px; }.eyebrow,.heading>div>span { display:flex; align-items:center; gap:9px; color:#9bd5e8; font-size:11px; font-weight:750; letter-spacing:.16em; }.eyebrow i { width:7px;height:7px;border-radius:50%;background:#66d1bb; }
+-.hero h1 { margin:20px 0 12px; font-size:clamp(34px,5vw,52px); line-height:1.08; letter-spacing:-.04em; }.hero h1 span { color:#b8d5e4; }.hero p { max-width:560px; color:#d1e0e9; line-height:1.7; }.heroLink { margin-top:14px; background:#fff; color:#143653; }
+-.art { position:relative; width:260px; height:230px; display:grid; place-items:center; color:#b6d8e7; }.art div { position:absolute; width:210px;height:210px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 25px #ffffff0c,0 0 0 50px #ffffff08; }.art svg { transform:rotate(-18deg); }.art small { position:absolute; bottom:4px; right:0; font-size:10px; letter-spacing:.16em; line-height:1.6; }
+-.section { padding:54px 0 8px; }.heading { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; }.heading>div>span { color:#638095; }.heading h2 { margin:8px 0 4px; font-size:27px; letter-spacing:-.03em; }.heading p { margin:0; color:#748194; }.heading>b { color:#173c59; font-size:25px; }.heading b small { font-size:9px; letter-spacing:.12em; }
+-.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }.folderCard { display:flex; flex-direction:column; min-height:210px; padding:20px; border:1px solid #e2e7ed; border-radius:10px; background:#fff; color:inherit; text-decoration:none; transition:transform .18s,border-color .18s,box-shadow .18s; }.folderCard:hover { transform:translateY(-3px); border-color:#9bb9ca; box-shadow:0 10px 25px #173c5910; }.folderTop,.folderBottom { display:flex; align-items:center; justify-content:space-between; }.folderIcon { display:grid; place-items:center; width:46px;height:46px;border-radius:9px;background:#edf4f8;color:#1c6486; }.index { color:#a4afbb;font-size:12px; }.folderCopy { display:grid; gap:7px; margin:20px 0; }.folderCopy strong { font-size:17px; }.folderCopy small { color:#788596; line-height:1.5; }.folderBottom { margin-top:auto; color:#39718d; font-size:12px; }.folderBottom em { font-style:normal; color:#83909e; }
+-.documents { border:1px solid #e2e7ed; border-radius:10px; background:#fff; }.document { display:flex; align-items:center; gap:16px; padding:17px 20px; color:#1c344b; text-decoration:none; border-bottom:1px solid #edf0f3; }.document:last-child { border:0; }.document[href] { transition:background .15s; }.document[href]:hover { background:#f5f9fb; }.document>span { display:grid; gap:4px; flex:1; }.document small { color:#84909d; }.document>b { color:#28836c; font-size:12px; }.empty { display:grid; justify-items:center; gap:12px; padding:60px 20px; text-align:center; color:#748194; }.empty h1,.empty h2 { margin:0; color:#20364b; }.empty p { max-width:520px; }.empty a { color:#1b6688; }.footer { display:flex; justify-content:space-between; padding:54px 0 28px; color:#8994a1; font-size:12px; }.footer span { letter-spacing:.12em; font-size:10px; }
+-@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));}.art{width:170px;transform:scale(.8);}.hero{padding:38px 5%;}}
+-@media(max-width:560px){.header{height:64px;padding:0 5%;}.brand{font-size:18px;}.openButton{padding:10px;font-size:12px;}.content{width:90vw;}.breadcrumbs{padding:18px 0;}.hero{min-height:300px;padding:32px 7%;}.art{display:none;}.hero h1{font-size:36px;}.grid{grid-template-columns:1fr;}.folderCard{min-height:170px;}.heading{align-items:start;}.footer{gap:10px;}}
+-
+-
+-.recentSection { padding: 34px 0 4px; }
+-.recentHeading { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:16px; }
+-.recentHeading span { color:#638095; font-size:11px; font-weight:750; letter-spacing:.16em; }
+-.recentHeading h2 { margin:8px 0 4px; font-size:25px; letter-spacing:-.03em; }
+-.recentHeading p { margin:0; color:#748194; font-size:13px; }
+-.recentList { display:grid; gap:10px; }
+-.recentItem { display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid #e2e7ed; border-radius:9px; background:#fff; color:#1c344b; text-decoration:none; transition:background .15s,border-color .15s; }
+-.recentItem:hover { background:#f5f9fb; border-color:#9bb9ca; }
+-.recentIcon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:8px; background:#edf4f8; color:#1c6486; font-weight:800; }
+-.recentCopy { display:grid; gap:4px; min-width:0; flex:1; }
+-.recentCopy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+-.recentCopy small { color:#84909d; font-size:12px; }
+-.recentResume { color:#39718d; font-size:12px; font-weight:750; white-space:nowrap; }
+-.recentEmpty { padding:18px 20px; border:1px dashed #d4dde5; border-radius:9px; color:#788596; background:#fff; font-size:13px; }
+-@media(max-width:560px) { .recentItem { gap:10px; padding:13px; } .recentIcon { width:36px; height:36px; flex-basis:36px; } .recentResume { font-size:11px; } }
++// Public library. Shares the administration design tokens (see components/admin/ui).
++.page { min-height: 100vh; display: flex; flex-direction: column; background: var(--ar-bg); }
++.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
++.skipLink { position: absolute; left: 12px; top: -48px; z-index: 120; padding: 10px 14px; border-radius: 8px; background: #fff; color: var(--ar-primary); font-weight: 600; text-decoration: none; &:focus { top: 12px; } }
++
++// ---------- Header ----------
++.header { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 8px max(4vw, 20px); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ar-border); }
++.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ar-navy-900); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; border-radius: 8px; &:focus-visible { outline: none; box-shadow: var(--ar-focus); } }
++.brandMark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(145deg, #2f6df0, #1b3f9c); color: #fff; font-size: 16px; font-weight: 750; }
++.actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; }
++.shortLabel { display: none; }
++
++// ---------- Layout ----------
++.layout { flex: 1; width: min(1320px, 100%); margin: 0 auto; padding: 24px max(4vw, 20px) 48px; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 32px; align-items: start; }
++.sidebar { position: sticky; top: 88px; max-height: calc(100vh - 108px); overflow-y: auto; padding: 14px 10px; border: 1px solid var(--ar-border); border-radius: var(--ar-radius-l); background: var(--ar-surface); box-shadow: var(--ar-shadow-s); }
++.main { display: grid; gap: 22px; min-width: 0; outline: none; align-content: start; }
++.mobileBrowse { display: none; }
++
++// ---------- Folder tree ----------
++.treeNav { font-size: 14px; }
++.tree { margin: 2px 0 0; padding: 0 0 0 14px; list-style: none; border-left: 1px solid var(--ar-border); margin-left: 12px; }
++.treeNav > .tree { margin-left: 4px; padding-left: 0; border-left: 0; }
++.tree summary { display: flex; align-items: center; gap: 2px; list-style: none; cursor: pointer; &::-webkit-details-marker { display: none; } }
++.treeCaret { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--ar-text-faint); &::before { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.12s; } }
++details[open] > summary > .treeCaret::before { transform: rotate(45deg); }
++.treeLeaf { padding-left: 22px; }
++.treeLink, .treeAll { display: block; flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; color: var(--ar-text); text-decoration: none; overflow-wrap: anywhere; &:hover { background: var(--ar-neutral-soft); } &:focus-visible { outline: none; box-shadow: var(--ar-focus); } }
++.treeAll { margin-bottom: 4px; font-weight: 650; }
++.treeCurrent { background: var(--ar-primary-soft) !important; color: var(--ar-primary) !important; font-weight: 650; }
++
++// ---------- Hero / title ----------
++.hero { padding: 36px clamp(20px, 4vw, 44px); border-radius: var(--ar-radius-l); background: var(--ar-navy-900); color: #fff; display: grid; gap: 12px; h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; letter-spacing: -0.025em; font-weight: 650; } p { margin: 0; max-width: 62ch; color: #c3d2e6; font-size: 15px; line-height: 1.6; } }
++.titleBlock { display: grid; gap: 10px; h1 { margin: 0; font-size: clamp(24px, 3.4vw, 30px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 650; } p { margin: 0; max-width: 70ch; color: var(--ar-text-muted); line-height: 1.6; } }
++.upLink { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--ar-primary); font-weight: 600; text-decoration: none; svg { width: 16px; height: 16px; } &:hover { text-decoration: underline; } &:focus-visible { outline: none; box-shadow: var(--ar-focus); border-radius: 4px; } }
++
++// ---------- Search ----------
++.search { position: relative; margin-top: 6px; max-width: 640px; input { width: 100%; min-height: 44px; padding: 10px 14px 10px 42px; border: 1px solid var(--ar-border-strong); border-radius: 10px; background: #fff; color: var(--ar-text); font: inherit; font-size: 15px; &::placeholder { color: #7a8798; } &:focus { outline: none; border-color: var(--ar-primary); box-shadow: var(--ar-focus); } } }
++.searchLarge input { min-height: 52px; font-size: 16px; border-color: transparent; }
++.searchIcon { position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; color: var(--ar-text-faint); pointer-events: none; }
++.searchLarge .searchIcon { top: 17px; }
++.results { margin-top: 8px; border: 1px solid var(--ar-border); border-radius: 10px; background: #fff; color: var(--ar-text); box-shadow: var(--ar-shadow-m); overflow: hidden; ul { margin: 0; padding: 4px; list-style: none; } }
++.hero .resultsStatus, .resultsStatus { max-width: none; color: var(--ar-text-muted); margin: 0; padding: 10px 14px 6px; font-size: 12px; font-weight: 600; color: var(--ar-text-muted); }
++.result { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 8px; color: inherit; text-decoration: none; &:hover { background: var(--ar-neutral-soft); } &:focus-visible { outline: none; box-shadow: var(--ar-focus); } }
++.resultIcon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--ar-primary-soft); color: var(--ar-primary); svg { width: 16px; height: 16px; } }
++.resultText { flex: 1; min-width: 0; display: grid; strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } small { font-size: 12px; color: var(--ar-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
++
++// ---------- Sections, folder cards, documents ----------
++.section { display: grid; gap: 14px; }
++.sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; } span { color: var(--ar-text-muted); font-size: 13px; } }
++.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
++.folderCard { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid var(--ar-border); border-radius: var(--ar-radius-l); background: var(--ar-surface); box-shadow: var(--ar-shadow-s); color: inherit; text-decoration: none; transition: border-color 0.12s, box-shadow 0.12s; &:hover { border-color: var(--ar-primary-border); box-shadow: 0 4px 14px rgba(16, 36, 58, 0.09); } &:focus-visible { outline: none; box-shadow: var(--ar-focus); } }
++.folderIcon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--ar-primary-soft); color: var(--ar-primary); svg { width: 20px; height: 20px; } }
++.folderCopy { display: grid; gap: 4px; flex: 1; strong { font-size: 16px; font-weight: 650; } small { color: var(--ar-text-muted); font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
++.folderMeta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--ar-border); color: var(--ar-text-muted); font-size: 13px; font-weight: 550; svg { width: 16px; height: 16px; color: var(--ar-primary); } }
++
++.documents { border: 1px solid var(--ar-border); border-radius: var(--ar-radius-l); background: var(--ar-surface); box-shadow: var(--ar-shadow-s); overflow: hidden; }
++.document { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #edf1f6; color: inherit; text-decoration: none; &:last-child { border-bottom: 0; } &:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ar-primary); } }
++a.document:hover { background: var(--ar-surface-muted); .docOpen { color: var(--ar-primary); } }
++.superseded .docCopy strong { color: var(--ar-text-muted); font-weight: 550; }
++.docIcon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--ar-neutral-soft); color: var(--ar-neutral); svg { width: 19px; height: 19px; } }
++.docCopy { flex: 1; min-width: 0; display: grid; gap: 2px; strong { font-weight: 600; overflow-wrap: anywhere; } small { color: var(--ar-text-muted); font-size: 13px; } }
++.docOpen { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--ar-text-muted); font-size: 13px; font-weight: 600; svg { width: 16px; height: 16px; } }
++
++.emptyCard, .notFound { border: 1px solid var(--ar-border); border-radius: var(--ar-radius-l); background: var(--ar-surface); }
++.notFound { width: min(640px, 92vw); margin: 64px auto; }
++.footer { padding: 18px max(4vw, 20px); border-top: 1px solid var(--ar-border); background: var(--ar-surface); color: var(--ar-text-faint); font-size: 12px; text-align: center; }
++
++// ---------- Tablet / mobile ----------
++@media (max-width: 960px) {
++  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 16px; }
++  .sidebar { display: none; }
++  .mobileBrowse { display: block; border: 1px solid var(--ar-border); border-radius: var(--ar-radius-l); background: var(--ar-surface); box-shadow: var(--ar-shadow-s);
++    summary { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; font-weight: 600; cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } svg { width: 18px; height: 18px; color: var(--ar-primary); } &:focus-visible { outline: none; box-shadow: var(--ar-focus); border-radius: var(--ar-radius-l); } }
++    > nav { padding: 4px 12px 14px; border-top: 1px solid var(--ar-border); } }
++}
++@media (max-width: 640px) {
++  .header { padding: 8px 14px; gap: 8px; }
++  .actions { gap: 6px; }
++  .actions > a, .actions > button { min-height: 34px; padding: 0 10px; font-size: 12px; }
++  .longLabel { display: none; }
++  .shortLabel { display: inline; }
++  .hero { padding: 24px 18px; }
++  .document { flex-wrap: wrap; padding: 14px; }
++  .docCopy { flex-basis: calc(100% - 60px); }
++  .docOpen { display: none; }
++}
++@media (prefers-reduced-motion: reduce) { .folderCard, .treeCaret::before { transition: none; } }
+diff --git a/src/components/library/DocumentLibrary.tsx b/src/components/library/DocumentLibrary.tsx
+index aaae396..7a167ce 100644
+--- a/src/components/library/DocumentLibrary.tsx
++++ b/src/components/library/DocumentLibrary.tsx
+@@ -1,71 +1,161 @@
+ import Link from 'next/link';
+ import { auth } from '../../../auth';
+ import AdminLogoutButton from '@/components/admin/AdminLogoutButton';
++import { Alert, EmptyState, Icon, LinkButton, StatusBadge, buttonClass, ui } from '@/components/admin/ui';
++import LibrarySearch from '@/components/library/LibrarySearch';
++import LibraryTree from '@/components/library/LibraryTree';
+ import RecentlyOpened from '@/components/library/RecentlyOpened';
+-import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryFolder } from '@/data/documentLibrary';
++import { buildSearchIndex, countDocuments, readerHref } from '@/components/library/libraryIndex';
++import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryDocument, type LibraryFolder } from '@/data/documentLibrary';
+ import styles from './DocumentLibrary.module.scss';
+ 
+ type Props = { path?: string[] };
+ 
+-function Glyph({ name, size = 20 }: { name: 'folder' | 'plane' | 'book' | 'tools' | 'arrow' | 'chevron' | 'file'; size?: number }) {
+-  const props = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
+-  if (name === 'plane') return <svg {...props}><path d="m2 16 20-8-8-3-3 7-4-2-2 2 5 3-2 4 2 1 4-4" /></svg>;
+-  if (name === 'book') return <svg {...props}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20" /></svg>;
+-  if (name === 'tools') return <svg {...props}><path d="m14 7 3-3 4 4-3 3M3 21l9-9M7 7l4-4 6 6-4 4z" /></svg>;
+-  if (name === 'file') return <svg {...props}><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 13h7M9 17h7" /></svg>;
+-  if (name === 'arrow') return <svg {...props}><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
+-  if (name === 'chevron') return <svg {...props}><path d="m9 18 6-6-6-6" /></svg>;
+-  return <svg {...props}><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" /></svg>;
+-}
+-
+-function FolderIcon({ title }: { title: string }) {
+-  if (title === 'Flight Operations') return <Glyph name="book" size={23} />;
+-  if (title === 'Maintenance') return <Glyph name="tools" size={23} />;
+-  if (title.startsWith('DASH')) return <Glyph name="plane" size={24} />;
+-  return <Glyph name="folder" size={23} />;
+-}
+-
+-function FolderCard({ folder, href, index }: { folder: LibraryFolder; href: string; index: number }) {
+-  const count = (folder.folders?.length ?? 0) + (folder.documents?.length ?? 0);
++function FolderCard({ folder, href, root }: { folder: LibraryFolder; href: string; root: boolean }) {
++  const subfolders = folder.folders?.length ?? 0;
++  const documents = countDocuments(folder);
+   return (
+     <Link className={styles.folderCard} href={href}>
+-      <span className={styles.folderTop}><span className={styles.folderIcon}><FolderIcon title={folder.title} /></span><span className={styles.index}>{String(index + 1).padStart(2, '0')}</span></span>
+-      <span className={styles.folderCopy}><strong>{folder.title}</strong><small>{folder.description ?? 'Browse documents in this folder.'}</small></span>
+-      <span className={styles.folderBottom}><em>{count ? `${count} ${count === 1 ? 'item' : 'items'}` : 'Explore folder'}</em><Glyph name="arrow" size={17} /></span>
++      <span className={styles.folderIcon}><Icon name={root ? 'plane' : 'folder'} /></span>
++      <span className={styles.folderCopy}>
++        <strong>{folder.title}</strong>
++        <small>{folder.description ?? (subfolders ? 'Choose a folder to continue.' : 'Browse documents in this folder.')}</small>
++      </span>
++      <span className={styles.folderMeta}>
++        <span>{[subfolders ? `${subfolders} ${subfolders === 1 ? 'folder' : 'folders'}` : null, `${documents} ${documents === 1 ? 'document' : 'documents'}`].filter(Boolean).join(' · ')}</span>
++        <Icon name="chevronRight" />
++      </span>
+     </Link>
+   );
+ }
+ 
++function DocumentRow({ doc }: { doc: LibraryDocument }) {
++  const href = readerHref(doc);
++  const content = (
++    <>
++      <span className={styles.docIcon}><Icon name="file" /></span>
++      <span className={styles.docCopy}>
++        <strong>{doc.title}</strong>
++        <small>{doc.referenceNumber ? `Ref. ${doc.referenceNumber} · ` : ''}Revision {doc.revision} · Effective {doc.effectiveDate}</small>
++      </span>
++      {doc.status === 'current' ? <StatusBadge tone="success" icon="checkCircle">Current</StatusBadge> : <StatusBadge tone="neutral" icon="layers">Superseded</StatusBadge>}
++      {href && <span className={styles.docOpen}>Open<Icon name="chevronRight" /></span>}
++    </>
++  );
++  return href
++    ? <Link className={`${styles.document} ${doc.status === 'superseded' ? styles.superseded : ''}`} href={href}>{content}</Link>
++    : <article className={styles.document}>{content}</article>;
++}
++
+ export default async function DocumentLibrary({ path = [], library = documentLibrary }: Props & { library?: LibraryFolder }) {
+   const session = await auth();
++  const role = session?.user?.role;
++  const signedIn = role === 'VIEWER' || role === 'ADMIN';
+   const folder = findLibraryFolder(path, library);
+-  if (!folder) return <main className={styles.page}><div className={styles.empty}><h1>Folder not found</h1><Link href="/">Return to library</Link></div></main>;
++
++  const header = (
++    <header className={styles.header}>
++      <Link href="/" className={styles.brand}><span className={styles.brandMark} aria-hidden>A</span><span>AcroReader</span></Link>
++      <nav className={styles.actions} aria-label="Account and tools">
++        {role === 'ADMIN' && <LinkButton href="/admin" icon="dashboard">Administration</LinkButton>}
++        {role === 'VIEWER' && <LinkButton href="/organization" icon="building">Organisation workspace</LinkButton>}
++        <Link className={buttonClass('secondary')} href="/reader"><Icon name="upload" /><span className={styles.longLabel}>Open PDF from device</span><span className={styles.shortLabel}>Open PDF</span></Link>
++        {signedIn ? <AdminLogoutButton /> : <LinkButton href="/login" variant="primary" icon="userCheck">Sign in</LinkButton>}
++      </nav>
++    </header>
++  );
++
++  if (!folder) {
++    return (
++      <div className={`${ui.tokens} ${styles.page}`}>
++        {header}
++        <main className={styles.notFound}>
++          <EmptyState icon="folder" title="Folder not found" description="This folder doesn’t exist or is no longer available. Return to the library to browse from the top." action={<LinkButton href="/" variant="primary" icon="chevronsLeft">Back to the library</LinkButton>} />
++        </main>
++      </div>
++    );
++  }
++
+   const breadcrumbs = getLibraryBreadcrumbs(path, library);
+   const childFolders = folder.folders ?? [];
+   const documents = folder.documents ?? [];
++  const isRoot = path.length === 0;
++  const searchEntries = buildSearchIndex(library);
++  const parentHref = path.length > 1 ? `/library/${path.slice(0, -1).join('/')}` : '/';
++
+   return (
+-    <main className={styles.page}>
+-      <header className={styles.header}>
+-        <Link href="/" className={styles.brand}>ACRO<span>READER</span></Link>
+-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+-          {session?.user?.role === 'ADMIN' ? <Link href="/admin" className={styles.openButton}>Administration</Link> : null}
+-          {session?.user?.role === 'VIEWER' ? <Link href="/organization" className={styles.openButton}>Organisation workspace</Link> : null}
+-          {session?.user?.role === 'VIEWER' || session?.user?.role === 'ADMIN' ? <AdminLogoutButton /> : <Link href="/login" className={styles.openButton}>Sign in to read</Link>}
+-          <Link className={styles.openButton} href="/reader">Open PDF from device <Glyph name="arrow" size={17} /></Link>
+-        </div>
+-      </header>
+-      <div className={styles.content}>
+-        <nav className={styles.breadcrumbs} aria-label="Breadcrumb">{breadcrumbs.map((crumb, i) => <span key={crumb.href}>{i > 0 && <Glyph name="chevron" size={14} />}{i === breadcrumbs.length - 1 ? <strong>{crumb.title}</strong> : <Link href={crumb.href}>{crumb.title}</Link>}</span>)}</nav>
+-        <section className={styles.hero}>
+-          <div className={styles.heroText}><span className={styles.eyebrow}><i /> AVIATION DOCUMENT PORTAL</span><h1>{path.length ? folder.title : <>Your aviation library.<br /><span>Clear, current, accessible.</span></>}</h1><p>{folder.description}</p>{!path.length && <a href="#aircraft-library" className={styles.heroLink}>Explore aircraft library <Glyph name="arrow" size={18} /></a>}</div>
+-          <div className={styles.art}><div /><Glyph name="plane" size={104} /><small>DOCUMENTS<br />AT YOUR FINGERTIPS</small></div>
+-        </section>
+-        {!path.length && session?.user?.role === 'VIEWER' && <RecentlyOpened />}
+-        {childFolders.length > 0 && <section className={styles.section} id="aircraft-library"><div className={styles.heading}><div><span>BROWSE THE LIBRARY</span><h2>{path.length ? 'Explore folders' : 'Aircraft families'}</h2><p>Choose a category to continue to the available manuals.</p></div><b>{String(childFolders.length).padStart(2, '0')} <small>ITEMS</small></b></div><div className={styles.grid}>{childFolders.map((child, i) => <FolderCard key={child.slug} folder={child} index={i} href={`/library/${[...path, child.slug].join('/')}`} />)}</div></section>}
+-        {documents.length > 0 && <section className={styles.section}><div className={styles.heading}><div><span>AVAILABLE ONLINE</span><h2>Published documents</h2></div></div><div className={styles.documents}>{documents.map((doc) => { const content = <><Glyph name="file" size={21} /><span><strong>{doc.title}</strong><small>{doc.referenceNumber ? `Ref. ${doc.referenceNumber} · ` : ''}Revision {doc.revision} · Effective {doc.effectiveDate}</small></span><b>{doc.status === 'current' ? 'Current' : 'Superseded'}</b></>; return doc.fileUrl ? <Link className={styles.document} key={doc.id} href={`/reader?url=${encodeURIComponent(doc.fileUrl)}`}>{content}</Link> : <article className={styles.document} key={doc.id}>{content}</article>; })}</div></section>}
+-        {!childFolders.length && !documents.length && <div className={styles.empty}><Glyph name="folder" size={28} /><h2>No documents published here yet</h2><p>No published documents are assigned to this folder yet. Documents will appear here when an administrator adds and publishes them.</p><Link href="/">Back to aircraft library <Glyph name="arrow" size={16} /></Link></div>}
+-        <footer className={styles.footer}>© {new Date().getFullYear()} AcroReader <span>AVIATION DOCUMENTATION</span></footer>
++    <div className={`${ui.tokens} ${styles.page}`}>
++      <a className={styles.skipLink} href="#library-main">Skip to content</a>
++      {header}
++      <div className={styles.layout}>
++        <aside className={styles.sidebar} aria-label="Browse the library"><LibraryTree root={library} path={path} /></aside>
++
++        <main id="library-main" className={styles.main} tabIndex={-1}>
++          <details className={styles.mobileBrowse}>
++            <summary><Icon name="folder" />Browse folders</summary>
++            <LibraryTree root={library} path={path} />
++          </details>
++
++          {!isRoot && (
++            <nav aria-label="Breadcrumb">
++              <ol className={ui.breadcrumbs}>
++                {breadcrumbs.map((crumb, index) => (
++                  <li key={crumb.href}>{index === breadcrumbs.length - 1 ? <span className={ui.breadcrumbCurrent} aria-current="page">{crumb.title}</span> : <Link href={crumb.href}>{index === 0 ? 'All aircraft' : crumb.title}</Link>}</li>
++                ))}
++              </ol>
++            </nav>
++          )}
++
++          <section className={isRoot ? styles.hero : styles.titleBlock}>
++            <h1>{isRoot ? 'Aircraft documentation library' : folder.title}</h1>
++            <p>{folder.description ?? (isRoot ? 'Browse published aircraft manuals and operational documents.' : 'Choose a folder or document below.')}</p>
++            {!isRoot && <Link href={parentHref} className={styles.upLink}><Icon name="chevronsLeft" />Back to {path.length > 1 ? breadcrumbs[breadcrumbs.length - 2].title : 'all aircraft'}</Link>}
++            <LibrarySearch entries={searchEntries} large={isRoot} />
++          </section>
++
++          {!signedIn && (
++            <Alert tone="info" title="You can browse without an account">
++              Folders and document details are public. Sign in with a viewer account to open the PDFs your organisation is licensed for.
++            </Alert>
++          )}
++
++          {isRoot && role === 'VIEWER' && <RecentlyOpened />}
++
++          {childFolders.length > 0 && (
++            <section className={styles.section} aria-labelledby="folders-heading">
++              <div className={styles.sectionHeading}>
++                <h2 id="folders-heading">{isRoot ? 'Aircraft families' : 'Folders'}</h2>
++                <span>{childFolders.length} {childFolders.length === 1 ? 'folder' : 'folders'}</span>
++              </div>
++              <div className={styles.grid}>
++                {childFolders.map((child) => <FolderCard key={child.slug} folder={child} root={isRoot} href={`/library/${[...path, child.slug].join('/')}`} />)}
++              </div>
++            </section>
++          )}
++
++          {documents.length > 0 && (
++            <section className={styles.section} aria-labelledby="documents-heading">
++              <div className={styles.sectionHeading}>
++                <h2 id="documents-heading">Documents</h2>
++                <span>{documents.length} {documents.length === 1 ? 'document' : 'documents'}</span>
++              </div>
++              <div className={styles.documents}>{documents.map((doc) => <DocumentRow key={doc.id} doc={doc} />)}</div>
++            </section>
++          )}
++
++          {!childFolders.length && !documents.length && (
++            <div className={styles.emptyCard}>
++              <EmptyState
++                icon="folder"
++                title={isRoot ? 'The library is empty' : 'No documents published here yet'}
++                description={isRoot ? 'Aircraft folders and documents appear here once an administrator publishes them.' : 'Documents will appear here when an administrator publishes them to this folder.'}
++                action={!isRoot ? <LinkButton href="/" icon="chevronsLeft">Back to all aircraft</LinkButton> : undefined}
++              />
++            </div>
++          )}
++        </main>
+       </div>
+-    </main>
++      <footer className={styles.footer}>© {new Date().getFullYear()} AcroReader · Aviation document management</footer>
++    </div>
+   );
+ }
+diff --git a/src/components/library/LibrarySearch.tsx b/src/components/library/LibrarySearch.tsx
+new file mode 100644
+index 0000000..9f8f78e
+--- /dev/null
++++ b/src/components/library/LibrarySearch.tsx
+@@ -0,0 +1,68 @@
++'use client';
++
++import Link from 'next/link';
++import { useId, useMemo, useState } from 'react';
++import { Icon, StatusBadge } from '@/components/admin/ui';
++import type { SearchEntry } from './libraryIndex';
++import styles from './DocumentLibrary.module.scss';
++
++const MAX_RESULTS = 8;
++
++/** Find any folder or document by title, reference number or aircraft folder. Filters data already on the page. */
++export default function LibrarySearch({ entries, large }: { entries: SearchEntry[]; large?: boolean }) {
++  const [query, setQuery] = useState('');
++  const resultsId = useId();
++  const term = query.trim().toLowerCase();
++
++  const matches = useMemo(() => {
++    if (term.length < 2) return [];
++    const words = term.split(/\s+/);
++    return entries
++      .map((entry) => {
++        const haystack = `${entry.title} ${entry.reference ?? ''} ${entry.trail}`.toLowerCase();
++        if (!words.every((word) => haystack.includes(word))) return null;
++        const score = (entry.title.toLowerCase().startsWith(term) ? 0 : entry.title.toLowerCase().includes(term) ? 1 : 2) + (entry.kind === 'folder' ? 0 : 0.5);
++        return { entry, score };
++      })
++      .filter((item): item is { entry: SearchEntry; score: number } => Boolean(item))
++      .sort((a, b) => a.score - b.score);
++  }, [entries, term]);
++
++  return (
++    <div className={`${styles.search} ${large ? styles.searchLarge : ''}`} role="search">
++      <label className={styles.srOnly} htmlFor={`${resultsId}-input`}>Search folders and documents</label>
++      <Icon name="search" className={styles.searchIcon} />
++      <input
++        id={`${resultsId}-input`}
++        type="search"
++        value={query}
++        onChange={(event) => setQuery(event.target.value)}
++        onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); }}
++        placeholder="Search by document title, reference number or aircraft…"
++        autoComplete="off"
++        aria-controls={term.length >= 2 ? resultsId : undefined}
++      />
++      {term.length >= 2 && (
++        <div id={resultsId} className={styles.results}>
++          <p className={styles.resultsStatus} role="status">
++            {matches.length === 0 ? `No folders or documents match “${query.trim()}”.` : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}${matches.length > MAX_RESULTS ? `, showing the first ${MAX_RESULTS}` : ''}`}
++          </p>
++          <ul>
++            {matches.slice(0, MAX_RESULTS).map(({ entry }) => (
++              <li key={entry.key}>
++                <Link href={entry.href} className={styles.result}>
++                  <span className={styles.resultIcon}><Icon name={entry.kind === 'folder' ? 'folder' : 'file'} /></span>
++                  <span className={styles.resultText}>
++                    <strong>{entry.title}</strong>
++                    <small>{[entry.reference && `Ref. ${entry.reference}`, entry.kind === 'document' ? entry.detail : null, entry.trail].filter(Boolean).join(' · ') || entry.detail}</small>
++                  </span>
++                  {entry.kind === 'document' ? (entry.status === 'current' ? <StatusBadge tone="success" icon="checkCircle">Current</StatusBadge> : <StatusBadge tone="neutral" icon="layers">Superseded</StatusBadge>) : <StatusBadge tone="neutral" icon="folder">Folder</StatusBadge>}
++                </Link>
++              </li>
++            ))}
++          </ul>
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/src/components/library/LibraryTree.tsx b/src/components/library/LibraryTree.tsx
+new file mode 100644
+index 0000000..b14fba6
+--- /dev/null
++++ b/src/components/library/LibraryTree.tsx
+@@ -0,0 +1,37 @@
++import Link from 'next/link';
++import type { LibraryFolder } from '@/data/documentLibrary';
++import styles from './DocumentLibrary.module.scss';
++
++/** Expandable folder tree. Folders on the current path are open and the current folder is highlighted. */
++function TreeLevel({ folders, base, path }: { folders: LibraryFolder[]; base: string[]; path: string[] }) {
++  return (
++    <ul className={styles.tree}>
++      {folders.map((folder) => {
++        const slugs = [...base, folder.slug];
++        const href = `/library/${slugs.join('/')}`;
++        const onPath = slugs.every((slug, index) => path[index] === slug);
++        const current = onPath && slugs.length === path.length;
++        const link = <Link href={href} className={`${styles.treeLink} ${current ? styles.treeCurrent : ''}`} aria-current={current ? 'page' : undefined}>{folder.title}</Link>;
++        return (
++          <li key={folder.slug}>
++            {folder.folders?.length ? (
++              <details open={onPath}>
++                <summary><span className={styles.treeCaret} aria-hidden />{link}</summary>
++                <TreeLevel folders={folder.folders} base={slugs} path={path} />
++              </details>
++            ) : <div className={styles.treeLeaf}>{link}</div>}
++          </li>
++        );
++      })}
++    </ul>
++  );
++}
++
++export default function LibraryTree({ root, path }: { root: LibraryFolder; path: string[] }) {
++  return (
++    <nav aria-label="Library folders" className={styles.treeNav}>
++      <Link href="/" className={`${styles.treeAll} ${path.length === 0 ? styles.treeCurrent : ''}`} aria-current={path.length === 0 ? 'page' : undefined}>All aircraft</Link>
++      <TreeLevel folders={root.folders ?? []} base={[]} path={path} />
++    </nav>
++  );
++}
+diff --git a/src/components/library/RecentlyOpened.tsx b/src/components/library/RecentlyOpened.tsx
+index 6649e53..2c8505d 100644
+--- a/src/components/library/RecentlyOpened.tsx
++++ b/src/components/library/RecentlyOpened.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { useEffect, useState } from 'react';
+ import Link from 'next/link';
++import { Icon } from '@/components/admin/ui';
+ import styles from './DocumentLibrary.module.scss';
+ 
+ type RecentDocument = {
+@@ -42,26 +43,23 @@ export default function RecentlyOpened() {
+   if (!loaded || items.length === 0) return null;
+ 
+   return (
+-    <section className={styles.recentSection} aria-labelledby="recent-documents-heading">
+-      <div className={styles.recentHeading}>
+-        <div>
+-          <span>YOUR READING ACTIVITY</span>
+-          <h2 id="recent-documents-heading">Recently opened</h2>
+-          <p>Continue where you left off.</p>
+-        </div>
++    <section className={styles.section} aria-labelledby="recent-documents-heading">
++      <div className={styles.sectionHeading}>
++        <h2 id="recent-documents-heading">Continue reading</h2>
++        <span>Recently opened</span>
+       </div>
+-      <div className={styles.recentList}>
++      <div className={styles.documents}>
+         {items.map((item) => (
+-          <Link className={styles.recentItem} href={item.href} key={item.id}>
+-            <span className={styles.recentIcon} aria-hidden="true">PDF</span>
+-            <span className={styles.recentCopy}>
++          <Link className={styles.document} href={item.href} key={item.id}>
++            <span className={styles.docIcon} aria-hidden="true"><Icon name="file" /></span>
++            <span className={styles.docCopy}>
+               <strong>{item.title}</strong>
+               <small>
+                 {item.referenceNumber ? `Ref. ${item.referenceNumber} · ` : ''}
+                 Revision {item.revision} · Page {item.lastPage} · Opened {new Date(item.lastOpenedAt).toLocaleDateString()}
+               </small>
+             </span>
+-            <span className={styles.recentResume}>Resume →</span>
++            <span className={styles.docOpen}>Resume<Icon name="chevronRight" /></span>
+           </Link>
+         ))}
+       </div>
+diff --git a/src/components/library/libraryIndex.ts b/src/components/library/libraryIndex.ts
+new file mode 100644
+index 0000000..82f9ab9
+--- /dev/null
++++ b/src/components/library/libraryIndex.ts
+@@ -0,0 +1,57 @@
++import type { LibraryDocument, LibraryFolder } from '@/data/documentLibrary';
++
++/** Same URL the library has always used to open a published PDF in the reader. */
++export const readerHref = (doc: LibraryDocument) => (doc.fileUrl ? `/reader?url=${encodeURIComponent(doc.fileUrl)}` : null);
++
++/** Number of distinct documents anywhere beneath a folder (a document filed in several variants counts once). */
++export function countDocuments(folder: LibraryFolder) {
++  const ids = new Set<string>();
++  const visit = (node: LibraryFolder) => {
++    node.documents?.forEach((doc) => ids.add(doc.id));
++    node.folders?.forEach(visit);
++  };
++  visit(folder);
++  return ids.size;
++}
++
++export type SearchEntry = {
++  key: string;
++  kind: 'folder' | 'document';
++  title: string;
++  reference?: string;
++  detail: string;
++  /** Folder trail, e.g. "Dash 8 › Dash 8-400". */
++  trail: string;
++  href: string;
++  status?: LibraryDocument['status'];
++};
++
++/** Flattens the library into a searchable list. Built on the server from data the page already loads. */
++export function buildSearchIndex(root: LibraryFolder): SearchEntry[] {
++  const entries: SearchEntry[] = [];
++  const seenDocuments = new Set<string>();
++  const visit = (folder: LibraryFolder, slugs: string[], titles: string[]) => {
++    for (const doc of folder.documents ?? []) {
++      if (seenDocuments.has(doc.id)) continue;
++      seenDocuments.add(doc.id);
++      entries.push({
++        key: `doc-${doc.id}`,
++        kind: 'document',
++        title: doc.title,
++        reference: doc.referenceNumber,
++        detail: `Revision ${doc.revision}`,
++        trail: titles.join(' › '),
++        href: readerHref(doc) ?? `/library/${slugs.join('/')}`,
++        status: doc.status,
++      });
++    }
++    for (const child of folder.folders ?? []) {
++      const childSlugs = [...slugs, child.slug];
++      const childTitles = [...titles, child.title];
++      entries.push({ key: `folder-${childSlugs.join('/')}`, kind: 'folder', title: child.title, detail: 'Folder', trail: titles.join(' › '), href: `/library/${childSlugs.join('/')}` });
++      visit(child, childSlugs, childTitles);
++    }
++  };
++  visit(root, [], []);
++  return entries;
++}

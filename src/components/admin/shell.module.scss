@@ -1,0 +1,67 @@
+.app { min-height: 100vh; display: grid; grid-template-columns: 268px minmax(0, 1fr); background: var(--ar-bg); transition: grid-template-columns 0.18s ease; }
+.appCollapsed { grid-template-columns: 76px minmax(0, 1fr); }
+
+.skipLink { position: absolute; left: 12px; top: -48px; z-index: 120; padding: 10px 14px; border-radius: 8px; background: #fff; color: var(--ar-primary); font-weight: 600; text-decoration: none; box-shadow: var(--ar-shadow-m); &:focus { top: 12px; } }
+
+// ---------- Sidebar ----------
+.sidebar { position: sticky; top: 0; z-index: 70; display: flex; flex-direction: column; height: 100vh; padding: 16px 12px 12px; background: var(--ar-navy-900); color: #cbd8ea; overflow: hidden; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px; color: #fff; text-decoration: none; border-radius: 8px; &:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; } }
+.brandMark { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(145deg, #2f6df0, #1b3f9c); color: #fff; font-size: 17px; font-weight: 750; }
+.brandText { display: grid; line-height: 1.2; white-space: nowrap; strong { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; } small { font-size: 12px; color: #93a9c4; } }
+
+.navScroll { flex: 1; overflow-y: auto; overflow-x: hidden; margin: 0 -4px; padding: 0 4px; }
+.navGroup { margin-bottom: 14px; }
+.navHeading { margin: 0; padding: 6px 10px 6px; font-size: 12px; font-weight: 600; color: #8ea5c2; white-space: nowrap; }
+.navList { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.navLink {
+  position: relative; display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 10px; border-radius: 8px;
+  color: #cbd8ea; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background 0.12s, color 0.12s;
+  svg { flex: none; width: 18px; height: 18px; color: #8ea5c2; }
+  &:hover { background: rgba(255, 255, 255, 0.07); color: #fff; svg { color: #cbd8ea; } }
+  &:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
+}
+.navActive { background: rgba(96, 165, 250, 0.16); color: #fff; font-weight: 600; svg { color: #93c5fd; } &::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #60a5fa; } &:hover { background: rgba(96, 165, 250, 0.2); } }
+
+.sidebarFooter { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.collapseButton { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #9bb0cb; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; svg { width: 18px; height: 18px; flex: none; } &:hover { background: rgba(255, 255, 255, 0.07); color: #fff; } &:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; } }
+
+// Collapsed rail (desktop only): labels stay available to assistive technology.
+.appCollapsed .brandText, .appCollapsed .navText, .appCollapsed .collapseLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.appCollapsed .navHeading { height: 1px; margin: 10px 8px; padding: 0; overflow: hidden; background: rgba(255, 255, 255, 0.1); font-size: 0; }
+.appCollapsed .navLink, .appCollapsed .collapseButton { justify-content: center; padding: 0; }
+.appCollapsed .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+
+// ---------- Content ----------
+.content { min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 32px; border-bottom: 1px solid var(--ar-border); background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); }
+.topbarLeft { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbarRight { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.menuButton { display: none; }
+.account { display: flex; align-items: center; gap: 8px; max-width: 240px; color: var(--ar-text-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ar-primary-soft); color: var(--ar-primary); font-size: 12px; font-weight: 700; }
+.accountEmail { overflow: hidden; text-overflow: ellipsis; }
+.main { flex: 1; width: min(1360px, 100%); margin: 0 auto; padding: 28px 32px 56px; outline: none; }
+.footer { padding: 16px 32px; border-top: 1px solid var(--ar-border); color: var(--ar-text-faint); font-size: 12px; }
+.scrim { display: none; }
+
+@media (max-width: 1100px) { .topbar, .main, .footer { padding-left: 24px; padding-right: 24px; } }
+
+@media (max-width: 900px) {
+  .app, .appCollapsed { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); transform: translateX(-102%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgba(0, 0, 0, 0.3); }
+  .sidebarOpen { transform: none; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 60; border: 0; background: rgba(8, 26, 48, 0.5); }
+  .menuButton { display: inline-flex; }
+  .collapseButton { display: none; }
+  // The collapsed rail never applies to the mobile drawer.
+  .appCollapsed .brandText, .appCollapsed .navText { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .appCollapsed .navHeading { height: auto; margin: 0; padding: 6px 10px; overflow: visible; background: none; font-size: 12px; }
+  .appCollapsed .navLink { justify-content: flex-start; padding: 0 10px; }
+  .appCollapsed .brand { justify-content: flex-start; padding: 4px 8px 18px; }
+  .accountEmail { display: none; }
+}
+@media (max-width: 560px) { .topbar { padding: 0 14px; } .main { padding: 20px 14px 44px; } .footer { padding: 14px; } .viewLibrary { display: none; } }
+@media (prefers-reduced-motion: reduce) { .app, .sidebar, .navLink { transition: none; } }
+
+.crumbs { min-width: 0; }
+@media (max-width: 560px) { .crumbs ol li:not(:last-child) { display: none; } .crumbs ol li + li::before { content: none; } }

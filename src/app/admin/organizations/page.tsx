@@ -7,11 +7,9 @@ export default async function AdminOrganizationsPage() {
 
   return (
     <AdminShell
-      active="organizations"
-      eyebrow="ORGANISATION & LICENSING"
-      title="Organisations and access"
-      description="Create aviation customers, manage memberships and assign aircraft or document licences."
+      title="Organisations & licensing"
       email={session.user.email ?? undefined}
+      description="Create aviation customers, manage their members and invitations, and assign aircraft or document licences."
     >
       <OrganizationManager />
     </AdminShell>

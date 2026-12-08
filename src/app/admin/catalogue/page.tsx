@@ -3,10 +3,14 @@ import AdminShell from '@/components/admin/AdminShell';
 import CatalogueManager from './CatalogueManager';
 
 export default async function AdminCataloguePage() {
-  await requireAdmin();
+  const session = await requireAdmin();
 
   return (
-    <AdminShell active="catalogue" eyebrow="LIBRARY STRUCTURE" title="Aircraft & folders" description="Build and maintain the aircraft hierarchy and document folder structure. Deactivating an item hides it from new selections while preserving its history.">
+    <AdminShell
+      title="Aircraft & folders"
+      email={session.user.email ?? undefined}
+      description="Maintain the aircraft hierarchy and the document folder structure. Deactivating an item hides it from new selections while preserving its history."
+    >
       <CatalogueManager />
     </AdminShell>
   );

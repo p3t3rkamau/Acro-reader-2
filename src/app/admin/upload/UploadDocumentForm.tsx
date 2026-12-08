@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import styles from '../admin.module.scss';
+import { Alert, Button, Card, CardBody, CardHeader, CheckField, Field, FieldGroup, FormGrid, ui } from '@/components/admin/ui';
 
 type VariantOption = { id: string; name: string };
 type ModelOption = { id: string; name: string; variants: VariantOption[] };
@@ -96,6 +96,7 @@ export default function UploadDocumentForm() {
   const [pendingRegistration, setPendingRegistration] = useState<PendingRegistration | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ variants?: string; department?: string; file?: string }>({});
 
   useEffect(() => {
     let active = true;
@@ -191,6 +192,7 @@ export default function UploadDocumentForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    setFieldErrors({});
     setMessage('');
     setProgress(0);
 
@@ -209,9 +211,12 @@ export default function UploadDocumentForm() {
     const publicationStatus: PublicationStatus = submitter?.value === 'DRAFT' ? 'DRAFT' : 'PUBLISHED';
     const file = fileRef.current?.files?.[0];
 
-    if (!variantIds.length) return setError('Select at least one aircraft variant.');
-    if (!departmentId) return setError('Create or select a document department first.');
-    if (!file || !file.name.toLowerCase().endsWith('.pdf')) return setError('Choose a valid PDF file.');
+    const problems: typeof fieldErrors = {};
+    if (!variantIds.length) problems.variants = 'Select at least one aircraft variant.';
+    if (!departmentId) problems.department = 'Create or select a document department first.';
+    if (!file || !file.name.toLowerCase().endsWith('.pdf')) problems.file = 'Choose a valid PDF file.';
+    if (Object.keys(problems).length) { setFieldErrors(problems); return; }
+    if (!file) return;
 
     const metadata: UploadMetadata = {
       variantIds,
@@ -259,95 +264,126 @@ export default function UploadDocumentForm() {
     registering: 'Saving document details and revision in the catalogue…',
   };
 
+  const disabledSubmit = busy || optionsLoading || !options || !!optionsError;
+
   return (
-    <form ref={formRef} className={styles.uploadForm} onSubmit={handleSubmit}>
-      {optionsLoading && <p className={styles.status}>Loading aircraft and document folders…</p>}
-      {optionsError && <p className={styles.error} role="alert">{optionsError}</p>}
+    <form ref={formRef} onSubmit={handleSubmit} className={ui.stack}>
+      {optionsLoading && <Alert tone="info">Loading aircraft and document folders…</Alert>}
+      {optionsError && <Alert tone="danger" title="Catalogue options could not be loaded">{optionsError}</Alert>}
 
-      <div className={styles.formGrid}>
-        <label>Manufacturer
-          <select value={manufacturerId} onChange={(event) => handleManufacturerChange(event.target.value)} required disabled={!options || isLocked}>
-            <option value="">Select manufacturer</option>
-            {options?.manufacturers.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        <label>Aircraft model
-          <select value={modelId} onChange={(event) => handleModelChange(event.target.value)} required disabled={!models.length || isLocked}>
-            <option value="">Select model</option>
-            {models.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
-          </select>
-        </label>
+      <Card>
+        <CardHeader title="1. Aircraft applicability" description="One PDF and revision history can appear in several aircraft folders. Select every variant the document covers." />
+        <CardBody>
+          <div className={ui.stack}>
+            <FormGrid>
+              <Field label="Manufacturer">
+                <select className={ui.select} value={manufacturerId} onChange={(event) => handleManufacturerChange(event.target.value)} required disabled={!options || isLocked}>
+                  <option value="">Select manufacturer</option>
+                  {options?.manufacturers.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+                </select>
+              </Field>
+              <Field label="Aircraft model">
+                <select className={ui.select} value={modelId} onChange={(event) => handleModelChange(event.target.value)} required disabled={!models.length || isLocked}>
+                  <option value="">Select model</option>
+                  {models.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+                </select>
+              </Field>
+            </FormGrid>
+            <FieldGroup legend="Aircraft variants" hint="Tick each series this document applies to." error={fieldErrors.variants}>
+              {variants.length ? (
+                <div className={ui.checkGrid}>
+                  {variants.map((variant) => (
+                    <CheckField key={variant.id} label={variant.name} name="variantIds" value={variant.id} checked={variantIds.includes(variant.id)}
+                      onChange={(event) => toggleVariant(variant.id, event.target.checked)} disabled={isLocked} />
+                  ))}
+                </div>
+              ) : <p className={ui.hint}>No active variants exist for this model yet. Add one under Aircraft hierarchy.</p>}
+            </FieldGroup>
+          </div>
+        </CardBody>
+      </Card>
 
-        <fieldset className={styles.fullWidth}>
-          <legend>Aircraft variant(s)</legend>
-          <small>Select every series covered by this document. One PDF and revision history can appear in multiple aircraft folders.</small>
-          {variants.length ? (
-            <div className={styles.formGrid}>
-              {variants.map((variant) => (
-                <label key={variant.id}>
-                  <input type="checkbox" name="variantIds" value={variant.id} checked={variantIds.includes(variant.id)}
-                    onChange={(event) => toggleVariant(variant.id, event.target.checked)} disabled={isLocked} />
-                  {variant.name}
-                </label>
-              ))}
-            </div>
-          ) : <small>No active variants exist for this model yet. Add one in catalogue management.</small>}
-        </fieldset>
+      <Card>
+        <CardHeader title="2. Where it is filed" description="Choose the department, and optionally a folder inside it." />
+        <CardBody>
+          <FormGrid>
+            <Field label="Department" error={fieldErrors.department}>
+              <select className={ui.select} value={departmentId} onChange={(event) => { setDepartmentId(event.target.value); setFolderId(''); }}
+                required disabled={!departments.length || isLocked}>
+                <option value="">Select department</option>
+                {departments.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
+              </select>
+            </Field>
+            <Field label="Folder" optional hint="Leave on department root to file it directly in the department.">
+              <select className={ui.select} value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={!departmentId || isLocked}>
+                <option value="">Use department root</option>
+                {folderOptions.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
+              </select>
+            </Field>
+          </FormGrid>
+        </CardBody>
+      </Card>
 
-        <label>Department
-          <select value={departmentId} onChange={(event) => { setDepartmentId(event.target.value); setFolderId(''); }}
-            required disabled={!departments.length || isLocked}>
-            <option value="">Select department</option>
-            {departments.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
-          </select>
-        </label>
-        <label>Folder
-          <select value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={!departmentId || isLocked}>
-            <option value="">Use department root</option>
-            {folderOptions.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
-          </select>
-        </label>
+      <Card>
+        <CardHeader title="3. Document details" />
+        <CardBody>
+          <FormGrid>
+            <Field label="Document title" full>
+              <input className={ui.input} name="title" placeholder="e.g. Dash 8 Q400 Quick Reference Handbook" minLength={2} maxLength={180} required disabled={isLocked} />
+            </Field>
+            <Field label="Publication / reference number" optional>
+              <input className={ui.input} name="referenceNumber" placeholder="e.g. PSM 1-84-1" maxLength={120} disabled={isLocked} />
+            </Field>
+            <Field label="Revision">
+              <input className={ui.input} name="revision" placeholder="e.g. Rev 12" maxLength={40} required disabled={isLocked} />
+            </Field>
+            <Field label="Effective date">
+              <input className={ui.input} name="effectiveDate" type="date" required disabled={isLocked} />
+            </Field>
+          </FormGrid>
+        </CardBody>
+      </Card>
 
-        <label className={styles.fullWidth}>Document title
-          <input name="title" placeholder="e.g. Dash 8 Q400 Quick Reference Handbook" minLength={2} maxLength={180} required disabled={isLocked} />
-        </label>
-        <label>Publication / reference number
-          <input name="referenceNumber" placeholder="e.g. PSM 1-84-1" maxLength={120} disabled={isLocked} />
-        </label>
-        <label>Revision
-          <input name="revision" placeholder="e.g. Rev 12" maxLength={40} required disabled={isLocked} />
-        </label>
-        <label>Effective date
-          <input name="effectiveDate" type="date" required disabled={isLocked} />
-        </label>
-        <label className={styles.fullWidth}>PDF document
-          <input ref={fileRef} name="file" type="file" accept="application/pdf,.pdf" required disabled={isLocked} />
-          <small>PDFs upload directly to private Vercel Blob storage. Maximum file size: 5 GB.</small>
-        </label>
-      </div>
+      <Card>
+        <CardHeader title="4. PDF file" description="Files upload directly to private storage. Maximum file size: 5 GB." />
+        <CardBody>
+          <Field label="PDF document" error={fieldErrors.file}>
+            <input ref={fileRef} className={ui.fileDrop} name="file" type="file" accept="application/pdf,.pdf" required disabled={isLocked} />
+          </Field>
+        </CardBody>
+      </Card>
 
-      {busy && <div className={styles.progress}><span style={{ width: (phase === 'uploading' ? progress : phase === 'preparing' ? 3 : 100) + '%' }} /></div>}
-      {busy && <p className={styles.status} role="status">{phaseLabel[phase]}</p>}
+      {busy && (
+        <div className={ui.stackSm}>
+          <div className={ui.progress} role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase === 'uploading' ? progress : undefined}>
+            <span style={{ width: (phase === 'uploading' ? progress : phase === 'preparing' ? 3 : 100) + '%' }} />
+          </div>
+          <p className={ui.muted} role="status" style={{ margin: 0 }}>{phaseLabel[phase]}</p>
+        </div>
+      )}
       {pendingRegistration && !busy && (
-        <div className={styles.warning} role="status">
+        <Alert tone="warning" title="Upload finished, catalogue record not confirmed">
           The PDF is already uploaded privately, but its catalogue record is not confirmed yet. Retry registration below. The file will not be uploaded again.
-        </div>
+        </Alert>
       )}
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {message && <p className={styles.success} role="status">{message}</p>}
+      {error && <Alert tone="danger" title="The document could not be saved">{error}</Alert>}
+      {message && <Alert tone="success" title="Upload complete">{message}</Alert>}
 
-      {pendingRegistration ? (
-        <button type="submit" disabled={busy}>Retry catalogue registration</button>
-      ) : (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <button type="submit" name="publicationStatus" value="DRAFT" disabled={busy || optionsLoading || !options || !!optionsError}>
-            {busy ? 'Please wait…' : 'Save as draft'}
-          </button>
-          <button type="submit" name="publicationStatus" value="PUBLISHED" disabled={busy || optionsLoading || !options || !!optionsError}>
-            {busy ? 'Please wait…' : 'Publish document'}
-          </button>
-        </div>
-      )}
+      <div className={ui.formActions}>
+        {pendingRegistration ? (
+          <Button type="submit" variant="primary" loading={busy}>Retry catalogue registration</Button>
+        ) : (
+          <>
+            <Button type="submit" variant="secondary" name="publicationStatus" value="DRAFT" disabled={disabledSubmit}>
+              {busy ? 'Please wait…' : 'Save as draft'}
+            </Button>
+            <Button type="submit" variant="primary" name="publicationStatus" value="PUBLISHED" disabled={disabledSubmit}>
+              {busy ? 'Please wait…' : 'Publish document'}
+            </Button>
+          </>
+        )}
+        {!pendingRegistration && <span className={`${ui.small} ${ui.muted}`}>Drafts are stored privately and are not visible to viewers until published.</span>}
+      </div>
     </form>
   );
 }

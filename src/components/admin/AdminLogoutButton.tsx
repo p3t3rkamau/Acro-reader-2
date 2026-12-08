@@ -1,8 +1,12 @@
 'use client';
 
 import { signOut } from 'next-auth/react';
-import styles from '@/app/admin/admin.module.scss';
+import { Button, Icon } from './ui';
 
 export default function AdminLogoutButton() {
-  return <button className={styles.logout} onClick={() => signOut({ redirectTo: '/' })}>Sign out</button>;
+  return (
+    <Button variant="secondary" size="sm" onClick={() => signOut({ redirectTo: '/' })}>
+      <Icon name="logout" />Sign out
+    </Button>
+  );
 }

@@ -1,7 +1,11 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import styles from '../admin.module.scss';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  ActionMenu, Alert, Button, Card, CardHeader, EmptyState, ErrorState, Field, FormGrid, LoadingState, Modal,
+  SearchInput, Status, StatusBadge, accountStatus, ui, useConfirm,
+} from '@/components/admin/ui';
+import { formatDate } from '@/components/admin/format';
 
 type Viewer = {
   id: string;
@@ -12,39 +16,50 @@ type Viewer = {
   createdAt: string;
 };
 
+async function fetchViewers(): Promise<Viewer[]> {
+  const response = await fetch('/api/admin/viewers');
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error ?? 'Could not load viewer accounts.');
+  return result.users as Viewer[];
+}
+
 export default function ViewerManager() {
   const [users, setUsers] = useState<Viewer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
+  const { confirm, dialog } = useConfirm();
 
-  async function load() {
-    const response = await fetch('/api/admin/viewers');
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error ?? 'Could not load viewer accounts.');
-    setUsers(result.users as Viewer[]);
-  }
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/admin/viewers')
-      .then(async (response) => {
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error ?? 'Could not load viewer accounts.');
-        return result.users as Viewer[];
-      })
-      .then((result) => { if (active) setUsers(result); })
-      .catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : 'Could not load viewer accounts.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      setUsers(await fetchViewers());
+    } catch (cause) {
+      setLoadError(cause instanceof Error ? cause.message : 'Could not load viewer accounts.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return term ? users.filter((user) => `${user.name ?? ''} ${user.email}`.toLowerCase().includes(term)) : users;
+  }, [users, query]);
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     setBusy(true);
+    setCreateError('');
     setError('');
     setMessage('');
 
@@ -61,17 +76,30 @@ export default function ViewerManager() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Could not create the account.');
       formElement.reset();
-      await load();
+      setCreating(false);
+      setUsers(await fetchViewers());
       setMessage('Viewer account created. Share the login details with the authorised person securely.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not create the account.');
+      setCreateError(cause instanceof Error ? cause.message : 'Could not create the account.');
     } finally {
       setBusy(false);
     }
   }
 
   async function setStatus(user: Viewer, status: 'ACTIVE' | 'SUSPENDED') {
-    if (status === 'SUSPENDED' && !window.confirm(`Suspend access for ${user.email}? They will no longer be able to open protected PDFs.`)) return;
+    if (status === 'SUSPENDED') {
+      const confirmed = await confirm({
+        title: `Suspend ${user.name || user.email}?`,
+        description: `Suspend access for ${user.email}.`,
+        consequences: [
+          'They will no longer be able to open protected PDFs.',
+          'You can reactivate the account at any time.',
+        ],
+        confirmLabel: 'Suspend account',
+        tone: 'danger',
+      });
+      if (!confirmed) return;
+    }
     setBusy(true);
     setError('');
     setMessage('');
@@ -83,8 +111,8 @@ export default function ViewerManager() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Could not update the account.');
-      await load();
-      setMessage('Viewer account updated.');
+      setUsers(await fetchViewers());
+      setMessage(status === 'SUSPENDED' ? `Access suspended for ${user.email}.` : `Access reactivated for ${user.email}.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not update the account.');
     } finally {
@@ -92,43 +120,86 @@ export default function ViewerManager() {
     }
   }
 
-  if (loading) return <p>Loading viewer accounts…</p>;
-
   return (
-    <div className={styles.uploadForm}>
-      <div className={styles.card}>
-        <h2>Step 1 · Create an authorised viewer</h2>
-        <p>These accounts are created and verified by the administrator. There is no public registration.</p>
-        <form className={styles.formGrid} onSubmit={create}>
-          <label>Name<input name="name" maxLength={120} /></label>
-          <label>Email<input name="email" type="email" autoComplete="off" required /></label>
-          <label className={styles.fullWidth}>Temporary password
-            <input name="password" type="password" minLength={12} maxLength={200} autoComplete="new-password" required />
-            <small>Use at least 12 characters. Share the password with the viewer through a separate secure channel.</small>
-          </label>
-          <button type="submit" disabled={busy}>Create viewer account</button>
-        </form>
-      </div>
+    <div className={ui.stack}>
+      {message && <Alert tone="success" onDismiss={() => setMessage('')}>{message}</Alert>}
+      {error && <Alert tone="danger" title="The account could not be updated" onDismiss={() => setError('')}>{error}</Alert>}
 
-      {message && <p className={styles.success} role="status">{message}</p>}
-      {error && <p className={styles.error} role="alert">{error}</p>}
-
-      <div className={styles.card}>
-        <h2>Step 2 · Manage existing accounts</h2>
-        {!users.length && <p>No viewer accounts have been created.</p>}
-        {users.map((user) => (
-          <div key={user.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '14px 0', borderBottom: '1px solid #e8edf1' }}>
-            <div>
-              <strong>{user.name || user.email}</strong>
-              <p style={{ margin: '4px 0', fontSize: 13 }}>{user.email}</p>
-              <small>{user.status === 'ACTIVE' ? 'Active' : 'Suspended'} · Created {new Date(user.createdAt).toLocaleDateString()}</small>
+      <Card>
+        <CardHeader
+          title="Authorised viewers"
+          description="Accounts created here are verified by the administrator and can open protected PDFs while active."
+          actions={<Button variant="primary" icon="plus" onClick={() => { setCreateError(''); setCreating(true); }}>Create viewer account</Button>}
+        />
+        {loading ? (
+          <LoadingState label="Loading viewer accounts…" />
+        ) : loadError ? (
+          <ErrorState title="Viewer accounts could not be loaded" message={loadError} onRetry={() => void load()} />
+        ) : users.length === 0 ? (
+          <EmptyState icon="userCheck" title="No viewer accounts yet" description="Create an account for each person who needs to read protected manuals." action={<Button variant="primary" icon="plus" onClick={() => setCreating(true)}>Create viewer account</Button>} />
+        ) : (
+          <>
+            <div className={ui.cardBody} style={{ paddingBottom: 0 }}>
+              <SearchInput value={query} onChange={setQuery} placeholder="Search by name or email…" label="Search viewer accounts" />
             </div>
-            <button type="button" className={user.status === 'ACTIVE' ? styles.dangerButton : styles.secondaryButton} disabled={busy} onClick={() => setStatus(user, user.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}>
-              {user.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'}
-            </button>
+            {filtered.length === 0 ? (
+              <EmptyState icon="search" title="No matching accounts" description="Try a different name or email address." />
+            ) : (
+              <div className={ui.tableWrap} style={{ marginTop: 16 }}>
+                <table className={`${ui.table} ${ui.tableStack}`}>
+                  <thead><tr><th scope="col">Viewer</th><th scope="col">Status</th><th scope="col">Email</th><th scope="col">Created</th><th scope="col"><span className={ui.srOnly}>Actions</span></th></tr></thead>
+                  <tbody>
+                    {filtered.map((user) => (
+                      <tr key={user.id}>
+                        <td data-label="Viewer"><span className={ui.cellPrimary}>{user.name || 'Unnamed viewer'}</span><small>{user.email}</small></td>
+                        <td data-label="Status"><Status status={accountStatus(user.status)} /></td>
+                        <td data-label="Email">{user.emailVerified ? <StatusBadge tone="success" icon="check">Verified</StatusBadge> : <StatusBadge tone="warning" icon="clock">Not verified</StatusBadge>}</td>
+                        <td data-label="Created">{formatDate(user.createdAt)}</td>
+                        <td className={ui.cellActions}>
+                          <ActionMenu
+                            label={`Actions for ${user.email}`}
+                            disabled={busy}
+                            items={[
+                              { label: 'Suspend account', icon: 'pause', tone: 'danger', hidden: user.status !== 'ACTIVE', onSelect: () => void setStatus(user, 'SUSPENDED') },
+                              { label: 'Reactivate account', icon: 'restore', hidden: user.status === 'ACTIVE', onSelect: () => void setStatus(user, 'ACTIVE') },
+                            ]}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+      </Card>
+
+      <Modal
+        open={creating}
+        onClose={() => setCreating(false)}
+        busy={busy}
+        icon="userCheck"
+        tone="primary"
+        title="Create viewer account"
+        description="The account is created already verified. There is no public registration."
+      >
+        <form onSubmit={create} className={ui.stack}>
+          {createError && <Alert tone="danger" title="The account could not be created">{createError}</Alert>}
+          <FormGrid>
+            <Field label="Name" optional><input className={ui.input} name="name" maxLength={120} autoComplete="off" /></Field>
+            <Field label="Email address"><input className={ui.input} name="email" type="email" autoComplete="off" required /></Field>
+          </FormGrid>
+          <Field label="Temporary password" hint="Use at least 12 characters. Share it with the viewer through a separate secure channel.">
+            <input className={ui.input} name="password" type="password" minLength={12} maxLength={200} autoComplete="new-password" required />
+          </Field>
+          <div className={ui.formActions} style={{ justifyContent: 'flex-end' }}>
+            <Button onClick={() => setCreating(false)} disabled={busy}>Cancel</Button>
+            <Button type="submit" variant="primary" loading={busy}>Create viewer account</Button>
           </div>
-        ))}
-      </div>
+        </form>
+      </Modal>
+      {dialog}
     </div>
   );
 }

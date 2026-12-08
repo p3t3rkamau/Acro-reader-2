@@ -1,7 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import styles from '../admin.module.scss';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  ActionMenu, Alert, Button, Card, CardHeader, EmptyState, ErrorState, Field, FormGrid, Icon, LoadingState, Modal,
+  StatusBadge, TabPanel, Tabs, ui, useConfirm, type IconName,
+} from '@/components/admin/ui';
+import { useTabParam } from '@/components/admin/useTabParam';
 
 type Variant = { id: string; name: string; slug: string; sortOrder: number; isActive: boolean };
 type Model = { id: string; name: string; slug: string; sortOrder: number; isActive: boolean; variants: Variant[] };
@@ -9,85 +13,62 @@ type Manufacturer = { id: string; name: string; slug: string; sortOrder: number;
 type Category = { id: string; title: string; slug: string; parentId: string | null; description: string | null; sortOrder: number; isActive: boolean };
 type Data = { manufacturers: Manufacturer[]; categories: Category[] };
 type EntityType = 'manufacturer' | 'model' | 'variant' | 'category';
+type Item = { id: string; name?: string; title?: string; sortOrder: number; isActive: boolean };
+type AddTarget = { type: EntityType; manufacturerId?: string; modelId?: string; parentId?: string };
+type EditTarget = { type: EntityType; item: Item };
 
-function EditorRow({
-  type,
-  item,
-  onSave,
-  onToggle,
-}: {
-  type: EntityType;
-  item: { id: string; name?: string; title?: string; sortOrder: number; isActive: boolean };
-  onSave: (type: EntityType, id: string, values: { name?: string; title?: string; sortOrder?: number }) => Promise<void>;
-  onToggle: (type: EntityType, id: string, active: boolean) => Promise<void>;
+const typeLabel: Record<EntityType, string> = { manufacturer: 'manufacturer', model: 'aircraft model', variant: 'aircraft variant', category: 'folder' };
+const TABS = ['aircraft', 'folders'] as const;
+
+function TreeRow({ depth, icon, name, sub, isActive, sortOrder, menu }: {
+  depth: number; icon: IconName; name: string; sub?: string; isActive: boolean; sortOrder: number; menu: ReactNode;
 }) {
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const sortOrder = Number(form.get('sortOrder') ?? 0);
-    if (type === 'category') {
-      await onSave(type, item.id, { title: String(form.get('title') ?? '').trim(), sortOrder });
-    } else {
-      await onSave(type, item.id, { name: String(form.get('name') ?? '').trim(), sortOrder });
-    }
-  }
-
   return (
-    <form className={styles.formGrid} onSubmit={submit}>
-      <label>
-        {type === 'category' ? 'Folder / department name' : 'Name'}
-        <input name={type === 'category' ? 'title' : 'name'} defaultValue={type === 'category' ? item.title : item.name} required />
-      </label>
-      <label>
-        Sort order
-        <input name="sortOrder" type="number" min="0" max="10000" defaultValue={item.sortOrder} required />
-      </label>
-      <div className={styles.fullWidth} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        <button type="submit">Save changes</button>
-        <button
-          type="button"
-          className={item.isActive ? styles.dangerButton : styles.secondaryButton}
-          onClick={() => {
-            if (!item.isActive || window.confirm(`Deactivate this ${type}? It will be hidden from new selections, but existing documents and history will be preserved.`)) {
-              void onToggle(type, item.id, !item.isActive);
-            }
-          }}
-        >
-          {item.isActive ? 'Deactivate' : 'Reactivate'}
-        </button>
-        <small>{item.isActive ? 'Active' : 'Inactive'}</small>
+    <div className={ui.treeRow} style={{ paddingLeft: 20 + depth * 28 }} role="listitem">
+      <span className={ui.treeIcon} aria-hidden><Icon name={icon} /></span>
+      <div className={ui.treeMain}>
+        <span className={ui.cellPrimary} style={isActive ? undefined : { color: 'var(--ar-text-muted)' }}>{name}</span>
+        {sub && <span className={ui.cellSub}>{sub}</span>}
       </div>
-    </form>
+      {!isActive && <StatusBadge tone="neutral" icon="pause">Inactive</StatusBadge>}
+      <span className={`${ui.small} ${ui.muted} ${ui.treeOrder}`}>Order {sortOrder}</span>
+      {menu}
+    </div>
   );
 }
 
 export default function CatalogueManager() {
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [add, setAdd] = useState<AddTarget | null>(null);
+  const [edit, setEdit] = useState<EditTarget | null>(null);
+  const [tab, setTab] = useTabParam(TABS, 'aircraft');
+  const { confirm, dialog } = useConfirm();
 
-  async function load() {
+  const fetchData = useCallback(async () => {
     const response = await fetch('/api/admin/catalogue');
     const result = await response.json();
     if (!response.ok) throw new Error(result.error ?? 'Could not load catalogue data.');
-    setData(result as Data);
-  }
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/admin/catalogue')
-      .then(async (response) => {
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error ?? 'Could not load catalogue data.');
-        return result as Data;
-      })
-      .then((result) => { if (active) setData(result); })
-      .catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : 'Could not load catalogue data.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    return result as Data;
   }, []);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      setData(await fetchData());
+    } catch (cause) {
+      setLoadError(cause instanceof Error ? cause.message : 'Could not load catalogue data.');
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchData]);
+
+  useEffect(() => { void load(); }, [load]);
 
   const allModels = useMemo(
     () => data?.manufacturers.flatMap((manufacturer) => manufacturer.models.map((model) => ({
@@ -97,6 +78,28 @@ export default function CatalogueManager() {
     }))) ?? [],
     [data],
   );
+
+  // Folders are shown as a tree (children grouped under their parent) instead of a flat list.
+  const folderTree = useMemo(() => {
+    const categories = data?.categories ?? [];
+    const ids = new Set(categories.map((category) => category.id));
+    const children = new Map<string | null, Category[]>();
+    for (const category of categories) {
+      const parent = category.parentId && ids.has(category.parentId) ? category.parentId : null;
+      children.set(parent, [...(children.get(parent) ?? []), category]);
+    }
+    const sorter = (a: Category, b: Category) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title);
+    const rows: Array<{ category: Category; depth: number }> = [];
+    const visit = (parent: string | null, depth: number, seen: Set<string>) => {
+      for (const category of (children.get(parent) ?? []).sort(sorter)) {
+        if (seen.has(category.id)) continue;
+        rows.push({ category, depth });
+        visit(category.id, depth + 1, new Set(seen).add(category.id));
+      }
+    };
+    visit(null, 0, new Set());
+    return rows;
+  }, [data]);
 
   const categoryDepth = useMemo(() => {
     const byId = new Map((data?.categories ?? []).map((category) => [category.id, category]));
@@ -125,7 +128,7 @@ export default function CatalogueManager() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'The catalogue update failed.');
-      await load();
+      setData(await fetchData());
       setMessage('Catalogue updated successfully.');
       return true;
     } catch (cause) {
@@ -159,115 +162,233 @@ export default function CatalogueManager() {
     }
 
     const saved = await request('/api/admin/catalogue', 'POST', body);
-    if (saved) formElement.reset();
+    if (saved) { formElement.reset(); setAdd(null); }
   }
 
-  async function save(type: EntityType, id: string, values: { name?: string; title?: string; sortOrder?: number }) {
-    await request('/api/admin/catalogue', 'PATCH', { type, id, ...values });
+  async function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!edit) return;
+    const form = new FormData(event.currentTarget);
+    const sortOrder = Number(form.get('sortOrder') ?? 0);
+    const values = edit.type === 'category'
+      ? { title: String(form.get('title') ?? '').trim(), sortOrder }
+      : { name: String(form.get('name') ?? '').trim(), sortOrder };
+    const saved = await request('/api/admin/catalogue', 'PATCH', { type: edit.type, id: edit.item.id, ...values });
+    if (saved) setEdit(null);
   }
 
-  async function toggle(type: EntityType, id: string, active: boolean) {
-    if (active) {
-      await request('/api/admin/catalogue', 'PATCH', { type, id, isActive: true });
+  async function toggle(type: EntityType, item: Item) {
+    const label = item.name ?? item.title ?? typeLabel[type];
+    if (item.isActive) {
+      const confirmed = await confirm({
+        title: `Deactivate ${label}?`,
+        description: `This ${typeLabel[type]} will be hidden from new selections.`,
+        consequences: [
+          'Existing documents and their history are preserved.',
+          'You can reactivate it at any time.',
+        ],
+        confirmLabel: `Deactivate ${typeLabel[type]}`,
+        tone: 'danger',
+      });
+      if (!confirmed) return;
+      await request('/api/admin/catalogue', 'DELETE', { type, id: item.id });
     } else {
-      await request('/api/admin/catalogue', 'DELETE', { type, id });
+      await request('/api/admin/catalogue', 'PATCH', { type, id: item.id, isActive: true });
     }
   }
 
-  if (loading) return <p>Loading catalogue management…</p>;
-  if (!data) return <p className={styles.error}>{error || 'Catalogue management is unavailable.'}</p>;
+  function openAdd(target: AddTarget) { setError(''); setMessage(''); setAdd(target); }
+  function openEdit(target: EditTarget) { setError(''); setMessage(''); setEdit(target); }
+  const modalOpen = Boolean(add || edit);
+
+  const actionsFor = (type: EntityType, item: Item, extras: Array<{ label: string; icon: IconName; onSelect: () => void }> = []) => (
+    <ActionMenu
+      label={`Actions for ${item.name ?? item.title}`}
+      disabled={busy}
+      items={[
+        { label: 'Rename or change order', icon: 'edit', onSelect: () => openEdit({ type, item }) },
+        ...extras,
+        { type: 'divider' },
+        { label: `Deactivate ${typeLabel[type]}`, icon: 'pause', tone: 'danger', hidden: !item.isActive, onSelect: () => void toggle(type, item) },
+        { label: `Reactivate ${typeLabel[type]}`, icon: 'restore', hidden: item.isActive, onSelect: () => void toggle(type, item) },
+      ]}
+    />
+  );
+
+  if (loading && !data) return <Card><LoadingState label="Loading catalogue…" rows={5} /></Card>;
+  if (!data) return <Card><ErrorState title="The catalogue could not be loaded" message={loadError || 'Catalogue management is unavailable.'} onRetry={() => void load()} /></Card>;
+
+  const variantCount = allModels.reduce((total, model) => total + model.variants.length, 0);
 
   return (
-    <div className={styles.uploadForm}>
-      {message && <p className={styles.success} role="status">{message}</p>}
-      {error && <p className={styles.error} role="alert">{error}</p>}
+    <div className={ui.stack}>
+      {message && !modalOpen && <Alert tone="success" onDismiss={() => setMessage('')}>{message}</Alert>}
+      {error && !modalOpen && <Alert tone="danger" title="The catalogue could not be updated" onDismiss={() => setError('')}>{error}</Alert>}
 
-      <div><h2>Aircraft hierarchy</h2><p>Add each level in order: manufacturer → model → variant. Existing documents keep their links when an item is deactivated.</p></div>
-      <div className={styles.card}>
-        <h3>Add manufacturer</h3>
-        <form className={styles.formGrid} onSubmit={(event) => create(event, 'manufacturer')}>
-          <label>Manufacturer name<input name="name" placeholder="e.g. Boeing" required /></label>
-          <label>Sort order<input name="sortOrder" type="number" min="0" defaultValue="0" /></label>
-          <button type="submit" disabled={busy}>Add manufacturer</button>
-        </form>
-      </div>
-
-      <div className={styles.card}>
-        <h3>Add aircraft model</h3>
-        <form className={styles.formGrid} onSubmit={(event) => create(event, 'model')}>
-          <label>Manufacturer
-            <select name="manufacturerId" required defaultValue="">
-              <option value="" disabled>Select manufacturer</option>
-              {data.manufacturers.filter((item) => item.isActive).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-          </label>
-          <label>Model name<input name="name" placeholder="e.g. Dash 8" required /></label>
-          <label>Sort order<input name="sortOrder" type="number" min="0" defaultValue="0" /></label>
-          <button type="submit" disabled={busy}>Add model</button>
-        </form>
-      </div>
-
-      <div className={styles.card}>
-        <h3>Add aircraft variant / series</h3>
-        <form className={styles.formGrid} onSubmit={(event) => create(event, 'variant')}>
-          <label>Aircraft model
-            <select name="modelId" required defaultValue="">
-              <option value="" disabled>Select model</option>
-              {allModels.filter((item) => item.isActive).map((item) => <option key={item.id} value={item.id}>{item.manufacturerName} / {item.name}</option>)}
-            </select>
-          </label>
-          <label>Variant name<input name="name" placeholder="e.g. Dash 8-400" required /></label>
-          <label>Sort order<input name="sortOrder" type="number" min="0" defaultValue="0" /></label>
-          <button type="submit" disabled={busy}>Add variant</button>
-        </form>
-      </div>
-
-      {data.manufacturers.map((manufacturer) => (
-        <div className={styles.card} key={manufacturer.id}>
-          <h3>Manufacturer: {manufacturer.name}</h3>
-          <EditorRow type="manufacturer" item={manufacturer} onSave={save} onToggle={toggle} />
-          {manufacturer.models.map((model) => (
-            <div key={model.id} style={{ margin: '20px 0 0 18px', paddingLeft: 16, borderLeft: '2px solid #e1e8ed' }}>
-              <h4>Model: {model.name}</h4>
-              <EditorRow type="model" item={model} onSave={save} onToggle={toggle} />
-              {model.variants.map((variant) => (
-                <div key={variant.id} style={{ margin: '16px 0 0 18px', paddingLeft: 16, borderLeft: '2px solid #e1e8ed' }}>
-                  <h4>Variant: {variant.name}</h4>
-                  <EditorRow type="variant" item={variant} onSave={save} onToggle={toggle} />
+      <div>
+        <Tabs
+          idPrefix="catalogue"
+          label="Catalogue sections"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'aircraft', label: 'Aircraft hierarchy', icon: 'plane', count: data.manufacturers.length },
+            { value: 'folders', label: 'Document folders', icon: 'folder', count: data.categories.length },
+          ]}
+        />
+        <TabPanel idPrefix="catalogue" value={tab}>
+          {tab === 'aircraft' ? (
+            <Card>
+              <CardHeader
+                title="Manufacturers, models and variants"
+                description={`${data.manufacturers.length} manufacturers · ${allModels.length} models · ${variantCount} variants. Add each level in order: manufacturer, then model, then variant.`}
+                actions={<Button variant="primary" icon="plus" onClick={() => openAdd({ type: 'manufacturer' })}>Add manufacturer</Button>}
+              />
+              {data.manufacturers.length === 0 ? (
+                <EmptyState icon="plane" title="No manufacturers yet" description="Start by adding the first aircraft manufacturer, then add its models and variants." action={<Button variant="primary" icon="plus" onClick={() => openAdd({ type: 'manufacturer' })}>Add manufacturer</Button>} />
+              ) : (
+                <div role="list">
+                  {data.manufacturers.map((manufacturer) => (
+                    <div key={manufacturer.id} className={ui.treeGroup}>
+                      <TreeRow
+                        depth={0} icon="building" name={manufacturer.name} isActive={manufacturer.isActive} sortOrder={manufacturer.sortOrder}
+                        sub={`${manufacturer.models.length} ${manufacturer.models.length === 1 ? 'model' : 'models'}`}
+                        menu={actionsFor('manufacturer', manufacturer, [{ label: 'Add aircraft model', icon: 'plus', onSelect: () => openAdd({ type: 'model', manufacturerId: manufacturer.id }) }])}
+                      />
+                      {manufacturer.models.map((model) => (
+                        <div key={model.id}>
+                          <TreeRow
+                            depth={1} icon="plane" name={model.name} isActive={model.isActive} sortOrder={model.sortOrder}
+                            sub={`${model.variants.length} ${model.variants.length === 1 ? 'variant' : 'variants'}`}
+                            menu={actionsFor('model', model, [{ label: 'Add variant', icon: 'plus', onSelect: () => openAdd({ type: 'variant', modelId: model.id }) }])}
+                          />
+                          {model.variants.map((variant) => (
+                            <TreeRow key={variant.id} depth={2} icon="layers" name={variant.name} isActive={variant.isActive} sortOrder={variant.sortOrder} menu={actionsFor('variant', variant)} />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      ))}
-
-      <div><h2>Departments and nested folders</h2><p>Create a top-level department first, then choose it as the parent when adding subfolders.</p></div>
-      <div className={styles.card}>
-        <h3>Add department or folder</h3>
-        <form className={styles.formGrid} onSubmit={(event) => create(event, 'category')}>
-          <label>Parent folder
-            <select name="parentId" defaultValue="">
-              <option value="">Create top-level department</option>
-              {data.categories.filter((item) => item.isActive).map((item) => (
-                <option key={item.id} value={item.id}>{'— '.repeat(categoryDepth(item) + 1)}{item.title}</option>
-              ))}
-            </select>
-          </label>
-          <label>Folder name<input name="title" placeholder="e.g. QRH" required /></label>
-          <label className={styles.fullWidth}>Description<input name="description" placeholder="Optional description" /></label>
-          <label>Sort order<input name="sortOrder" type="number" min="0" defaultValue="0" /></label>
-          <button type="submit" disabled={busy}>Add folder</button>
-        </form>
+              )}
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader
+                title="Departments and folders"
+                description="Create a top-level department first, then add folders inside it. Documents are filed in a department or one of its folders."
+                actions={<Button variant="primary" icon="plus" onClick={() => openAdd({ type: 'category' })}>Add department or folder</Button>}
+              />
+              {folderTree.length === 0 ? (
+                <EmptyState icon="folder" title="No folders yet" description="Add a department such as Flight Operations or Maintenance to start organising documents." action={<Button variant="primary" icon="plus" onClick={() => openAdd({ type: 'category' })}>Add department</Button>} />
+              ) : (
+                <div role="list">
+                  {folderTree.map(({ category, depth }) => (
+                    <TreeRow
+                      key={category.id}
+                      depth={Math.min(depth, 5)}
+                      icon="folder"
+                      name={category.title}
+                      sub={category.description || (depth === 0 ? 'Department' : 'Folder')}
+                      isActive={category.isActive}
+                      sortOrder={category.sortOrder}
+                      menu={actionsFor('category', { id: category.id, title: category.title, sortOrder: category.sortOrder, isActive: category.isActive }, [{ label: 'Add folder inside', icon: 'plus', onSelect: () => openAdd({ type: 'category', parentId: category.id }) }])}
+                    />
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
+        </TabPanel>
       </div>
 
-      {data.categories.map((category) => (
-        <div className={styles.card} key={category.id} style={{ marginLeft: Math.min(categoryDepth(category), 4) * 12 }}>
-          <h3>{categoryDepth(category) === 0 ? 'Department' : 'Folder'}: {category.title}</h3>
-          <EditorRow type="category" item={category} onSave={save} onToggle={toggle} />
-        </div>
-      ))}
+      {/* Add dialog */}
+      <Modal
+        open={Boolean(add)}
+        onClose={() => setAdd(null)}
+        busy={busy}
+        tone="primary"
+        icon="plus"
+        title={add ? `Add ${add.type === 'category' ? 'department or folder' : typeLabel[add.type]}` : ''}
+        description={add?.type === 'category' ? 'Choose a parent to create a folder inside it, or leave it empty for a top-level department.' : 'Deactivating it later hides it from new selections without deleting history.'}
+      >
+        {add && (
+          <form className={ui.stack} onSubmit={(event) => create(event, add.type)}>
+            {error && <Alert tone="danger" title="The catalogue could not be updated">{error}</Alert>}
+            <FormGrid>
+              {add.type === 'model' && (
+                <Field label="Manufacturer" full>
+                  <select className={ui.select} name="manufacturerId" required defaultValue={add.manufacturerId ?? ''}>
+                    <option value="" disabled>Select manufacturer</option>
+                    {data.manufacturers.filter((item) => item.isActive).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </Field>
+              )}
+              {add.type === 'variant' && (
+                <Field label="Aircraft model" full>
+                  <select className={ui.select} name="modelId" required defaultValue={add.modelId ?? ''}>
+                    <option value="" disabled>Select model</option>
+                    {allModels.filter((item) => item.isActive).map((item) => <option key={item.id} value={item.id}>{item.manufacturerName} / {item.name}</option>)}
+                  </select>
+                </Field>
+              )}
+              {add.type === 'category' && (
+                <Field label="Parent folder" optional full hint="Leave empty to create a top-level department.">
+                  <select className={ui.select} name="parentId" defaultValue={add.parentId ?? ''}>
+                    <option value="">Top-level department</option>
+                    {data.categories.filter((item) => item.isActive).map((item) => (
+                      <option key={item.id} value={item.id}>{'— '.repeat(categoryDepth(item) + 1)}{item.title}</option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              <Field label={add.type === 'category' ? 'Folder name' : add.type === 'manufacturer' ? 'Manufacturer name' : add.type === 'model' ? 'Model name' : 'Variant name'}>
+                <input className={ui.input} name={add.type === 'category' ? 'title' : 'name'} placeholder={add.type === 'manufacturer' ? 'e.g. Boeing' : add.type === 'model' ? 'e.g. Dash 8' : add.type === 'variant' ? 'e.g. Dash 8-400' : 'e.g. QRH'} required />
+              </Field>
+              <Field label="Display order" hint="Lower numbers appear first.">
+                <input className={ui.input} name="sortOrder" type="number" min="0" defaultValue="0" />
+              </Field>
+              {add.type === 'category' && (
+                <Field label="Description" optional full><input className={ui.input} name="description" placeholder="Optional description" /></Field>
+              )}
+            </FormGrid>
+            <div className={ui.formActions} style={{ justifyContent: 'flex-end' }}>
+              <Button onClick={() => setAdd(null)} disabled={busy}>Cancel</Button>
+              <Button type="submit" variant="primary" loading={busy}>Add {add.type === 'category' ? 'folder' : typeLabel[add.type]}</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
 
-      {busy && <p className={styles.status}>Saving catalogue changes…</p>}
+      {/* Edit dialog */}
+      <Modal
+        open={Boolean(edit)}
+        onClose={() => setEdit(null)}
+        busy={busy}
+        tone="primary"
+        icon="edit"
+        title={edit ? `Edit ${typeLabel[edit.type]}` : ''}
+        description="Changing the name does not affect documents that already use it."
+      >
+        {edit && (
+          <form className={ui.stack} onSubmit={saveEdit}>
+            {error && <Alert tone="danger" title="The catalogue could not be updated">{error}</Alert>}
+            <FormGrid>
+              <Field label={edit.type === 'category' ? 'Folder or department name' : 'Name'}>
+                <input className={ui.input} name={edit.type === 'category' ? 'title' : 'name'} defaultValue={edit.type === 'category' ? edit.item.title : edit.item.name} required />
+              </Field>
+              <Field label="Display order" hint="Lower numbers appear first.">
+                <input className={ui.input} name="sortOrder" type="number" min="0" max="10000" defaultValue={edit.item.sortOrder} required />
+              </Field>
+            </FormGrid>
+            <div className={ui.formActions} style={{ justifyContent: 'flex-end' }}>
+              <Button onClick={() => setEdit(null)} disabled={busy}>Cancel</Button>
+              <Button type="submit" variant="primary" loading={busy}>Save changes</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+      {dialog}
     </div>
   );
 }
