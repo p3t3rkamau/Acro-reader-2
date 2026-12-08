@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Icon } from '@/components/admin/ui';
 import styles from './DocumentLibrary.module.scss';
 
 type RecentDocument = {
@@ -42,26 +43,23 @@ export default function RecentlyOpened() {
   if (!loaded || items.length === 0) return null;
 
   return (
-    <section className={styles.recentSection} aria-labelledby="recent-documents-heading">
-      <div className={styles.recentHeading}>
-        <div>
-          <span>YOUR READING ACTIVITY</span>
-          <h2 id="recent-documents-heading">Recently opened</h2>
-          <p>Continue where you left off.</p>
-        </div>
+    <section className={styles.section} aria-labelledby="recent-documents-heading">
+      <div className={styles.sectionHeading}>
+        <h2 id="recent-documents-heading">Continue reading</h2>
+        <span>Recently opened</span>
       </div>
-      <div className={styles.recentList}>
+      <div className={styles.documents}>
         {items.map((item) => (
-          <Link className={styles.recentItem} href={item.href} key={item.id}>
-            <span className={styles.recentIcon} aria-hidden="true">PDF</span>
-            <span className={styles.recentCopy}>
+          <Link className={styles.document} href={item.href} key={item.id}>
+            <span className={styles.docIcon} aria-hidden="true"><Icon name="file" /></span>
+            <span className={styles.docCopy}>
               <strong>{item.title}</strong>
               <small>
                 {item.referenceNumber ? `Ref. ${item.referenceNumber} · ` : ''}
                 Revision {item.revision} · Page {item.lastPage} · Opened {new Date(item.lastOpenedAt).toLocaleDateString()}
               </small>
             </span>
-            <span className={styles.recentResume}>Resume →</span>
+            <span className={styles.docOpen}>Resume<Icon name="chevronRight" /></span>
           </Link>
         ))}
       </div>

@@ -1,94 +1,161 @@
 import Link from 'next/link';
 import { auth } from '../../../auth';
 import AdminLogoutButton from '@/components/admin/AdminLogoutButton';
+import { Alert, EmptyState, Icon, LinkButton, StatusBadge, buttonClass, ui } from '@/components/admin/ui';
+import LibrarySearch from '@/components/library/LibrarySearch';
+import LibraryTree from '@/components/library/LibraryTree';
 import RecentlyOpened from '@/components/library/RecentlyOpened';
-import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryFolder } from '@/data/documentLibrary';
+import { buildSearchIndex, countDocuments, readerHref } from '@/components/library/libraryIndex';
+import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryDocument, type LibraryFolder } from '@/data/documentLibrary';
 import styles from './DocumentLibrary.module.scss';
 
-type Props = {
-  path?: string[];
-  library?: LibraryFolder;
-  organizationId?: string;
-  organizationName?: string;
-  organizations?: Array<{ id: string; name: string; slug: string }>;
-};
+type Props = { path?: string[] };
 
-function Glyph({ name, size = 20 }: { name: 'folder' | 'plane' | 'book' | 'tools' | 'arrow' | 'chevron' | 'file'; size?: number }) {
-  const props = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
-  if (name === 'plane') return <svg {...props}><path d="m2 16 20-8-8-3-3 7-4-2-2 2 5 3-2 4 2 1 4-4" /></svg>;
-  if (name === 'book') return <svg {...props}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20" /></svg>;
-  if (name === 'tools') return <svg {...props}><path d="m14 7 3-3 4 4-3 3M3 21l9-9M7 7l4-4 6 6-4 4z" /></svg>;
-  if (name === 'file') return <svg {...props}><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 13h7M9 17h7" /></svg>;
-  if (name === 'arrow') return <svg {...props}><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
-  if (name === 'chevron') return <svg {...props}><path d="m9 18 6-6-6-6" /></svg>;
-  return <svg {...props}><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" /></svg>;
-}
-
-function FolderIcon({ title }: { title: string }) {
-  if (title === 'Flight Operations') return <Glyph name="book" size={23} />;
-  if (title === 'Maintenance') return <Glyph name="tools" size={23} />;
-  if (title.startsWith('DASH')) return <Glyph name="plane" size={24} />;
-  return <Glyph name="folder" size={23} />;
-}
-
-function FolderCard({ folder, href, index }: { folder: LibraryFolder; href: string; index: number }) {
-  const count = (folder.folders?.length ?? 0) + (folder.documents?.length ?? 0);
+function FolderCard({ folder, href, root }: { folder: LibraryFolder; href: string; root: boolean }) {
+  const subfolders = folder.folders?.length ?? 0;
+  const documents = countDocuments(folder);
   return (
     <Link className={styles.folderCard} href={href}>
-      <span className={styles.folderTop}><span className={styles.folderIcon}><FolderIcon title={folder.title} /></span><span className={styles.index}>{String(index + 1).padStart(2, '0')}</span></span>
-      <span className={styles.folderCopy}><strong>{folder.title}</strong><small>{folder.description ?? 'Browse documents in this folder.'}</small></span>
-      <span className={styles.folderBottom}><em>{count ? `${count} ${count === 1 ? 'item' : 'items'}` : 'Explore folder'}</em><Glyph name="arrow" size={17} /></span>
+      <span className={styles.folderIcon}><Icon name={root ? 'plane' : 'folder'} /></span>
+      <span className={styles.folderCopy}>
+        <strong>{folder.title}</strong>
+        <small>{folder.description ?? (subfolders ? 'Choose a folder to continue.' : 'Browse documents in this folder.')}</small>
+      </span>
+      <span className={styles.folderMeta}>
+        <span>{[subfolders ? `${subfolders} ${subfolders === 1 ? 'folder' : 'folders'}` : null, `${documents} ${documents === 1 ? 'document' : 'documents'}`].filter(Boolean).join(' · ')}</span>
+        <Icon name="chevronRight" />
+      </span>
     </Link>
   );
 }
 
-export default async function DocumentLibrary({ path = [], library = documentLibrary, organizationId, organizationName, organizations = [] }: Props) {
+function DocumentRow({ doc }: { doc: LibraryDocument }) {
+  const href = readerHref(doc);
+  const content = (
+    <>
+      <span className={styles.docIcon}><Icon name="file" /></span>
+      <span className={styles.docCopy}>
+        <strong>{doc.title}</strong>
+        <small>{doc.referenceNumber ? `Ref. ${doc.referenceNumber} · ` : ''}Revision {doc.revision} · Effective {doc.effectiveDate}</small>
+      </span>
+      {doc.status === 'current' ? <StatusBadge tone="success" icon="checkCircle">Current</StatusBadge> : <StatusBadge tone="neutral" icon="layers">Superseded</StatusBadge>}
+      {href && <span className={styles.docOpen}>Open<Icon name="chevronRight" /></span>}
+    </>
+  );
+  return href
+    ? <Link className={`${styles.document} ${doc.status === 'superseded' ? styles.superseded : ''}`} href={href}>{content}</Link>
+    : <article className={styles.document}>{content}</article>;
+}
+
+export default async function DocumentLibrary({ path = [], library = documentLibrary }: Props & { library?: LibraryFolder }) {
   const session = await auth();
+  const role = session?.user?.role;
+  const signedIn = role === 'VIEWER' || role === 'ADMIN';
   const folder = findLibraryFolder(path, library);
-  if (!folder) return <main className={styles.page}><div className={styles.empty}><h1>Folder not found</h1><Link href="/">Return to library</Link></div></main>;
+
+  const header = (
+    <header className={styles.header}>
+      <Link href="/" className={styles.brand}><span className={styles.brandMark} aria-hidden>A</span><span>AcroReader</span></Link>
+      <nav className={styles.actions} aria-label="Account and tools">
+        {role === 'ADMIN' && <LinkButton href="/admin" icon="dashboard">Administration</LinkButton>}
+        {role === 'VIEWER' && <LinkButton href="/organization" icon="building">Organisation workspace</LinkButton>}
+        <Link className={buttonClass('secondary')} href="/reader"><Icon name="upload" /><span className={styles.longLabel}>Open PDF from device</span><span className={styles.shortLabel}>Open PDF</span></Link>
+        {signedIn ? <AdminLogoutButton /> : <LinkButton href="/login" variant="primary" icon="userCheck">Sign in</LinkButton>}
+      </nav>
+    </header>
+  );
+
+  if (!folder) {
+    return (
+      <div className={`${ui.tokens} ${styles.page}`}>
+        {header}
+        <main className={styles.notFound}>
+          <EmptyState icon="folder" title="Folder not found" description="This folder doesn’t exist or is no longer available. Return to the library to browse from the top." action={<LinkButton href="/" variant="primary" icon="chevronsLeft">Back to the library</LinkButton>} />
+        </main>
+      </div>
+    );
+  }
+
   const breadcrumbs = getLibraryBreadcrumbs(path, library);
   const childFolders = folder.folders ?? [];
   const documents = folder.documents ?? [];
+  const isRoot = path.length === 0;
+  const searchEntries = buildSearchIndex(library);
+  const parentHref = path.length > 1 ? `/library/${path.slice(0, -1).join('/')}` : '/';
+
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand}>ACRO<span>READER</span></Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          {organizations.length > 0 && (
-            <form action="/" method="get" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <label htmlFor="library-organization" className="sr-only">Organisation library</label>
-              <select
-                id="library-organization"
-                name="organizationId"
-                defaultValue={organizationId ?? ''}
-                style={{ maxWidth: 190, minHeight: 38, padding: '0 9px', border: '1px solid #d9e2e8', borderRadius: 7, background: '#fff', color: '#29465b', fontSize: 11 }}
-              >
-                <option value="">Standard library</option>
-                {organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
-              </select>
-              <button type="submit" className={styles.openButton}>View</button>
-            </form>
+    <div className={`${ui.tokens} ${styles.page}`}>
+      <a className={styles.skipLink} href="#library-main">Skip to content</a>
+      {header}
+      <div className={styles.layout}>
+        <aside className={styles.sidebar} aria-label="Browse the library"><LibraryTree root={library} path={path} /></aside>
+
+        <main id="library-main" className={styles.main} tabIndex={-1}>
+          <details className={styles.mobileBrowse}>
+            <summary><Icon name="folder" />Browse folders</summary>
+            <LibraryTree root={library} path={path} />
+          </details>
+
+          {!isRoot && (
+            <nav aria-label="Breadcrumb">
+              <ol className={ui.breadcrumbs}>
+                {breadcrumbs.map((crumb, index) => (
+                  <li key={crumb.href}>{index === breadcrumbs.length - 1 ? <span className={ui.breadcrumbCurrent} aria-current="page">{crumb.title}</span> : <Link href={crumb.href}>{index === 0 ? 'All aircraft' : crumb.title}</Link>}</li>
+                ))}
+              </ol>
+            </nav>
           )}
-          {organizationId ? <Link href={`/organization/editions?organizationId=${encodeURIComponent(organizationId)}`} className={styles.openButton}>Custom editions</Link> : null}
-          {session?.user?.role === 'ADMIN' ? <Link href="/admin" className={styles.openButton}>Administration</Link> : null}
-          {session?.user?.role === 'VIEWER' ? <Link href="/organization" className={styles.openButton}>Organisation workspace</Link> : null}
-          {session?.user?.role === 'VIEWER' || session?.user?.role === 'ADMIN' ? <AdminLogoutButton /> : <Link href="/login" className={styles.openButton}>Sign in to read</Link>}
-          <Link className={styles.openButton} href="/reader">Open PDF from device <Glyph name="arrow" size={17} /></Link>
-        </div>
-      </header>
-      <div className={styles.content}>
-        <nav className={styles.breadcrumbs} aria-label="Breadcrumb">{breadcrumbs.map((crumb, i) => <span key={crumb.href}>{i > 0 && <Glyph name="chevron" size={14} />}{i === breadcrumbs.length - 1 ? <strong>{crumb.title}</strong> : <Link href={organizationId ? `${crumb.href}?organizationId=${encodeURIComponent(organizationId)}` : crumb.href}>{crumb.title}</Link>}</span>)}</nav>
-        {organizationId && organizationName && <div style={{ margin: '0 0 18px', padding: '11px 14px', border: '1px solid #d9e8ef', borderRadius: 8, background: '#f1f7fa', color: '#31566d', fontSize: 12 }}>Organisation edition: <strong>{organizationName}</strong> · Custom manuals replace standard versions where published.</div>}
-        <section className={styles.hero}>
-          <div className={styles.heroText}><span className={styles.eyebrow}><i /> AVIATION DOCUMENT PORTAL</span><h1>{path.length ? folder.title : <>Your aviation library.<br /><span>Clear, current, accessible.</span></>}</h1><p>{folder.description}</p>{!path.length && <a href="#aircraft-library" className={styles.heroLink}>Explore aircraft library <Glyph name="arrow" size={18} /></a>}</div>
-          <div className={styles.art}><div /><Glyph name="plane" size={104} /><small>DOCUMENTS<br />AT YOUR FINGERTIPS</small></div>
-        </section>
-        {!organizationId && !path.length && session?.user?.role === 'VIEWER' && <RecentlyOpened />}
-        {childFolders.length > 0 && <section className={styles.section} id="aircraft-library"><div className={styles.heading}><div><span>BROWSE THE LIBRARY</span><h2>{path.length ? 'Explore folders' : 'Aircraft families'}</h2><p>Choose a category to continue to the available manuals.</p></div><b>{String(childFolders.length).padStart(2, '0')} <small>ITEMS</small></b></div><div className={styles.grid}>{childFolders.map((child, i) => <FolderCard key={child.slug} folder={child} index={i} href={`/library/${[...path, child.slug].join('/')}${organizationId ? `?organizationId=${encodeURIComponent(organizationId)}` : ''}`} />)}</div></section>}
-        {documents.length > 0 && <section className={styles.section}><div className={styles.heading}><div><span>AVAILABLE ONLINE</span><h2>Published documents</h2></div></div><div className={styles.documents}>{documents.map((doc) => { const content = <><Glyph name="file" size={21} /><span><strong>{doc.title}</strong><small>{doc.referenceNumber ? `Ref. ${doc.referenceNumber} · ` : ''}Revision {doc.revision} · Effective {doc.effectiveDate}</small>{doc.description && <small>{doc.description}</small>}</span><b>{doc.status === 'current' ? 'Current' : 'Superseded'}</b></>; return doc.fileUrl ? <Link className={styles.document} key={doc.id} href={`/reader?url=${encodeURIComponent(doc.fileUrl)}`}>{content}</Link> : <article className={styles.document} key={doc.id}>{content}</article>; })}</div></section>}
-        {!childFolders.length && !documents.length && <div className={styles.empty}><Glyph name="folder" size={28} /><h2>No documents published here yet</h2><p>No published documents are assigned to this folder yet. Documents will appear here when an administrator adds and publishes them.</p><Link href="/">Back to aircraft library <Glyph name="arrow" size={16} /></Link></div>}
-        <footer className={styles.footer}>© {new Date().getFullYear()} AcroReader <span>AVIATION DOCUMENTATION</span></footer>
+
+          <section className={isRoot ? styles.hero : styles.titleBlock}>
+            <h1>{isRoot ? 'Aircraft documentation library' : folder.title}</h1>
+            <p>{folder.description ?? (isRoot ? 'Browse published aircraft manuals and operational documents.' : 'Choose a folder or document below.')}</p>
+            {!isRoot && <Link href={parentHref} className={styles.upLink}><Icon name="chevronsLeft" />Back to {path.length > 1 ? breadcrumbs[breadcrumbs.length - 2].title : 'all aircraft'}</Link>}
+            <LibrarySearch entries={searchEntries} large={isRoot} />
+          </section>
+
+          {!signedIn && (
+            <Alert tone="info" title="You can browse without an account">
+              Folders and document details are public. Sign in with a viewer account to open the PDFs your organisation is licensed for.
+            </Alert>
+          )}
+
+          {isRoot && role === 'VIEWER' && <RecentlyOpened />}
+
+          {childFolders.length > 0 && (
+            <section className={styles.section} aria-labelledby="folders-heading">
+              <div className={styles.sectionHeading}>
+                <h2 id="folders-heading">{isRoot ? 'Aircraft families' : 'Folders'}</h2>
+                <span>{childFolders.length} {childFolders.length === 1 ? 'folder' : 'folders'}</span>
+              </div>
+              <div className={styles.grid}>
+                {childFolders.map((child) => <FolderCard key={child.slug} folder={child} root={isRoot} href={`/library/${[...path, child.slug].join('/')}`} />)}
+              </div>
+            </section>
+          )}
+
+          {documents.length > 0 && (
+            <section className={styles.section} aria-labelledby="documents-heading">
+              <div className={styles.sectionHeading}>
+                <h2 id="documents-heading">Documents</h2>
+                <span>{documents.length} {documents.length === 1 ? 'document' : 'documents'}</span>
+              </div>
+              <div className={styles.documents}>{documents.map((doc) => <DocumentRow key={doc.id} doc={doc} />)}</div>
+            </section>
+          )}
+
+          {!childFolders.length && !documents.length && (
+            <div className={styles.emptyCard}>
+              <EmptyState
+                icon="folder"
+                title={isRoot ? 'The library is empty' : 'No documents published here yet'}
+                description={isRoot ? 'Aircraft folders and documents appear here once an administrator publishes them.' : 'Documents will appear here when an administrator publishes them to this folder.'}
+                action={!isRoot ? <LinkButton href="/" icon="chevronsLeft">Back to all aircraft</LinkButton> : undefined}
+              />
+            </div>
+          )}
+        </main>
       </div>
-    </main>
+      <footer className={styles.footer}>© {new Date().getFullYear()} AcroReader · Aviation document management</footer>
+    </div>
   );
 }
