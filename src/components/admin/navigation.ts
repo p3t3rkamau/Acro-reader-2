@@ -3,7 +3,6 @@ import type { IconName } from './ui/icons';
 /**
  * Single source of truth for administration navigation.
  * Every href is an existing route; `?tab=` values only switch views inside a page.
- * Special-access / trial links are intentionally absent: the repository has no such feature yet.
  */
 export type NavItem = {
   key: string;
@@ -48,6 +47,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { key: 'licences', label: 'Organisation licences', href: '/admin/organizations?tab=licences', icon: 'key', path: '/admin/organizations', tabs: ['licences'] },
       { key: 'licence-history', label: 'Licence history', href: '/admin/organizations?tab=activity', icon: 'history', path: '/admin/organizations', tabs: ['activity'] },
+      { key: 'trial-links', label: 'Trial document links', href: '/admin/trial-links', icon: 'external', path: '/admin/trial-links' },
       { key: 'viewers', label: 'Viewer accounts', href: '/admin/viewers', icon: 'userCheck', path: '/admin/viewers' },
     ],
   },
