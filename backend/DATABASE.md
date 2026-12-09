@@ -40,3 +40,10 @@ The category tree is shared across aircraft series. Each document stores its air
 - Do not use `prisma db push` as a substitute for reviewed migrations.
 - Use additive, reviewed migrations for future schema changes.
 - Never apply a production migration without a verified backup, staging test and explicit approval.
+
+
+## Aircraft-specific document folders
+
+Document folders are shared across all active aircraft variants when they have no rows in `document_category_variants`. To restrict a department or folder, assign one or more aircraft variants in the Admin → Aircraft & folders → Departments and folders manager. Folder visibility is inherited through the full parent path: a restricted parent also restricts every descendant. A folder is offered during upload only when every selected document variant is covered by the folder and its ancestors. The upload registration endpoint and document metadata update endpoint enforce the same rule server-side.
+
+The `20261209010000_aircraft_specific_document_folders` migration creates the folder-to-variant join table and assigns the existing QRH folders named `102 SERIES` and `DASH 8 100, 106 SERIES` to the Dash 8-100 variant when their parent is QRH. Other existing folders remain shared until an administrator explicitly assigns their aircraft applicability. This is intentional: AFM and other folder assignments must reflect the actual aircraft coverage rather than being guessed from folder names.
