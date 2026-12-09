@@ -296,7 +296,12 @@ export default function CatalogueManager() {
                       depth={Math.min(depth, 5)}
                       icon="folder"
                       name={category.title}
-                      sub={category.description || (depth === 0 ? 'Department' : 'Folder')}
+                      sub={[
+                        category.description || (depth === 0 ? 'Department' : 'Folder'),
+                        category.variantIds.length
+                          ? allVariants.filter((variant) => category.variantIds.includes(variant.id)).map((variant) => variant.name).join(', ')
+                          : 'Shared · all aircraft',
+                      ].filter(Boolean).join(' · ')}
                       isActive={category.isActive}
                       sortOrder={category.sortOrder}
                       menu={actionsFor('category', { id: category.id, title: category.title, sortOrder: category.sortOrder, isActive: category.isActive, variantIds: category.variantIds }, [{ label: 'Add folder inside', icon: 'plus', onSelect: () => openAdd({ type: 'category', parentId: category.id }) }])}
