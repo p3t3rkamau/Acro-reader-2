@@ -360,7 +360,7 @@ export default function CatalogueManager() {
                   <Field label="Aircraft applicability" optional full hint="Leave every box unticked to make this department or folder shared across all aircraft variants.">
                     <div className={ui.checkGrid}>
                       {allVariants.map((variant) => (
-                        <label key={variant.id} className={ui.checkField}>
+                        <label key={variant.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <input type="checkbox" name="variantIds" value={variant.id} />
                           <span>{variant.manufacturerName} / {variant.modelName} / {variant.name}</span>
                         </label>
