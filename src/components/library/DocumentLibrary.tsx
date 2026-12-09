@@ -4,12 +4,18 @@ import AdminLogoutButton from '@/components/admin/AdminLogoutButton';
 import { Alert, EmptyState, Icon, LinkButton, StatusBadge, buttonClass, ui } from '@/components/admin/ui';
 import LibrarySearch from '@/components/library/LibrarySearch';
 import LibraryTree from '@/components/library/LibraryTree';
+import OrganizationSwitcher from '@/components/library/OrganizationSwitcher';
 import RecentlyOpened from '@/components/library/RecentlyOpened';
-import { buildSearchIndex, countDocuments, readerHref } from '@/components/library/libraryIndex';
+import { buildSearchIndex, countDocuments, readerHref, withOrganization, type OrganizationOption } from '@/components/library/libraryIndex';
 import { documentLibrary, findLibraryFolder, getLibraryBreadcrumbs, type LibraryDocument, type LibraryFolder } from '@/data/documentLibrary';
 import styles from './DocumentLibrary.module.scss';
 
-type Props = { path?: string[] };
+type Props = {
+  path?: string[];
+  organizationId?: string;
+  organizationName?: string;
+  organizations?: OrganizationOption[];
+};
 
 function FolderCard({ folder, href, root }: { folder: LibraryFolder; href: string; root: boolean }) {
   const subfolders = folder.folders?.length ?? 0;
@@ -47,7 +53,7 @@ function DocumentRow({ doc }: { doc: LibraryDocument }) {
     : <article className={styles.document}>{content}</article>;
 }
 
-export default async function DocumentLibrary({ path = [], library = documentLibrary }: Props & { library?: LibraryFolder }) {
+export default async function DocumentLibrary({ path = [], library = documentLibrary, organizationId, organizationName, organizations = [] }: Props & { library?: LibraryFolder }) {
   const session = await auth();
   const role = session?.user?.role;
   const signedIn = role === 'VIEWER' || role === 'ADMIN';
@@ -55,7 +61,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
 
   const header = (
     <header className={styles.header}>
-      <Link href="/" className={styles.brand}><span className={styles.brandMark} aria-hidden>A</span><span>AcroReader</span></Link>
+      <Link href={withOrganization('/', organizationId)} className={styles.brand}><span className={styles.brandMark} aria-hidden>A</span><span>AcroReader</span></Link>
       <nav className={styles.actions} aria-label="Account and tools">
         {role === 'ADMIN' && <LinkButton href="/admin" icon="dashboard">Administration</LinkButton>}
         {role === 'VIEWER' && <LinkButton href="/organization" icon="building">Organisation workspace</LinkButton>}
@@ -70,7 +76,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
       <div className={`${ui.tokens} ${styles.page}`}>
         {header}
         <main className={styles.notFound}>
-          <EmptyState icon="folder" title="Folder not found" description="This folder doesn’t exist or is no longer available. Return to the library to browse from the top." action={<LinkButton href="/" variant="primary" icon="chevronsLeft">Back to the library</LinkButton>} />
+          <EmptyState icon="folder" title="Folder not found" description="This folder doesn’t exist or is no longer available. Return to the library to browse from the top." action={<LinkButton href={withOrganization('/', organizationId)} variant="primary" icon="chevronsLeft">Back to the library</LinkButton>} />
         </main>
       </div>
     );
@@ -80,27 +86,29 @@ export default async function DocumentLibrary({ path = [], library = documentLib
   const childFolders = folder.folders ?? [];
   const documents = folder.documents ?? [];
   const isRoot = path.length === 0;
-  const searchEntries = buildSearchIndex(library);
-  const parentHref = path.length > 1 ? `/library/${path.slice(0, -1).join('/')}` : '/';
+  const searchEntries = buildSearchIndex(library, organizationId);
+  const parentHref = withOrganization(path.length > 1 ? `/library/${path.slice(0, -1).join('/')}` : '/', organizationId);
 
   return (
     <div className={`${ui.tokens} ${styles.page}`}>
       <a className={styles.skipLink} href="#library-main">Skip to content</a>
       {header}
       <div className={styles.layout}>
-        <aside className={styles.sidebar} aria-label="Browse the library"><LibraryTree root={library} path={path} /></aside>
+        <aside className={styles.sidebar} aria-label="Browse the library"><LibraryTree root={library} path={path} organizationId={organizationId} /></aside>
 
         <main id="library-main" className={styles.main} tabIndex={-1}>
           <details className={styles.mobileBrowse}>
             <summary><Icon name="folder" />Browse folders</summary>
-            <LibraryTree root={library} path={path} />
+            <LibraryTree root={library} path={path} organizationId={organizationId} />
           </details>
+
+          <OrganizationSwitcher organizations={organizations} selectedId={organizationId} selectedName={organizationName} />
 
           {!isRoot && (
             <nav aria-label="Breadcrumb">
               <ol className={ui.breadcrumbs}>
                 {breadcrumbs.map((crumb, index) => (
-                  <li key={crumb.href}>{index === breadcrumbs.length - 1 ? <span className={ui.breadcrumbCurrent} aria-current="page">{crumb.title}</span> : <Link href={crumb.href}>{index === 0 ? 'All aircraft' : crumb.title}</Link>}</li>
+                  <li key={crumb.href}>{index === breadcrumbs.length - 1 ? <span className={ui.breadcrumbCurrent} aria-current="page">{crumb.title}</span> : <Link href={withOrganization(crumb.href, organizationId)}>{index === 0 ? 'All aircraft' : crumb.title}</Link>}</li>
                 ))}
               </ol>
             </nav>
@@ -128,7 +136,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
                 <span>{childFolders.length} {childFolders.length === 1 ? 'folder' : 'folders'}</span>
               </div>
               <div className={styles.grid}>
-                {childFolders.map((child) => <FolderCard key={child.slug} folder={child} root={isRoot} href={`/library/${[...path, child.slug].join('/')}`} />)}
+                {childFolders.map((child) => <FolderCard key={child.slug} folder={child} root={isRoot} href={withOrganization(`/library/${[...path, child.slug].join('/')}`, organizationId)} />)}
               </div>
             </section>
           )}
@@ -149,7 +157,7 @@ export default async function DocumentLibrary({ path = [], library = documentLib
                 icon="folder"
                 title={isRoot ? 'The library is empty' : 'No documents published here yet'}
                 description={isRoot ? 'Aircraft folders and documents appear here once an administrator publishes them.' : 'Documents will appear here when an administrator publishes them to this folder.'}
-                action={!isRoot ? <LinkButton href="/" icon="chevronsLeft">Back to all aircraft</LinkButton> : undefined}
+                action={!isRoot ? <LinkButton href={withOrganization('/', organizationId)} icon="chevronsLeft">Back to all aircraft</LinkButton> : undefined}
               />
             </div>
           )}

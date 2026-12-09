@@ -85,3 +85,7 @@ a.document:hover { background: var(--ar-surface-muted); .docOpen { color: var(--
   .docOpen { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .folderCard, .treeCaret::before { transition: none; } }
+
+// ---------- Organisation selector ----------
+.orgBar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--ar-border); border-radius: var(--ar-radius-l); background: var(--ar-surface); box-shadow: var(--ar-shadow-s); font-size: 13px; font-weight: 600; svg { width: 18px; height: 18px; color: var(--ar-primary); } }
+.orgSelect { min-height: 36px; max-width: 100%; padding: 4px 32px 4px 10px; border: 1px solid var(--ar-border-strong); border-radius: var(--ar-radius-m); background: var(--ar-surface); color: var(--ar-text); font: inherit; font-size: 14px; &:focus-visible { outline: none; box-shadow: var(--ar-focus); } }
