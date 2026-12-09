@@ -7,7 +7,7 @@ import { Alert, Button, Card, CardBody, CardHeader, CheckField, Field, FieldGrou
 type VariantOption = { id: string; name: string };
 type ModelOption = { id: string; name: string; variants: VariantOption[] };
 type ManufacturerOption = { id: string; name: string; models: ModelOption[] };
-type CategoryOption = { id: string; title: string; parentId: string | null; sortOrder: number };
+type CategoryOption = { id: string; title: string; parentId: string | null; sortOrder: number; variantIds: string[] };
 type CatalogueOptions = { manufacturers: ManufacturerOption[]; categories: CategoryOption[] };
 type FolderOption = { id: string; label: string };
 type PublicationStatus = 'DRAFT' | 'PUBLISHED';
@@ -53,6 +53,21 @@ function uploadToPrivateBlob(
     xhr.onabort = () => reject(new Error('The PDF upload was cancelled.'));
     xhr.send(file);
   });
+}
+
+function categoryAppliesToVariants(categoryId: string, categories: CategoryOption[], selectedVariantIds: string[]): boolean {
+  if (!selectedVariantIds.length) return false;
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  const visited = new Set<string>();
+  let current = byId.get(categoryId);
+  if (!current) return false;
+  while (current) {
+    if (visited.has(current.id)) return false;
+    visited.add(current.id);
+    if (current.variantIds.length && selectedVariantIds.some((id) => !current!.variantIds.includes(id))) return false;
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return true;
 }
 
 function getDescendantFolders(
@@ -125,12 +140,21 @@ export default function UploadDocumentForm() {
   const selectedModel = models.find((item) => item.id === modelId);
   const variants = selectedModel?.variants ?? [];
   const departments = useMemo(
-    () => (options?.categories ?? []).filter((category) => category.parentId === null),
-    [options],
+    () => (options?.categories ?? []).filter((category) => category.parentId === null && categoryAppliesToVariants(category.id, options?.categories ?? [], variantIds)),
+    [options, variantIds],
   );
+  useEffect(() => {
+    if (departmentId && !departments.some((department) => department.id === departmentId)) {
+      setDepartmentId(departments[0]?.id ?? '');
+      setFolderId('');
+    }
+  }, [departments, departmentId]);
+
   const folderOptions = useMemo(
-    () => options && departmentId ? getDescendantFolders(options.categories, departmentId) : [],
-    [options, departmentId],
+    () => options && departmentId
+      ? getDescendantFolders(options.categories, departmentId).filter((folder) => categoryAppliesToVariants(folder.id, options.categories, variantIds))
+      : [],
+    [options, departmentId, variantIds],
   );
 
   function handleManufacturerChange(nextId: string) {
@@ -304,18 +328,18 @@ export default function UploadDocumentForm() {
       </Card>
 
       <Card>
-        <CardHeader title="2. Where it is filed" description="Choose the department, and optionally a folder inside it." />
+        <CardHeader title="2. Where it is filed" description="Choose a department and folder that apply to every selected aircraft variant." />
         <CardBody>
           <FormGrid>
             <Field label="Department" error={fieldErrors.department}>
               <select className={ui.select} value={departmentId} onChange={(event) => { setDepartmentId(event.target.value); setFolderId(''); }}
-                required disabled={!departments.length || isLocked}>
+                required disabled={!departments.length || !variantIds.length || isLocked}>
                 <option value="">Select department</option>
                 {departments.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
               </select>
             </Field>
             <Field label="Folder" optional hint="Leave on department root to file it directly in the department.">
-              <select className={ui.select} value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={!departmentId || isLocked}>
+              <select className={ui.select} value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={!departmentId || !variantIds.length || isLocked}>
                 <option value="">Use department root</option>
                 {folderOptions.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
               </select>
