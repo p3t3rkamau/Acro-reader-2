@@ -10,10 +10,10 @@ import { useTabParam } from '@/components/admin/useTabParam';
 type Variant = { id: string; name: string; slug: string; sortOrder: number; isActive: boolean };
 type Model = { id: string; name: string; slug: string; sortOrder: number; isActive: boolean; variants: Variant[] };
 type Manufacturer = { id: string; name: string; slug: string; sortOrder: number; isActive: boolean; models: Model[] };
-type Category = { id: string; title: string; slug: string; parentId: string | null; description: string | null; sortOrder: number; isActive: boolean };
+type Category = { id: string; title: string; slug: string; parentId: string | null; description: string | null; sortOrder: number; isActive: boolean; variantIds: string[] };
 type Data = { manufacturers: Manufacturer[]; categories: Category[] };
 type EntityType = 'manufacturer' | 'model' | 'variant' | 'category';
-type Item = { id: string; name?: string; title?: string; sortOrder: number; isActive: boolean };
+type Item = { id: string; name?: string; title?: string; sortOrder: number; isActive: boolean; variantIds?: string[] };
 type AddTarget = { type: EntityType; manufacturerId?: string; modelId?: string; parentId?: string };
 type EditTarget = { type: EntityType; item: Item };
 
@@ -101,6 +101,12 @@ export default function CatalogueManager() {
     return rows;
   }, [data]);
 
+  const allVariants = useMemo(() => allModels.flatMap((model) => model.variants.map((variant) => ({
+    ...variant,
+    modelName: model.name,
+    manufacturerName: model.manufacturerName,
+  }))), [allModels]);
+
   const categoryDepth = useMemo(() => {
     const byId = new Map((data?.categories ?? []).map((category) => [category.id, category]));
     return (category: Category) => {
@@ -158,6 +164,7 @@ export default function CatalogueManager() {
         title: form.get('title'),
         description: form.get('description'),
         sortOrder: Number(form.get('sortOrder') ?? 0),
+        variantIds: form.getAll('variantIds').map(String),
       };
     }
 
@@ -171,7 +178,7 @@ export default function CatalogueManager() {
     const form = new FormData(event.currentTarget);
     const sortOrder = Number(form.get('sortOrder') ?? 0);
     const values = edit.type === 'category'
-      ? { title: String(form.get('title') ?? '').trim(), sortOrder }
+      ? { title: String(form.get('title') ?? '').trim(), sortOrder, variantIds: form.getAll('variantIds').map(String) }
       : { name: String(form.get('name') ?? '').trim(), sortOrder };
     const saved = await request('/api/admin/catalogue', 'PATCH', { type: edit.type, id: edit.item.id, ...values });
     if (saved) setEdit(null);
@@ -289,10 +296,15 @@ export default function CatalogueManager() {
                       depth={Math.min(depth, 5)}
                       icon="folder"
                       name={category.title}
-                      sub={category.description || (depth === 0 ? 'Department' : 'Folder')}
+                      sub={[
+                        category.description || (depth === 0 ? 'Department' : 'Folder'),
+                        category.variantIds.length
+                          ? allVariants.filter((variant) => category.variantIds.includes(variant.id)).map((variant) => variant.name).join(', ')
+                          : 'Shared · all aircraft',
+                      ].filter(Boolean).join(' · ')}
                       isActive={category.isActive}
                       sortOrder={category.sortOrder}
-                      menu={actionsFor('category', { id: category.id, title: category.title, sortOrder: category.sortOrder, isActive: category.isActive }, [{ label: 'Add folder inside', icon: 'plus', onSelect: () => openAdd({ type: 'category', parentId: category.id }) }])}
+                      menu={actionsFor('category', { id: category.id, title: category.title, sortOrder: category.sortOrder, isActive: category.isActive, variantIds: category.variantIds }, [{ label: 'Add folder inside', icon: 'plus', onSelect: () => openAdd({ type: 'category', parentId: category.id }) }])}
                     />
                   ))}
                 </div>
@@ -349,7 +361,19 @@ export default function CatalogueManager() {
                 <input className={ui.input} name="sortOrder" type="number" min="0" defaultValue="0" />
               </Field>
               {add.type === 'category' && (
-                <Field label="Description" optional full><input className={ui.input} name="description" placeholder="Optional description" /></Field>
+                <>
+                  <Field label="Aircraft applicability" optional full hint="Leave every box unticked to make this department or folder shared across all aircraft variants.">
+                    <div className={ui.checkGrid}>
+                      {allVariants.map((variant) => (
+                        <label key={variant.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <input type="checkbox" name="variantIds" value={variant.id} />
+                          <span>{variant.manufacturerName} / {variant.modelName} / {variant.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </Field>
+                  <Field label="Description" optional full><input className={ui.input} name="description" placeholder="Optional description" /></Field>
+                </>
               )}
             </FormGrid>
             <div className={ui.formActions} style={{ justifyContent: 'flex-end' }}>
@@ -380,6 +404,18 @@ export default function CatalogueManager() {
               <Field label="Display order" hint="Lower numbers appear first.">
                 <input className={ui.input} name="sortOrder" type="number" min="0" max="10000" defaultValue={edit.item.sortOrder} required />
               </Field>
+              {edit.type === 'category' && (
+                <Field label="Aircraft applicability" optional full hint="Leave every box unticked to share this folder across all aircraft variants.">
+                  <div className={ui.checkGrid}>
+                    {allVariants.map((variant) => (
+                      <label key={variant.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <input type="checkbox" name="variantIds" value={variant.id} defaultChecked={edit.item.variantIds?.includes(variant.id) ?? false} />
+                        <span>{variant.manufacturerName} / {variant.modelName} / {variant.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </Field>
+              )}
             </FormGrid>
             <div className={ui.formActions} style={{ justifyContent: 'flex-end' }}>
               <Button onClick={() => setEdit(null)} disabled={busy}>Cancel</Button>

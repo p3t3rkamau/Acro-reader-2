@@ -2,6 +2,7 @@ import 'server-only';
 
 import { head } from '@vercel/blob';
 import { prisma } from '@/lib/db/prisma';
+import { isCategoryAvailableForVariants } from '@/lib/server/category-applicability';
 import {
   adminUploadMetadataSchema,
   uploadedBlobSchema,
@@ -110,6 +111,9 @@ export async function registerPublicDocument(input: unknown, uploadedById?: stri
   if (!category) throw new Error('The selected document folder is not available.');
   if (variants.length !== new Set(data.variantIds).size) {
     throw new Error('One or more selected aircraft variants are unavailable.');
+  }
+  if (!await isCategoryAvailableForVariants(category.id, variants.map((variant) => variant.id))) {
+    throw new Error('The selected folder is not available for every selected aircraft variant. Choose an applicable folder or adjust the aircraft selection.');
   }
 
   const slug = createDocumentSlug(data.title);
