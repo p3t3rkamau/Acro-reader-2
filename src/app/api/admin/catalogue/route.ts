@@ -92,6 +92,7 @@ export async function GET() {
       }),
       prisma.documentCategory.findMany({
         orderBy: [{ sortOrder: 'asc' }, { title: 'asc' }],
+        include: { variants: { select: { variantId: true } } },
       }),
     ]);
 
