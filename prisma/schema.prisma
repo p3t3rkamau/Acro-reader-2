@@ -258,6 +258,7 @@ model AircraftVariant {
 
   model        AircraftModel @relation(fields: [modelId], references: [id], onDelete: Restrict)
   documents    DocumentAircraftVariant[]
+  categoryFolders DocumentCategoryVariant[]
   entitlements OrganizationEntitlementVariant[]
 
   @@unique([modelId, slug])
@@ -305,10 +306,25 @@ model DocumentCategory {
   parent    DocumentCategory?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
   children  DocumentCategory[] @relation("CategoryTree")
   documents Document[]
+  variants  DocumentCategoryVariant[]
 
   @@index([parentId, sortOrder])
   @@index([isActive, sortOrder])
   @@map("document_categories")
+}
+
+
+model DocumentCategoryVariant {
+  categoryId String
+  variantId  String
+  createdAt  DateTime @default(now())
+
+  category DocumentCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  variant  AircraftVariant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, variantId])
+  @@index([variantId])
+  @@map("document_category_variants")
 }
 
 model Document {
