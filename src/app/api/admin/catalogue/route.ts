@@ -40,6 +40,7 @@ const createSchema = z.discriminatedUnion('type', [
     title: z.string().trim().min(1).max(120),
     description: z.string().trim().max(500).optional(),
     sortOrder: z.number().int().min(0).max(10000).default(0),
+    variantIds: z.array(z.string().min(1)).max(100).default([]),
   }),
 ]);
 
@@ -51,12 +52,14 @@ const updateSchema = z.object({
   description: z.string().trim().max(500).nullable().optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
   isActive: z.boolean().optional(),
+  variantIds: z.array(z.string().min(1)).max(100).optional(),
 }).refine((value) => (
   value.name !== undefined ||
   value.title !== undefined ||
   value.description !== undefined ||
   value.sortOrder !== undefined ||
-  value.isActive !== undefined
+  value.isActive !== undefined ||
+  value.variantIds !== undefined
 ), 'Provide at least one field to update.');
 
 const deactivateSchema = z.object({
@@ -92,7 +95,13 @@ export async function GET() {
       }),
     ]);
 
-    return NextResponse.json({ manufacturers, categories });
+    return NextResponse.json({
+      manufacturers,
+      categories: categories.map((category) => ({
+        ...category,
+        variantIds: category.variants.map((item) => item.variantId),
+      })),
+    });
   } catch (error) {
     console.error('[AcroReader] Catalogue management read failed:', error);
     return NextResponse.json({ error: 'Could not load catalogue management data.' }, { status: 500 });
@@ -158,6 +167,14 @@ export async function POST(request: Request) {
         select: { id: true },
       });
     } else {
+      const selectedVariantIds = [...new Set(data.variantIds)];
+      if (selectedVariantIds.length) {
+        const validVariants = await prisma.aircraftVariant.findMany({
+          where: { id: { in: selectedVariantIds }, isActive: true, model: { isActive: true, manufacturer: { isActive: true } } },
+          select: { id: true },
+        });
+        if (validVariants.length !== selectedVariantIds.length) return NextResponse.json({ error: 'One or more selected aircraft variants are unavailable.' }, { status: 400 });
+      }
       if (data.parentId) {
         const parent = await prisma.documentCategory.findFirst({
           where: { id: data.parentId, isActive: true },
@@ -183,6 +200,11 @@ export async function POST(request: Request) {
         },
         select: { id: true },
       });
+      if (selectedVariantIds.length) {
+        await prisma.documentCategoryVariant.createMany({
+          data: selectedVariantIds.map((variantId) => ({ categoryId: created.id, variantId })),
+        });
+      }
     }
 
     return NextResponse.json({ success: true, id: created.id }, { status: 201 });
@@ -230,10 +252,24 @@ export async function PATCH(request: Request) {
         data: { ...common, ...(name ? { name, slug: slugify(name) } : {}) },
       });
     } else {
-      await prisma.documentCategory.update({
-        where: { id },
-        data: { ...common, ...(title ? { title, slug: slugify(title) } : {}) },
-      });
+      if (parsed.data.variantIds !== undefined) {
+        const selectedVariantIds = [...new Set(parsed.data.variantIds)];
+        const validVariants = selectedVariantIds.length ? await prisma.aircraftVariant.findMany({
+          where: { id: { in: selectedVariantIds }, isActive: true, model: { isActive: true, manufacturer: { isActive: true } } },
+          select: { id: true },
+        }) : [];
+        if (validVariants.length !== selectedVariantIds.length) return NextResponse.json({ error: 'One or more selected aircraft variants are unavailable.' }, { status: 400 });
+        await prisma.$transaction(async (tx) => {
+          await tx.documentCategory.update({ where: { id }, data: { ...common, ...(title ? { title, slug: slugify(title) } : {}) } });
+          await tx.documentCategoryVariant.deleteMany({ where: { categoryId: id } });
+          if (selectedVariantIds.length) await tx.documentCategoryVariant.createMany({ data: selectedVariantIds.map((variantId) => ({ categoryId: id, variantId })) });
+        });
+      } else {
+        await prisma.documentCategory.update({
+          where: { id },
+          data: { ...common, ...(title ? { title, slug: slugify(title) } : {}) },
+        });
+      }
     }
 
     return NextResponse.json({ success: true });
