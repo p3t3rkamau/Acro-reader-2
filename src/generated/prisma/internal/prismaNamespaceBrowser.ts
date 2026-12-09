@@ -66,6 +66,7 @@ export const ModelName = {
   DocumentAircraftVariant: 'DocumentAircraftVariant',
   OrganizationEntitlementVariant: 'OrganizationEntitlementVariant',
   DocumentCategory: 'DocumentCategory',
+  DocumentCategoryVariant: 'DocumentCategoryVariant',
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
   OrganizationDocumentEdition: 'OrganizationDocumentEdition',
@@ -290,6 +291,15 @@ export const DocumentCategoryScalarFieldEnum = {
 } as const
 
 export type DocumentCategoryScalarFieldEnum = (typeof DocumentCategoryScalarFieldEnum)[keyof typeof DocumentCategoryScalarFieldEnum]
+
+
+export const DocumentCategoryVariantScalarFieldEnum = {
+  categoryId: 'categoryId',
+  variantId: 'variantId',
+  createdAt: 'createdAt'
+} as const
+
+export type DocumentCategoryVariantScalarFieldEnum = (typeof DocumentCategoryVariantScalarFieldEnum)[keyof typeof DocumentCategoryVariantScalarFieldEnum]
 
 
 export const DocumentScalarFieldEnum = {

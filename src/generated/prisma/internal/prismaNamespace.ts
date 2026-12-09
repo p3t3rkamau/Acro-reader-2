@@ -412,6 +412,7 @@ export const ModelName = {
   DocumentAircraftVariant: 'DocumentAircraftVariant',
   OrganizationEntitlementVariant: 'OrganizationEntitlementVariant',
   DocumentCategory: 'DocumentCategory',
+  DocumentCategoryVariant: 'DocumentCategoryVariant',
   Document: 'Document',
   DocumentRevision: 'DocumentRevision',
   OrganizationDocumentEdition: 'OrganizationDocumentEdition',
@@ -437,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "emailVerificationToken" | "organizationInvitation" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "organizationEntitlement" | "aircraftManufacturer" | "aircraftModel" | "aircraftVariant" | "documentAircraftVariant" | "organizationEntitlementVariant" | "documentCategory" | "document" | "documentRevision" | "organizationDocumentEdition" | "organizationDocumentEditionRevision" | "documentEntitlement" | "documentViewHistory" | "documentShareLink" | "documentShareLinkItem" | "authRateLimitBucket" | "auditEvent"
+    modelProps: "user" | "emailVerificationToken" | "organizationInvitation" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "organizationEntitlement" | "aircraftManufacturer" | "aircraftModel" | "aircraftVariant" | "documentAircraftVariant" | "organizationEntitlementVariant" | "documentCategory" | "documentCategoryVariant" | "document" | "documentRevision" | "organizationDocumentEdition" | "organizationDocumentEditionRevision" | "documentEntitlement" | "documentViewHistory" | "documentShareLink" | "documentShareLinkItem" | "authRateLimitBucket" | "auditEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1551,6 +1552,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DocumentCategoryVariant: {
+      payload: Prisma.$DocumentCategoryVariantPayload<ExtArgs>
+      fields: Prisma.DocumentCategoryVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentCategoryVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentCategoryVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentCategoryVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentCategoryVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>
+        }
+        findMany: {
+          args: Prisma.DocumentCategoryVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>[]
+        }
+        create: {
+          args: Prisma.DocumentCategoryVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>
+        }
+        createMany: {
+          args: Prisma.DocumentCategoryVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentCategoryVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentCategoryVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>
+        }
+        update: {
+          args: Prisma.DocumentCategoryVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentCategoryVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentCategoryVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentCategoryVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentCategoryVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentCategoryVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentCategoryVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocumentCategoryVariant>
+        }
+        groupBy: {
+          args: Prisma.DocumentCategoryVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentCategoryVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentCategoryVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentCategoryVariantCountAggregateOutputType> | number
+        }
+      }
+    }
     Document: {
       payload: Prisma.$DocumentPayload<ExtArgs>
       fields: Prisma.DocumentFieldRefs
@@ -2528,6 +2603,15 @@ export const DocumentCategoryScalarFieldEnum = {
 export type DocumentCategoryScalarFieldEnum = (typeof DocumentCategoryScalarFieldEnum)[keyof typeof DocumentCategoryScalarFieldEnum]
 
 
+export const DocumentCategoryVariantScalarFieldEnum = {
+  categoryId: 'categoryId',
+  variantId: 'variantId',
+  createdAt: 'createdAt'
+} as const
+
+export type DocumentCategoryVariantScalarFieldEnum = (typeof DocumentCategoryVariantScalarFieldEnum)[keyof typeof DocumentCategoryVariantScalarFieldEnum]
+
+
 export const DocumentScalarFieldEnum = {
   id: 'id',
   aircraftSeries: 'aircraftSeries',
@@ -3088,6 +3172,7 @@ export type GlobalOmitConfig = {
   documentAircraftVariant?: Prisma.DocumentAircraftVariantOmit
   organizationEntitlementVariant?: Prisma.OrganizationEntitlementVariantOmit
   documentCategory?: Prisma.DocumentCategoryOmit
+  documentCategoryVariant?: Prisma.DocumentCategoryVariantOmit
   document?: Prisma.DocumentOmit
   documentRevision?: Prisma.DocumentRevisionOmit
   organizationDocumentEdition?: Prisma.OrganizationDocumentEditionOmit
