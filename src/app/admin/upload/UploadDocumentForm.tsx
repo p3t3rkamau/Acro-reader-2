@@ -355,7 +355,7 @@ export default function UploadDocumentForm() {
             <Field label="Publication / reference number" optional>
               <input className={ui.input} name="referenceNumber" placeholder="e.g. PSM 1-84-1" maxLength={120} disabled={isLocked} />
             </Field>
-            <Field label="Revision">
+            <Field label="Manufacturer revision" hint="Enter the manufacturer’s official revision label. AcroReader assigns an internal version number automatically when you upload another copy.">
               <input className={ui.input} name="revision" placeholder="e.g. Rev 12" maxLength={40} required disabled={isLocked} />
             </Field>
             <Field label="Effective date">
