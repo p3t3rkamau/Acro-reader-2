@@ -93,6 +93,11 @@ export type OrganizationEntitlementVariant = Prisma.OrganizationEntitlementVaria
  */
 export type DocumentCategory = Prisma.DocumentCategoryModel
 /**
+ * Model DocumentCategoryVariant
+ * 
+ */
+export type DocumentCategoryVariant = Prisma.DocumentCategoryVariantModel
+/**
  * Model Document
  * 
  */

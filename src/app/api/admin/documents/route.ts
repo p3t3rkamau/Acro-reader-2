@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { auth } from '../../../../../auth';
 import { prisma } from '@/lib/db/prisma';
 import { recordAuditEvent } from '@/lib/audit/record-audit-event';
+import { isCategoryAvailableForVariants } from '@/lib/server/category-applicability';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export async function GET() {
           select: {
             id: true,
             revision: true,
+            versionNumber: true,
             effectiveDate: true,
             status: true,
             originalFileName: true,
@@ -189,6 +191,9 @@ export async function PATCH(request: Request) {
     if (!category) return NextResponse.json({ error: 'Select an active document folder.' }, { status: 400 });
     if (variants.length !== new Set(data.variantIds).size) {
       return NextResponse.json({ error: 'One or more selected aircraft variants are unavailable.' }, { status: 400 });
+    }
+    if (!await isCategoryAvailableForVariants(category.id, variants.map((variant) => variant.id))) {
+      return NextResponse.json({ error: 'The selected folder is not available for every selected aircraft variant.' }, { status: 400 });
     }
 
     await prisma.$transaction(async (tx) => {

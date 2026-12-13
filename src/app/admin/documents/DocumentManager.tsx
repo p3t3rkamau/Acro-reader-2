@@ -10,6 +10,7 @@ import { formatDate, formatDateTime } from '@/components/admin/format';
 type Revision = {
   id: string;
   revision: string;
+  versionNumber: number;
   effectiveDate: string;
   status: 'DRAFT' | 'PUBLISHED' | 'SUPERSEDED' | 'WITHDRAWN';
   originalFileName: string | null;
@@ -194,7 +195,7 @@ export default function DocumentManager() {
     const confirmed = await confirm({
       title: 'Publish this draft?',
       description: 'Viewers will receive this revision as the current document.',
-      consequences: ['The currently published revision becomes a previous revision.', 'Its PDF and history are kept.'],
+      consequences: ['The currently published version is archived in revision history.', 'Its PDF and history are kept.'],
       confirmLabel: 'Publish draft',
       tone: 'primary',
     });
@@ -211,7 +212,7 @@ export default function DocumentManager() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Could not publish this revision.');
       setDocuments(await fetchDocuments());
-      setMessage('Draft published. The previous published revision is now recorded as a previous revision.');
+      setMessage('Draft published. The previous published version is now archived in revision history.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not publish this revision.');
     } finally {
@@ -307,7 +308,7 @@ export default function DocumentManager() {
                             {document.archivedAt
                               ? <StatusBadge tone="neutral" icon="archive">Archived</StatusBadge>
                               : current
-                                ? <StatusBadge tone="success" icon="checkCircle">Live · {current.revision}</StatusBadge>
+                                ? <StatusBadge tone="success" icon="checkCircle">Live · {current.revision} (v{current.versionNumber})</StatusBadge>
                                 : <StatusBadge tone="warning" icon="alert">Not published</StatusBadge>}
                             {drafts > 0 && !document.archivedAt && <small>{drafts} draft {drafts === 1 ? 'revision' : 'revisions'}</small>}
                             {document.archivedAt && <small>Archived {formatDate(document.archivedAt)}</small>}
@@ -368,7 +369,7 @@ export default function DocumentManager() {
                 <tbody>
                   {historyDocument.revisions.map((revision) => (
                     <tr key={revision.id}>
-                      <td data-label="Revision"><span className={ui.cellPrimary}>{revision.revision}</span><small>{revision.originalFileName || 'PDF'} · {formatBytes(revision.sizeBytes)}</small></td>
+                      <td data-label="Revision"><span className={ui.cellPrimary}>{revision.revision} · Version {revision.versionNumber}</span><small>{revision.originalFileName || 'PDF'} · {formatBytes(revision.sizeBytes)}</small></td>
                       <td data-label="Status"><Status status={revisionStatus(revision.status)} /></td>
                       <td data-label="Effective">{formatDate(revision.effectiveDate)}</td>
                       <td data-label="Uploaded">{formatDateTime(revision.createdAt)}<small>{revision.storageVisibility === 'PRIVATE' ? 'Private storage' : 'Public storage (legacy)'}</small></td>

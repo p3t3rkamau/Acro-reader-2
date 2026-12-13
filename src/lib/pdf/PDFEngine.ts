@@ -239,9 +239,22 @@ export class PDFEngine {
       } else return;
       this.events.onState({ renderErrors: [...this.renderErrors].sort((a, b) => a - b) });
     });
-    // Named actions PDFLinkService does not handle itself (Print, SaveAs, Find...).
-    bus.on('namedaction', (e: { action: string }) =>
-      this.events.onNotice(`This button runs the “${e.action}” action, which this reader does not support yet.`));
+    // PDFLinkService executes these navigation actions itself. It still emits a
+    // "namedaction" event afterwards, so do not incorrectly tell readers they are
+    // unsupported (this was making ordinary QRH Next/Previous Page buttons look broken).
+    const supportedNavigationActions = new Set([
+      'NextPage',
+      'PrevPage',
+      'FirstPage',
+      'LastPage',
+      'GoBack',
+    ]);
+    bus.on('namedaction', (e: { action: string }) => {
+      if (supportedNavigationActions.has(e.action)) return;
+      this.events.onNotice(
+        `This button runs the “${e.action}” action, which this reader does not support yet.`,
+      );
+    });
   }
 
   // ---- navigation -----------------------------------------------------------------------

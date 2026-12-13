@@ -258,6 +258,7 @@ export type AircraftVariantWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AircraftVariant"> | Date | string
   model?: Prisma.XOR<Prisma.AircraftModelScalarRelationFilter, Prisma.AircraftModelWhereInput>
   documents?: Prisma.DocumentAircraftVariantListRelationFilter
+  categoryFolders?: Prisma.DocumentCategoryVariantListRelationFilter
   entitlements?: Prisma.OrganizationEntitlementVariantListRelationFilter
 }
 
@@ -274,6 +275,7 @@ export type AircraftVariantOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   model?: Prisma.AircraftModelOrderByWithRelationInput
   documents?: Prisma.DocumentAircraftVariantOrderByRelationAggregateInput
+  categoryFolders?: Prisma.DocumentCategoryVariantOrderByRelationAggregateInput
   entitlements?: Prisma.OrganizationEntitlementVariantOrderByRelationAggregateInput
 }
 
@@ -294,6 +296,7 @@ export type AircraftVariantWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"AircraftVariant"> | Date | string
   model?: Prisma.XOR<Prisma.AircraftModelScalarRelationFilter, Prisma.AircraftModelWhereInput>
   documents?: Prisma.DocumentAircraftVariantListRelationFilter
+  categoryFolders?: Prisma.DocumentCategoryVariantListRelationFilter
   entitlements?: Prisma.OrganizationEntitlementVariantListRelationFilter
 }, "id" | "legacySeriesCode" | "modelId_slug">
 
@@ -343,6 +346,7 @@ export type AircraftVariantCreateInput = {
   updatedAt?: Date | string
   model: Prisma.AircraftModelCreateNestedOneWithoutVariantsInput
   documents?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutVariantInput
+  categoryFolders?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutVariantInput
   entitlements?: Prisma.OrganizationEntitlementVariantCreateNestedManyWithoutVariantInput
 }
 
@@ -358,6 +362,7 @@ export type AircraftVariantUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutVariantInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutVariantInput
   entitlements?: Prisma.OrganizationEntitlementVariantUncheckedCreateNestedManyWithoutVariantInput
 }
 
@@ -373,6 +378,7 @@ export type AircraftVariantUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   model?: Prisma.AircraftModelUpdateOneRequiredWithoutVariantsNestedInput
   documents?: Prisma.DocumentAircraftVariantUpdateManyWithoutVariantNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUpdateManyWithoutVariantNestedInput
   entitlements?: Prisma.OrganizationEntitlementVariantUpdateManyWithoutVariantNestedInput
 }
 
@@ -388,6 +394,7 @@ export type AircraftVariantUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutVariantNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutVariantNestedInput
   entitlements?: Prisma.OrganizationEntitlementVariantUncheckedUpdateManyWithoutVariantNestedInput
 }
 
@@ -566,6 +573,20 @@ export type AircraftVariantUpdateOneRequiredWithoutEntitlementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AircraftVariantUpdateToOneWithWhereWithoutEntitlementsInput, Prisma.AircraftVariantUpdateWithoutEntitlementsInput>, Prisma.AircraftVariantUncheckedUpdateWithoutEntitlementsInput>
 }
 
+export type AircraftVariantCreateNestedOneWithoutCategoryFoldersInput = {
+  create?: Prisma.XOR<Prisma.AircraftVariantCreateWithoutCategoryFoldersInput, Prisma.AircraftVariantUncheckedCreateWithoutCategoryFoldersInput>
+  connectOrCreate?: Prisma.AircraftVariantCreateOrConnectWithoutCategoryFoldersInput
+  connect?: Prisma.AircraftVariantWhereUniqueInput
+}
+
+export type AircraftVariantUpdateOneRequiredWithoutCategoryFoldersNestedInput = {
+  create?: Prisma.XOR<Prisma.AircraftVariantCreateWithoutCategoryFoldersInput, Prisma.AircraftVariantUncheckedCreateWithoutCategoryFoldersInput>
+  connectOrCreate?: Prisma.AircraftVariantCreateOrConnectWithoutCategoryFoldersInput
+  upsert?: Prisma.AircraftVariantUpsertWithoutCategoryFoldersInput
+  connect?: Prisma.AircraftVariantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AircraftVariantUpdateToOneWithWhereWithoutCategoryFoldersInput, Prisma.AircraftVariantUpdateWithoutCategoryFoldersInput>, Prisma.AircraftVariantUncheckedUpdateWithoutCategoryFoldersInput>
+}
+
 export type AircraftVariantCreateWithoutModelInput = {
   id?: string
   slug: string
@@ -577,6 +598,7 @@ export type AircraftVariantCreateWithoutModelInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutVariantInput
+  categoryFolders?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutVariantInput
   entitlements?: Prisma.OrganizationEntitlementVariantCreateNestedManyWithoutVariantInput
 }
 
@@ -591,6 +613,7 @@ export type AircraftVariantUncheckedCreateWithoutModelInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutVariantInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutVariantInput
   entitlements?: Prisma.OrganizationEntitlementVariantUncheckedCreateNestedManyWithoutVariantInput
 }
 
@@ -647,6 +670,7 @@ export type AircraftVariantCreateWithoutDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   model: Prisma.AircraftModelCreateNestedOneWithoutVariantsInput
+  categoryFolders?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutVariantInput
   entitlements?: Prisma.OrganizationEntitlementVariantCreateNestedManyWithoutVariantInput
 }
 
@@ -661,6 +685,7 @@ export type AircraftVariantUncheckedCreateWithoutDocumentsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutVariantInput
   entitlements?: Prisma.OrganizationEntitlementVariantUncheckedCreateNestedManyWithoutVariantInput
 }
 
@@ -691,6 +716,7 @@ export type AircraftVariantUpdateWithoutDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   model?: Prisma.AircraftModelUpdateOneRequiredWithoutVariantsNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUpdateManyWithoutVariantNestedInput
   entitlements?: Prisma.OrganizationEntitlementVariantUpdateManyWithoutVariantNestedInput
 }
 
@@ -705,6 +731,7 @@ export type AircraftVariantUncheckedUpdateWithoutDocumentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutVariantNestedInput
   entitlements?: Prisma.OrganizationEntitlementVariantUncheckedUpdateManyWithoutVariantNestedInput
 }
 
@@ -720,6 +747,7 @@ export type AircraftVariantCreateWithoutEntitlementsInput = {
   updatedAt?: Date | string
   model: Prisma.AircraftModelCreateNestedOneWithoutVariantsInput
   documents?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutVariantInput
+  categoryFolders?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutVariantInput
 }
 
 export type AircraftVariantUncheckedCreateWithoutEntitlementsInput = {
@@ -734,6 +762,7 @@ export type AircraftVariantUncheckedCreateWithoutEntitlementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutVariantInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutVariantInput
 }
 
 export type AircraftVariantCreateOrConnectWithoutEntitlementsInput = {
@@ -764,6 +793,7 @@ export type AircraftVariantUpdateWithoutEntitlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   model?: Prisma.AircraftModelUpdateOneRequiredWithoutVariantsNestedInput
   documents?: Prisma.DocumentAircraftVariantUpdateManyWithoutVariantNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUpdateManyWithoutVariantNestedInput
 }
 
 export type AircraftVariantUncheckedUpdateWithoutEntitlementsInput = {
@@ -778,6 +808,83 @@ export type AircraftVariantUncheckedUpdateWithoutEntitlementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutVariantNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutVariantNestedInput
+}
+
+export type AircraftVariantCreateWithoutCategoryFoldersInput = {
+  id?: string
+  slug: string
+  name: string
+  legacySeriesCode?: string | null
+  description?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  model: Prisma.AircraftModelCreateNestedOneWithoutVariantsInput
+  documents?: Prisma.DocumentAircraftVariantCreateNestedManyWithoutVariantInput
+  entitlements?: Prisma.OrganizationEntitlementVariantCreateNestedManyWithoutVariantInput
+}
+
+export type AircraftVariantUncheckedCreateWithoutCategoryFoldersInput = {
+  id?: string
+  modelId: string
+  slug: string
+  name: string
+  legacySeriesCode?: string | null
+  description?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.DocumentAircraftVariantUncheckedCreateNestedManyWithoutVariantInput
+  entitlements?: Prisma.OrganizationEntitlementVariantUncheckedCreateNestedManyWithoutVariantInput
+}
+
+export type AircraftVariantCreateOrConnectWithoutCategoryFoldersInput = {
+  where: Prisma.AircraftVariantWhereUniqueInput
+  create: Prisma.XOR<Prisma.AircraftVariantCreateWithoutCategoryFoldersInput, Prisma.AircraftVariantUncheckedCreateWithoutCategoryFoldersInput>
+}
+
+export type AircraftVariantUpsertWithoutCategoryFoldersInput = {
+  update: Prisma.XOR<Prisma.AircraftVariantUpdateWithoutCategoryFoldersInput, Prisma.AircraftVariantUncheckedUpdateWithoutCategoryFoldersInput>
+  create: Prisma.XOR<Prisma.AircraftVariantCreateWithoutCategoryFoldersInput, Prisma.AircraftVariantUncheckedCreateWithoutCategoryFoldersInput>
+  where?: Prisma.AircraftVariantWhereInput
+}
+
+export type AircraftVariantUpdateToOneWithWhereWithoutCategoryFoldersInput = {
+  where?: Prisma.AircraftVariantWhereInput
+  data: Prisma.XOR<Prisma.AircraftVariantUpdateWithoutCategoryFoldersInput, Prisma.AircraftVariantUncheckedUpdateWithoutCategoryFoldersInput>
+}
+
+export type AircraftVariantUpdateWithoutCategoryFoldersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  legacySeriesCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  model?: Prisma.AircraftModelUpdateOneRequiredWithoutVariantsNestedInput
+  documents?: Prisma.DocumentAircraftVariantUpdateManyWithoutVariantNestedInput
+  entitlements?: Prisma.OrganizationEntitlementVariantUpdateManyWithoutVariantNestedInput
+}
+
+export type AircraftVariantUncheckedUpdateWithoutCategoryFoldersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  modelId?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  legacySeriesCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutVariantNestedInput
+  entitlements?: Prisma.OrganizationEntitlementVariantUncheckedUpdateManyWithoutVariantNestedInput
 }
 
 export type AircraftVariantCreateManyModelInput = {
@@ -803,6 +910,7 @@ export type AircraftVariantUpdateWithoutModelInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentAircraftVariantUpdateManyWithoutVariantNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUpdateManyWithoutVariantNestedInput
   entitlements?: Prisma.OrganizationEntitlementVariantUpdateManyWithoutVariantNestedInput
 }
 
@@ -817,6 +925,7 @@ export type AircraftVariantUncheckedUpdateWithoutModelInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentAircraftVariantUncheckedUpdateManyWithoutVariantNestedInput
+  categoryFolders?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutVariantNestedInput
   entitlements?: Prisma.OrganizationEntitlementVariantUncheckedUpdateManyWithoutVariantNestedInput
 }
 
@@ -839,11 +948,13 @@ export type AircraftVariantUncheckedUpdateManyWithoutModelInput = {
 
 export type AircraftVariantCountOutputType = {
   documents: number
+  categoryFolders: number
   entitlements: number
 }
 
 export type AircraftVariantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   documents?: boolean | AircraftVariantCountOutputTypeCountDocumentsArgs
+  categoryFolders?: boolean | AircraftVariantCountOutputTypeCountCategoryFoldersArgs
   entitlements?: boolean | AircraftVariantCountOutputTypeCountEntitlementsArgs
 }
 
@@ -867,6 +978,13 @@ export type AircraftVariantCountOutputTypeCountDocumentsArgs<ExtArgs extends run
 /**
  * AircraftVariantCountOutputType without action
  */
+export type AircraftVariantCountOutputTypeCountCategoryFoldersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentCategoryVariantWhereInput
+}
+
+/**
+ * AircraftVariantCountOutputType without action
+ */
 export type AircraftVariantCountOutputTypeCountEntitlementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrganizationEntitlementVariantWhereInput
 }
@@ -885,6 +1003,7 @@ export type AircraftVariantSelect<ExtArgs extends runtime.Types.Extensions.Inter
   updatedAt?: boolean
   model?: boolean | Prisma.AircraftModelDefaultArgs<ExtArgs>
   documents?: boolean | Prisma.AircraftVariant$documentsArgs<ExtArgs>
+  categoryFolders?: boolean | Prisma.AircraftVariant$categoryFoldersArgs<ExtArgs>
   entitlements?: boolean | Prisma.AircraftVariant$entitlementsArgs<ExtArgs>
   _count?: boolean | Prisma.AircraftVariantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aircraftVariant"]>
@@ -934,6 +1053,7 @@ export type AircraftVariantOmit<ExtArgs extends runtime.Types.Extensions.Interna
 export type AircraftVariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   model?: boolean | Prisma.AircraftModelDefaultArgs<ExtArgs>
   documents?: boolean | Prisma.AircraftVariant$documentsArgs<ExtArgs>
+  categoryFolders?: boolean | Prisma.AircraftVariant$categoryFoldersArgs<ExtArgs>
   entitlements?: boolean | Prisma.AircraftVariant$entitlementsArgs<ExtArgs>
   _count?: boolean | Prisma.AircraftVariantCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -949,6 +1069,7 @@ export type $AircraftVariantPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     model: Prisma.$AircraftModelPayload<ExtArgs>
     documents: Prisma.$DocumentAircraftVariantPayload<ExtArgs>[]
+    categoryFolders: Prisma.$DocumentCategoryVariantPayload<ExtArgs>[]
     entitlements: Prisma.$OrganizationEntitlementVariantPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1358,6 +1479,7 @@ export interface Prisma__AircraftVariantClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   model<T extends Prisma.AircraftModelDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AircraftModelDefaultArgs<ExtArgs>>): Prisma.Prisma__AircraftModelClient<runtime.Types.Result.GetResult<Prisma.$AircraftModelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   documents<T extends Prisma.AircraftVariant$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AircraftVariant$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentAircraftVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  categoryFolders<T extends Prisma.AircraftVariant$categoryFoldersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AircraftVariant$categoryFoldersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentCategoryVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   entitlements<T extends Prisma.AircraftVariant$entitlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AircraftVariant$entitlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationEntitlementVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1820,6 +1942,30 @@ export type AircraftVariant$documentsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.DocumentAircraftVariantScalarFieldEnum | Prisma.DocumentAircraftVariantScalarFieldEnum[]
+}
+
+/**
+ * AircraftVariant.categoryFolders
+ */
+export type AircraftVariant$categoryFoldersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentCategoryVariant
+   */
+  select?: Prisma.DocumentCategoryVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentCategoryVariant
+   */
+  omit?: Prisma.DocumentCategoryVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentCategoryVariantInclude<ExtArgs> | null
+  where?: Prisma.DocumentCategoryVariantWhereInput
+  orderBy?: Prisma.DocumentCategoryVariantOrderByWithRelationInput | Prisma.DocumentCategoryVariantOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentCategoryVariantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentCategoryVariantScalarFieldEnum | Prisma.DocumentCategoryVariantScalarFieldEnum[]
 }
 
 /**

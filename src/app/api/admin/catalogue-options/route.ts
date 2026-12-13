@@ -42,11 +42,18 @@ export async function GET() {
           title: true,
           parentId: true,
           sortOrder: true,
+          variants: { select: { variantId: true } },
         },
       }),
     ]);
 
-    return NextResponse.json({ manufacturers, categories });
+    return NextResponse.json({
+      manufacturers,
+      categories: categories.map((category) => ({
+        ...category,
+        variantIds: category.variants.map((item) => item.variantId),
+      })),
+    });
   } catch (error) {
     console.error('[AcroReader] Could not load admin catalogue options:', error);
     return NextResponse.json({ error: 'Could not load aircraft and folder options.' }, { status: 500 });

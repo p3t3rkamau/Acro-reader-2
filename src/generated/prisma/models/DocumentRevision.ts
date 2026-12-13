@@ -27,10 +27,12 @@ export type AggregateDocumentRevision = {
 }
 
 export type DocumentRevisionAvgAggregateOutputType = {
+  versionNumber: number | null
   sizeBytes: number | null
 }
 
 export type DocumentRevisionSumAggregateOutputType = {
+  versionNumber: number | null
   sizeBytes: bigint | null
 }
 
@@ -38,6 +40,7 @@ export type DocumentRevisionMinAggregateOutputType = {
   id: string | null
   documentId: string | null
   revision: string | null
+  versionNumber: number | null
   effectiveDate: Date | null
   status: $Enums.RevisionStatus | null
   changeSummary: string | null
@@ -61,6 +64,7 @@ export type DocumentRevisionMaxAggregateOutputType = {
   id: string | null
   documentId: string | null
   revision: string | null
+  versionNumber: number | null
   effectiveDate: Date | null
   status: $Enums.RevisionStatus | null
   changeSummary: string | null
@@ -84,6 +88,7 @@ export type DocumentRevisionCountAggregateOutputType = {
   id: number
   documentId: number
   revision: number
+  versionNumber: number
   effectiveDate: number
   status: number
   changeSummary: number
@@ -106,10 +111,12 @@ export type DocumentRevisionCountAggregateOutputType = {
 
 
 export type DocumentRevisionAvgAggregateInputType = {
+  versionNumber?: true
   sizeBytes?: true
 }
 
 export type DocumentRevisionSumAggregateInputType = {
+  versionNumber?: true
   sizeBytes?: true
 }
 
@@ -117,6 +124,7 @@ export type DocumentRevisionMinAggregateInputType = {
   id?: true
   documentId?: true
   revision?: true
+  versionNumber?: true
   effectiveDate?: true
   status?: true
   changeSummary?: true
@@ -140,6 +148,7 @@ export type DocumentRevisionMaxAggregateInputType = {
   id?: true
   documentId?: true
   revision?: true
+  versionNumber?: true
   effectiveDate?: true
   status?: true
   changeSummary?: true
@@ -163,6 +172,7 @@ export type DocumentRevisionCountAggregateInputType = {
   id?: true
   documentId?: true
   revision?: true
+  versionNumber?: true
   effectiveDate?: true
   status?: true
   changeSummary?: true
@@ -273,6 +283,7 @@ export type DocumentRevisionGroupByOutputType = {
   id: string
   documentId: string
   revision: string
+  versionNumber: number
   effectiveDate: Date
   status: $Enums.RevisionStatus
   changeSummary: string | null
@@ -319,6 +330,7 @@ export type DocumentRevisionWhereInput = {
   id?: Prisma.StringFilter<"DocumentRevision"> | string
   documentId?: Prisma.StringFilter<"DocumentRevision"> | string
   revision?: Prisma.StringFilter<"DocumentRevision"> | string
+  versionNumber?: Prisma.IntFilter<"DocumentRevision"> | number
   effectiveDate?: Prisma.DateTimeFilter<"DocumentRevision"> | Date | string
   status?: Prisma.EnumRevisionStatusFilter<"DocumentRevision"> | $Enums.RevisionStatus
   changeSummary?: Prisma.StringNullableFilter<"DocumentRevision"> | string | null
@@ -348,6 +360,7 @@ export type DocumentRevisionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  versionNumber?: Prisma.SortOrder
   effectiveDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   changeSummary?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -377,12 +390,13 @@ export type DocumentRevisionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   storagePath?: string
   supersedesId?: string
-  documentId_revision?: Prisma.DocumentRevisionDocumentIdRevisionCompoundUniqueInput
+  documentId_revision_versionNumber?: Prisma.DocumentRevisionDocumentIdRevisionVersionNumberCompoundUniqueInput
   AND?: Prisma.DocumentRevisionWhereInput | Prisma.DocumentRevisionWhereInput[]
   OR?: Prisma.DocumentRevisionWhereInput[]
   NOT?: Prisma.DocumentRevisionWhereInput | Prisma.DocumentRevisionWhereInput[]
   documentId?: Prisma.StringFilter<"DocumentRevision"> | string
   revision?: Prisma.StringFilter<"DocumentRevision"> | string
+  versionNumber?: Prisma.IntFilter<"DocumentRevision"> | number
   effectiveDate?: Prisma.DateTimeFilter<"DocumentRevision"> | Date | string
   status?: Prisma.EnumRevisionStatusFilter<"DocumentRevision"> | $Enums.RevisionStatus
   changeSummary?: Prisma.StringNullableFilter<"DocumentRevision"> | string | null
@@ -404,12 +418,13 @@ export type DocumentRevisionWhereUniqueInput = Prisma.AtLeast<{
   supersededBy?: Prisma.XOR<Prisma.DocumentRevisionNullableScalarRelationFilter, Prisma.DocumentRevisionWhereInput> | null
   viewHistory?: Prisma.DocumentViewHistoryListRelationFilter
   trialLinkItems?: Prisma.DocumentShareLinkItemListRelationFilter
-}, "id" | "storagePath" | "supersedesId" | "documentId_revision">
+}, "id" | "storagePath" | "supersedesId" | "documentId_revision_versionNumber">
 
 export type DocumentRevisionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  versionNumber?: Prisma.SortOrder
   effectiveDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   changeSummary?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -441,6 +456,7 @@ export type DocumentRevisionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"DocumentRevision"> | string
   documentId?: Prisma.StringWithAggregatesFilter<"DocumentRevision"> | string
   revision?: Prisma.StringWithAggregatesFilter<"DocumentRevision"> | string
+  versionNumber?: Prisma.IntWithAggregatesFilter<"DocumentRevision"> | number
   effectiveDate?: Prisma.DateTimeWithAggregatesFilter<"DocumentRevision"> | Date | string
   status?: Prisma.EnumRevisionStatusWithAggregatesFilter<"DocumentRevision"> | $Enums.RevisionStatus
   changeSummary?: Prisma.StringNullableWithAggregatesFilter<"DocumentRevision"> | string | null
@@ -463,6 +479,7 @@ export type DocumentRevisionScalarWhereWithAggregatesInput = {
 export type DocumentRevisionCreateInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -490,6 +507,7 @@ export type DocumentRevisionUncheckedCreateInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -515,6 +533,7 @@ export type DocumentRevisionUncheckedCreateInput = {
 export type DocumentRevisionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -542,6 +561,7 @@ export type DocumentRevisionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -568,6 +588,7 @@ export type DocumentRevisionCreateManyInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -590,6 +611,7 @@ export type DocumentRevisionCreateManyInput = {
 export type DocumentRevisionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -611,6 +633,7 @@ export type DocumentRevisionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -645,15 +668,17 @@ export type DocumentRevisionNullableScalarRelationFilter = {
   isNot?: Prisma.DocumentRevisionWhereInput | null
 }
 
-export type DocumentRevisionDocumentIdRevisionCompoundUniqueInput = {
+export type DocumentRevisionDocumentIdRevisionVersionNumberCompoundUniqueInput = {
   documentId: string
   revision: string
+  versionNumber: number
 }
 
 export type DocumentRevisionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  versionNumber?: Prisma.SortOrder
   effectiveDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   changeSummary?: Prisma.SortOrder
@@ -674,6 +699,7 @@ export type DocumentRevisionCountOrderByAggregateInput = {
 }
 
 export type DocumentRevisionAvgOrderByAggregateInput = {
+  versionNumber?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
 }
 
@@ -681,6 +707,7 @@ export type DocumentRevisionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  versionNumber?: Prisma.SortOrder
   effectiveDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   changeSummary?: Prisma.SortOrder
@@ -704,6 +731,7 @@ export type DocumentRevisionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  versionNumber?: Prisma.SortOrder
   effectiveDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   changeSummary?: Prisma.SortOrder
@@ -724,6 +752,7 @@ export type DocumentRevisionMinOrderByAggregateInput = {
 }
 
 export type DocumentRevisionSumOrderByAggregateInput = {
+  versionNumber?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
 }
 
@@ -911,6 +940,7 @@ export type DocumentRevisionUpdateOneRequiredWithoutTrialLinkItemsNestedInput = 
 export type DocumentRevisionCreateWithoutUploadedByInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -937,6 +967,7 @@ export type DocumentRevisionUncheckedCreateWithoutUploadedByInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -991,6 +1022,7 @@ export type DocumentRevisionScalarWhereInput = {
   id?: Prisma.StringFilter<"DocumentRevision"> | string
   documentId?: Prisma.StringFilter<"DocumentRevision"> | string
   revision?: Prisma.StringFilter<"DocumentRevision"> | string
+  versionNumber?: Prisma.IntFilter<"DocumentRevision"> | number
   effectiveDate?: Prisma.DateTimeFilter<"DocumentRevision"> | Date | string
   status?: Prisma.EnumRevisionStatusFilter<"DocumentRevision"> | $Enums.RevisionStatus
   changeSummary?: Prisma.StringNullableFilter<"DocumentRevision"> | string | null
@@ -1013,6 +1045,7 @@ export type DocumentRevisionScalarWhereInput = {
 export type DocumentRevisionCreateWithoutDocumentInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1038,6 +1071,7 @@ export type DocumentRevisionCreateWithoutDocumentInput = {
 export type DocumentRevisionUncheckedCreateWithoutDocumentInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1089,6 +1123,7 @@ export type DocumentRevisionUpdateManyWithWhereWithoutDocumentInput = {
 export type DocumentRevisionCreateWithoutSupersededByInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1115,6 +1150,7 @@ export type DocumentRevisionUncheckedCreateWithoutSupersededByInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1144,6 +1180,7 @@ export type DocumentRevisionCreateOrConnectWithoutSupersededByInput = {
 export type DocumentRevisionCreateWithoutSupersedesInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1170,6 +1207,7 @@ export type DocumentRevisionUncheckedCreateWithoutSupersedesInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1210,6 +1248,7 @@ export type DocumentRevisionUpdateToOneWithWhereWithoutSupersededByInput = {
 export type DocumentRevisionUpdateWithoutSupersededByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1236,6 +1275,7 @@ export type DocumentRevisionUncheckedUpdateWithoutSupersededByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1271,6 +1311,7 @@ export type DocumentRevisionUpdateToOneWithWhereWithoutSupersedesInput = {
 export type DocumentRevisionUpdateWithoutSupersedesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1297,6 +1338,7 @@ export type DocumentRevisionUncheckedUpdateWithoutSupersedesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1321,6 +1363,7 @@ export type DocumentRevisionUncheckedUpdateWithoutSupersedesInput = {
 export type DocumentRevisionCreateWithoutViewHistoryInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1347,6 +1390,7 @@ export type DocumentRevisionUncheckedCreateWithoutViewHistoryInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1387,6 +1431,7 @@ export type DocumentRevisionUpdateToOneWithWhereWithoutViewHistoryInput = {
 export type DocumentRevisionUpdateWithoutViewHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1413,6 +1458,7 @@ export type DocumentRevisionUncheckedUpdateWithoutViewHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1437,6 +1483,7 @@ export type DocumentRevisionUncheckedUpdateWithoutViewHistoryInput = {
 export type DocumentRevisionCreateWithoutTrialLinkItemsInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1463,6 +1510,7 @@ export type DocumentRevisionUncheckedCreateWithoutTrialLinkItemsInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1503,6 +1551,7 @@ export type DocumentRevisionUpdateToOneWithWhereWithoutTrialLinkItemsInput = {
 export type DocumentRevisionUpdateWithoutTrialLinkItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1529,6 +1578,7 @@ export type DocumentRevisionUncheckedUpdateWithoutTrialLinkItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1554,6 +1604,7 @@ export type DocumentRevisionCreateManyUploadedByInput = {
   id?: string
   documentId: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1575,6 +1626,7 @@ export type DocumentRevisionCreateManyUploadedByInput = {
 export type DocumentRevisionUpdateWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1601,6 +1653,7 @@ export type DocumentRevisionUncheckedUpdateWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1626,6 +1679,7 @@ export type DocumentRevisionUncheckedUpdateManyWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1647,6 +1701,7 @@ export type DocumentRevisionUncheckedUpdateManyWithoutUploadedByInput = {
 export type DocumentRevisionCreateManyDocumentInput = {
   id?: string
   revision: string
+  versionNumber?: number
   effectiveDate: Date | string
   status?: $Enums.RevisionStatus
   changeSummary?: string | null
@@ -1669,6 +1724,7 @@ export type DocumentRevisionCreateManyDocumentInput = {
 export type DocumentRevisionUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1694,6 +1750,7 @@ export type DocumentRevisionUpdateWithoutDocumentInput = {
 export type DocumentRevisionUncheckedUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1719,6 +1776,7 @@ export type DocumentRevisionUncheckedUpdateWithoutDocumentInput = {
 export type DocumentRevisionUncheckedUpdateManyWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   revision?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRevisionStatusFieldUpdateOperationsInput | $Enums.RevisionStatus
   changeSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1782,6 +1840,7 @@ export type DocumentRevisionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   id?: boolean
   documentId?: boolean
   revision?: boolean
+  versionNumber?: boolean
   effectiveDate?: boolean
   status?: boolean
   changeSummary?: boolean
@@ -1812,6 +1871,7 @@ export type DocumentRevisionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   id?: boolean
   documentId?: boolean
   revision?: boolean
+  versionNumber?: boolean
   effectiveDate?: boolean
   status?: boolean
   changeSummary?: boolean
@@ -1838,6 +1898,7 @@ export type DocumentRevisionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   id?: boolean
   documentId?: boolean
   revision?: boolean
+  versionNumber?: boolean
   effectiveDate?: boolean
   status?: boolean
   changeSummary?: boolean
@@ -1864,6 +1925,7 @@ export type DocumentRevisionSelectScalar = {
   id?: boolean
   documentId?: boolean
   revision?: boolean
+  versionNumber?: boolean
   effectiveDate?: boolean
   status?: boolean
   changeSummary?: boolean
@@ -1883,7 +1945,7 @@ export type DocumentRevisionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DocumentRevisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "revision" | "effectiveDate" | "status" | "changeSummary" | "storagePath" | "fileUrl" | "storageVisibility" | "legacyPublicStoragePath" | "legacyPublicUrl" | "originalFileName" | "mimeType" | "sizeBytes" | "checksum" | "uploadedById" | "supersedesId" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["documentRevision"]>
+export type DocumentRevisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "revision" | "versionNumber" | "effectiveDate" | "status" | "changeSummary" | "storagePath" | "fileUrl" | "storageVisibility" | "legacyPublicStoragePath" | "legacyPublicUrl" | "originalFileName" | "mimeType" | "sizeBytes" | "checksum" | "uploadedById" | "supersedesId" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["documentRevision"]>
 export type DocumentRevisionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.DocumentRevision$uploadedByArgs<ExtArgs>
@@ -1918,6 +1980,7 @@ export type $DocumentRevisionPayload<ExtArgs extends runtime.Types.Extensions.In
     id: string
     documentId: string
     revision: string
+    versionNumber: number
     effectiveDate: Date
     status: $Enums.RevisionStatus
     changeSummary: string | null
@@ -2367,6 +2430,7 @@ export interface DocumentRevisionFieldRefs {
   readonly id: Prisma.FieldRef<"DocumentRevision", 'String'>
   readonly documentId: Prisma.FieldRef<"DocumentRevision", 'String'>
   readonly revision: Prisma.FieldRef<"DocumentRevision", 'String'>
+  readonly versionNumber: Prisma.FieldRef<"DocumentRevision", 'Int'>
   readonly effectiveDate: Prisma.FieldRef<"DocumentRevision", 'DateTime'>
   readonly status: Prisma.FieldRef<"DocumentRevision", 'RevisionStatus'>
   readonly changeSummary: Prisma.FieldRef<"DocumentRevision", 'String'>

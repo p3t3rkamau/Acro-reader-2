@@ -251,6 +251,7 @@ export type DocumentCategoryWhereInput = {
   parent?: Prisma.XOR<Prisma.DocumentCategoryNullableScalarRelationFilter, Prisma.DocumentCategoryWhereInput> | null
   children?: Prisma.DocumentCategoryListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
+  variants?: Prisma.DocumentCategoryVariantListRelationFilter
 }
 
 export type DocumentCategoryOrderByWithRelationInput = {
@@ -266,6 +267,7 @@ export type DocumentCategoryOrderByWithRelationInput = {
   parent?: Prisma.DocumentCategoryOrderByWithRelationInput
   children?: Prisma.DocumentCategoryOrderByRelationAggregateInput
   documents?: Prisma.DocumentOrderByRelationAggregateInput
+  variants?: Prisma.DocumentCategoryVariantOrderByRelationAggregateInput
 }
 
 export type DocumentCategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -284,6 +286,7 @@ export type DocumentCategoryWhereUniqueInput = Prisma.AtLeast<{
   parent?: Prisma.XOR<Prisma.DocumentCategoryNullableScalarRelationFilter, Prisma.DocumentCategoryWhereInput> | null
   children?: Prisma.DocumentCategoryListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
+  variants?: Prisma.DocumentCategoryVariantListRelationFilter
 }, "id" | "slug">
 
 export type DocumentCategoryOrderByWithAggregationInput = {
@@ -330,6 +333,7 @@ export type DocumentCategoryCreateInput = {
   parent?: Prisma.DocumentCategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.DocumentCategoryCreateNestedManyWithoutParentInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCategoryInput
+  variants?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryUncheckedCreateInput = {
@@ -344,6 +348,7 @@ export type DocumentCategoryUncheckedCreateInput = {
   updatedAt?: Date | string
   children?: Prisma.DocumentCategoryUncheckedCreateNestedManyWithoutParentInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCategoryInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryUpdateInput = {
@@ -358,6 +363,7 @@ export type DocumentCategoryUpdateInput = {
   parent?: Prisma.DocumentCategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.DocumentCategoryUpdateManyWithoutParentNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCategoryNestedInput
+  variants?: Prisma.DocumentCategoryVariantUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryUncheckedUpdateInput = {
@@ -372,6 +378,7 @@ export type DocumentCategoryUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DocumentCategoryUncheckedUpdateManyWithoutParentNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCategoryNestedInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryCreateManyInput = {
@@ -531,6 +538,20 @@ export type DocumentCategoryUncheckedUpdateManyWithoutParentNestedInput = {
   deleteMany?: Prisma.DocumentCategoryScalarWhereInput | Prisma.DocumentCategoryScalarWhereInput[]
 }
 
+export type DocumentCategoryCreateNestedOneWithoutVariantsInput = {
+  create?: Prisma.XOR<Prisma.DocumentCategoryCreateWithoutVariantsInput, Prisma.DocumentCategoryUncheckedCreateWithoutVariantsInput>
+  connectOrCreate?: Prisma.DocumentCategoryCreateOrConnectWithoutVariantsInput
+  connect?: Prisma.DocumentCategoryWhereUniqueInput
+}
+
+export type DocumentCategoryUpdateOneRequiredWithoutVariantsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCategoryCreateWithoutVariantsInput, Prisma.DocumentCategoryUncheckedCreateWithoutVariantsInput>
+  connectOrCreate?: Prisma.DocumentCategoryCreateOrConnectWithoutVariantsInput
+  upsert?: Prisma.DocumentCategoryUpsertWithoutVariantsInput
+  connect?: Prisma.DocumentCategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentCategoryUpdateToOneWithWhereWithoutVariantsInput, Prisma.DocumentCategoryUpdateWithoutVariantsInput>, Prisma.DocumentCategoryUncheckedUpdateWithoutVariantsInput>
+}
+
 export type DocumentCategoryCreateNestedOneWithoutDocumentsInput = {
   create?: Prisma.XOR<Prisma.DocumentCategoryCreateWithoutDocumentsInput, Prisma.DocumentCategoryUncheckedCreateWithoutDocumentsInput>
   connectOrCreate?: Prisma.DocumentCategoryCreateOrConnectWithoutDocumentsInput
@@ -556,6 +577,7 @@ export type DocumentCategoryCreateWithoutChildrenInput = {
   updatedAt?: Date | string
   parent?: Prisma.DocumentCategoryCreateNestedOneWithoutChildrenInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCategoryInput
+  variants?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryUncheckedCreateWithoutChildrenInput = {
@@ -569,6 +591,7 @@ export type DocumentCategoryUncheckedCreateWithoutChildrenInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCategoryInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryCreateOrConnectWithoutChildrenInput = {
@@ -587,6 +610,7 @@ export type DocumentCategoryCreateWithoutParentInput = {
   updatedAt?: Date | string
   children?: Prisma.DocumentCategoryCreateNestedManyWithoutParentInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCategoryInput
+  variants?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryUncheckedCreateWithoutParentInput = {
@@ -600,6 +624,7 @@ export type DocumentCategoryUncheckedCreateWithoutParentInput = {
   updatedAt?: Date | string
   children?: Prisma.DocumentCategoryUncheckedCreateNestedManyWithoutParentInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCategoryInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryCreateOrConnectWithoutParentInput = {
@@ -634,6 +659,7 @@ export type DocumentCategoryUpdateWithoutChildrenInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.DocumentCategoryUpdateOneWithoutChildrenNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCategoryNestedInput
+  variants?: Prisma.DocumentCategoryVariantUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryUncheckedUpdateWithoutChildrenInput = {
@@ -647,6 +673,7 @@ export type DocumentCategoryUncheckedUpdateWithoutChildrenInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCategoryNestedInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryUpsertWithWhereUniqueWithoutParentInput = {
@@ -680,6 +707,78 @@ export type DocumentCategoryScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"DocumentCategory"> | Date | string
 }
 
+export type DocumentCategoryCreateWithoutVariantsInput = {
+  id?: string
+  slug: string
+  title: string
+  description?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.DocumentCategoryCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DocumentCategoryCreateNestedManyWithoutParentInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCategoryInput
+}
+
+export type DocumentCategoryUncheckedCreateWithoutVariantsInput = {
+  id?: string
+  slug: string
+  title: string
+  description?: string | null
+  sortOrder?: number
+  parentId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DocumentCategoryUncheckedCreateNestedManyWithoutParentInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type DocumentCategoryCreateOrConnectWithoutVariantsInput = {
+  where: Prisma.DocumentCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCategoryCreateWithoutVariantsInput, Prisma.DocumentCategoryUncheckedCreateWithoutVariantsInput>
+}
+
+export type DocumentCategoryUpsertWithoutVariantsInput = {
+  update: Prisma.XOR<Prisma.DocumentCategoryUpdateWithoutVariantsInput, Prisma.DocumentCategoryUncheckedUpdateWithoutVariantsInput>
+  create: Prisma.XOR<Prisma.DocumentCategoryCreateWithoutVariantsInput, Prisma.DocumentCategoryUncheckedCreateWithoutVariantsInput>
+  where?: Prisma.DocumentCategoryWhereInput
+}
+
+export type DocumentCategoryUpdateToOneWithWhereWithoutVariantsInput = {
+  where?: Prisma.DocumentCategoryWhereInput
+  data: Prisma.XOR<Prisma.DocumentCategoryUpdateWithoutVariantsInput, Prisma.DocumentCategoryUncheckedUpdateWithoutVariantsInput>
+}
+
+export type DocumentCategoryUpdateWithoutVariantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.DocumentCategoryUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DocumentCategoryUpdateManyWithoutParentNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCategoryNestedInput
+}
+
+export type DocumentCategoryUncheckedUpdateWithoutVariantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DocumentCategoryUncheckedUpdateManyWithoutParentNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
 export type DocumentCategoryCreateWithoutDocumentsInput = {
   id?: string
   slug: string
@@ -691,6 +790,7 @@ export type DocumentCategoryCreateWithoutDocumentsInput = {
   updatedAt?: Date | string
   parent?: Prisma.DocumentCategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.DocumentCategoryCreateNestedManyWithoutParentInput
+  variants?: Prisma.DocumentCategoryVariantCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryUncheckedCreateWithoutDocumentsInput = {
@@ -704,6 +804,7 @@ export type DocumentCategoryUncheckedCreateWithoutDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DocumentCategoryUncheckedCreateNestedManyWithoutParentInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type DocumentCategoryCreateOrConnectWithoutDocumentsInput = {
@@ -733,6 +834,7 @@ export type DocumentCategoryUpdateWithoutDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.DocumentCategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.DocumentCategoryUpdateManyWithoutParentNestedInput
+  variants?: Prisma.DocumentCategoryVariantUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryUncheckedUpdateWithoutDocumentsInput = {
@@ -746,6 +848,7 @@ export type DocumentCategoryUncheckedUpdateWithoutDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DocumentCategoryUncheckedUpdateManyWithoutParentNestedInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryCreateManyParentInput = {
@@ -770,6 +873,7 @@ export type DocumentCategoryUpdateWithoutParentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DocumentCategoryUpdateManyWithoutParentNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCategoryNestedInput
+  variants?: Prisma.DocumentCategoryVariantUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryUncheckedUpdateWithoutParentInput = {
@@ -783,6 +887,7 @@ export type DocumentCategoryUncheckedUpdateWithoutParentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DocumentCategoryUncheckedUpdateManyWithoutParentNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCategoryNestedInput
+  variants?: Prisma.DocumentCategoryVariantUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type DocumentCategoryUncheckedUpdateManyWithoutParentInput = {
@@ -804,11 +909,13 @@ export type DocumentCategoryUncheckedUpdateManyWithoutParentInput = {
 export type DocumentCategoryCountOutputType = {
   children: number
   documents: number
+  variants: number
 }
 
 export type DocumentCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | DocumentCategoryCountOutputTypeCountChildrenArgs
   documents?: boolean | DocumentCategoryCountOutputTypeCountDocumentsArgs
+  variants?: boolean | DocumentCategoryCountOutputTypeCountVariantsArgs
 }
 
 /**
@@ -835,6 +942,13 @@ export type DocumentCategoryCountOutputTypeCountDocumentsArgs<ExtArgs extends ru
   where?: Prisma.DocumentWhereInput
 }
 
+/**
+ * DocumentCategoryCountOutputType without action
+ */
+export type DocumentCategoryCountOutputTypeCountVariantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentCategoryVariantWhereInput
+}
+
 
 export type DocumentCategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -849,6 +963,7 @@ export type DocumentCategorySelect<ExtArgs extends runtime.Types.Extensions.Inte
   parent?: boolean | Prisma.DocumentCategory$parentArgs<ExtArgs>
   children?: boolean | Prisma.DocumentCategory$childrenArgs<ExtArgs>
   documents?: boolean | Prisma.DocumentCategory$documentsArgs<ExtArgs>
+  variants?: boolean | Prisma.DocumentCategory$variantsArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["documentCategory"]>
 
@@ -895,6 +1010,7 @@ export type DocumentCategoryInclude<ExtArgs extends runtime.Types.Extensions.Int
   parent?: boolean | Prisma.DocumentCategory$parentArgs<ExtArgs>
   children?: boolean | Prisma.DocumentCategory$childrenArgs<ExtArgs>
   documents?: boolean | Prisma.DocumentCategory$documentsArgs<ExtArgs>
+  variants?: boolean | Prisma.DocumentCategory$variantsArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -910,6 +1026,7 @@ export type $DocumentCategoryPayload<ExtArgs extends runtime.Types.Extensions.In
     parent: Prisma.$DocumentCategoryPayload<ExtArgs> | null
     children: Prisma.$DocumentCategoryPayload<ExtArgs>[]
     documents: Prisma.$DocumentPayload<ExtArgs>[]
+    variants: Prisma.$DocumentCategoryVariantPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1318,6 +1435,7 @@ export interface Prisma__DocumentCategoryClient<T, Null = never, ExtArgs extends
   parent<T extends Prisma.DocumentCategory$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentCategory$parentArgs<ExtArgs>>): Prisma.Prisma__DocumentCategoryClient<runtime.Types.Result.GetResult<Prisma.$DocumentCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.DocumentCategory$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentCategory$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.DocumentCategory$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentCategory$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  variants<T extends Prisma.DocumentCategory$variantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentCategory$variantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentCategoryVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1821,6 +1939,30 @@ export type DocumentCategory$documentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
+}
+
+/**
+ * DocumentCategory.variants
+ */
+export type DocumentCategory$variantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentCategoryVariant
+   */
+  select?: Prisma.DocumentCategoryVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentCategoryVariant
+   */
+  omit?: Prisma.DocumentCategoryVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentCategoryVariantInclude<ExtArgs> | null
+  where?: Prisma.DocumentCategoryVariantWhereInput
+  orderBy?: Prisma.DocumentCategoryVariantOrderByWithRelationInput | Prisma.DocumentCategoryVariantOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentCategoryVariantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentCategoryVariantScalarFieldEnum | Prisma.DocumentCategoryVariantScalarFieldEnum[]
 }
 
 /**

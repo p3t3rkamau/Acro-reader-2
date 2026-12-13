@@ -2,6 +2,7 @@ import 'server-only';
 
 import { head } from '@vercel/blob';
 import { prisma } from '@/lib/db/prisma';
+import { isCategoryAvailableForVariants } from '@/lib/server/category-applicability';
 import {
   adminUploadMetadataSchema,
   uploadedBlobSchema,
@@ -111,6 +112,9 @@ export async function registerPublicDocument(input: unknown, uploadedById?: stri
   if (variants.length !== new Set(data.variantIds).size) {
     throw new Error('One or more selected aircraft variants are unavailable.');
   }
+  if (!await isCategoryAvailableForVariants(category.id, variants.map((variant) => variant.id))) {
+    throw new Error('The selected folder is not available for every selected aircraft variant. Choose an applicable folder or adjust the aircraft selection.');
+  }
 
   const slug = createDocumentSlug(data.title);
 
@@ -158,30 +162,31 @@ export async function registerPublicDocument(input: unknown, uploadedById?: stri
       skipDuplicates: true,
     });
 
-    // A document has one current published revision. Publishing a replacement
-    // automatically marks the former live revision SUPERSEDED; its PDF and
-    // publication timestamp remain available in the revision history.
-    if (data.publicationStatus === 'PUBLISHED') {
-      await tx.documentRevision.updateMany({
-        where: { documentId: document.id, status: 'PUBLISHED' },
-        data: { status: 'SUPERSEDED' },
-      });
-    }
+    // Manufacturer revision labels can repeat. Each upload gets a separate
+    // internal version, while the manufacturer revision remains unchanged.
+    const latestVersion = await tx.documentRevision.aggregate({
+      where: { documentId: document.id, revision: data.revision },
+      _max: { versionNumber: true },
+    });
+    const versionNumber = (latestVersion._max.versionNumber ?? 0) + 1;
 
+    // Every upload starts as a private draft. Publishing is a separate,
+    // deliberate admin action from the revision history screen.
     return tx.documentRevision.create({
       data: {
         documentId: document.id,
         uploadedById: uploadedById ?? null,
         revision: data.revision,
+        versionNumber,
         effectiveDate,
-        status: data.publicationStatus,
+        status: 'DRAFT',
         storagePath: blob.pathname,
         fileUrl: blob.url,
         storageVisibility: 'PRIVATE',
         sizeBytes: BigInt(blob.size),
         originalFileName: data.originalFileName,
         mimeType: 'application/pdf',
-        publishedAt: data.publicationStatus === 'PUBLISHED' ? new Date() : null,
+        publishedAt: null,
       },
     });
   });

@@ -121,7 +121,7 @@ export const revisionStatus = (status: string): StatusDescriptor => {
   switch (status) {
     case 'PUBLISHED': return { tone: 'success', icon: 'checkCircle', label: 'Published' };
     case 'DRAFT': return { tone: 'warning', icon: 'edit', label: 'Draft' };
-    case 'SUPERSEDED': return { tone: 'neutral', icon: 'layers', label: 'Previous revision' };
+    case 'SUPERSEDED': return { tone: 'neutral', icon: 'layers', label: 'Archived · previous version' };
     case 'WITHDRAWN': return { tone: 'danger', icon: 'xCircle', label: 'Withdrawn' };
     default: return { tone: 'neutral', icon: 'info', label: status };
   }

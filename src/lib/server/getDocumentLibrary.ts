@@ -12,6 +12,7 @@ type CategoryRecord = {
   description: string | null;
   parentId: string | null;
   sortOrder: number;
+  variantIds: string[];
 };
 
 function makeCategoryFolder(category: CategoryRecord): LibraryFolder {
@@ -22,6 +23,22 @@ function makeCategoryFolder(category: CategoryRecord): LibraryFolder {
     folders: [],
     documents: [],
   };
+}
+
+
+function categoriesForVariant(categories: CategoryRecord[], variantId: string): CategoryRecord[] {
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  return categories.filter((category) => {
+    const visited = new Set<string>();
+    let current: CategoryRecord | undefined = category;
+    while (current) {
+      if (visited.has(current.id)) return false;
+      visited.add(current.id);
+      if (current.variantIds.length && !current.variantIds.includes(variantId)) return false;
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+    }
+    return true;
+  });
 }
 
 function createCategoryTree(categories: CategoryRecord[]): {
@@ -154,6 +171,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
           description: true,
           parentId: true,
           sortOrder: true,
+          variants: { select: { variantId: true } },
         },
       }),
       prisma.document.findMany({
@@ -217,7 +235,11 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
         : Promise.resolve([]),
     ]);
 
-    const categoriesById = new Map(categories.map((category) => [category.id, category]));
+    const categoryRecords: CategoryRecord[] = categories.map((category) => ({
+      ...category,
+      variantIds: category.variants.map((item) => item.variantId),
+    }));
+    const categoriesById = new Map(categoryRecords.map((category) => [category.id, category]));
     const editionsByDocument = new Map(editions.map((edition) => [edition.documentId, edition]));
     const accessibleDocumentIds = options.organizationId && options.userId && !options.isGlobalAdmin
       ? await getAccessibleDocumentIdsForOrganization(options.userId, options.organizationId, documents.map((document) => document.id))
@@ -233,7 +255,7 @@ export async function getDocumentLibrary(options: { organizationId?: string; use
         title: model.name,
         description: model.description ?? undefined,
         folders: model.variants.map((variant) => {
-          const categoryTree = createCategoryTree(categories);
+          const categoryTree = createCategoryTree(categoriesForVariant(categoryRecords, variant.id));
           const variantFolder: LibraryFolder = {
             slug: variant.slug,
             title: variant.name,

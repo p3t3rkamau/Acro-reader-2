@@ -7,7 +7,7 @@ import { Alert, Button, Card, CardBody, CardHeader, CheckField, Field, FieldGrou
 type VariantOption = { id: string; name: string };
 type ModelOption = { id: string; name: string; variants: VariantOption[] };
 type ManufacturerOption = { id: string; name: string; models: ModelOption[] };
-type CategoryOption = { id: string; title: string; parentId: string | null; sortOrder: number };
+type CategoryOption = { id: string; title: string; parentId: string | null; sortOrder: number; variantIds: string[] };
 type CatalogueOptions = { manufacturers: ManufacturerOption[]; categories: CategoryOption[] };
 type FolderOption = { id: string; label: string };
 type PublicationStatus = 'DRAFT' | 'PUBLISHED';
@@ -53,6 +53,21 @@ function uploadToPrivateBlob(
     xhr.onabort = () => reject(new Error('The PDF upload was cancelled.'));
     xhr.send(file);
   });
+}
+
+function categoryAppliesToVariants(categoryId: string, categories: CategoryOption[], selectedVariantIds: string[]): boolean {
+  if (!selectedVariantIds.length) return false;
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  const visited = new Set<string>();
+  let current = byId.get(categoryId);
+  if (!current) return false;
+  while (current) {
+    if (visited.has(current.id)) return false;
+    visited.add(current.id);
+    if (current.variantIds.length && selectedVariantIds.some((id) => !current!.variantIds.includes(id))) return false;
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return true;
 }
 
 function getDescendantFolders(
@@ -125,12 +140,21 @@ export default function UploadDocumentForm() {
   const selectedModel = models.find((item) => item.id === modelId);
   const variants = selectedModel?.variants ?? [];
   const departments = useMemo(
-    () => (options?.categories ?? []).filter((category) => category.parentId === null),
-    [options],
+    () => (options?.categories ?? []).filter((category) => category.parentId === null && categoryAppliesToVariants(category.id, options?.categories ?? [], variantIds)),
+    [options, variantIds],
   );
+  useEffect(() => {
+    if (departmentId && !departments.some((department) => department.id === departmentId)) {
+      setDepartmentId(departments[0]?.id ?? '');
+      setFolderId('');
+    }
+  }, [departments, departmentId]);
+
   const folderOptions = useMemo(
-    () => options && departmentId ? getDescendantFolders(options.categories, departmentId) : [],
-    [options, departmentId],
+    () => options && departmentId
+      ? getDescendantFolders(options.categories, departmentId).filter((folder) => categoryAppliesToVariants(folder.id, options.categories, variantIds))
+      : [],
+    [options, departmentId, variantIds],
   );
 
   function handleManufacturerChange(nextId: string) {
@@ -167,9 +191,7 @@ export default function UploadDocumentForm() {
       setVariantIds([]);
       setFolderId('');
       setMessage(
-        pending.metadata.publicationStatus === 'DRAFT'
-          ? 'PDF saved as a draft. It is stored privately and is not visible in the public catalogue.'
-          : 'PDF published successfully and added to the public catalogue.',
+        `PDF saved as Revision ${pending.metadata.revision}, Version ${result.versionNumber ?? '1'} (Draft). It is stored privately and will not be visible to viewers until you publish it.`,
       );
       setPhase('idle');
       setProgress(100);
@@ -207,8 +229,7 @@ export default function UploadDocumentForm() {
 
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const publicationStatus: PublicationStatus = submitter?.value === 'DRAFT' ? 'DRAFT' : 'PUBLISHED';
+    const publicationStatus: PublicationStatus = 'DRAFT';
     const file = fileRef.current?.files?.[0];
 
     const problems: typeof fieldErrors = {};
@@ -304,18 +325,18 @@ export default function UploadDocumentForm() {
       </Card>
 
       <Card>
-        <CardHeader title="2. Where it is filed" description="Choose the department, and optionally a folder inside it." />
+        <CardHeader title="2. Where it is filed" description="Choose a department and folder that apply to every selected aircraft variant." />
         <CardBody>
           <FormGrid>
             <Field label="Department" error={fieldErrors.department}>
               <select className={ui.select} value={departmentId} onChange={(event) => { setDepartmentId(event.target.value); setFolderId(''); }}
-                required disabled={!departments.length || isLocked}>
+                required disabled={!departments.length || !variantIds.length || isLocked}>
                 <option value="">Select department</option>
                 {departments.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
               </select>
             </Field>
             <Field label="Folder" optional hint="Leave on department root to file it directly in the department.">
-              <select className={ui.select} value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={!departmentId || isLocked}>
+              <select className={ui.select} value={folderId} onChange={(event) => setFolderId(event.target.value)} disabled={!departmentId || !variantIds.length || isLocked}>
                 <option value="">Use department root</option>
                 {folderOptions.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
               </select>
@@ -334,7 +355,7 @@ export default function UploadDocumentForm() {
             <Field label="Publication / reference number" optional>
               <input className={ui.input} name="referenceNumber" placeholder="e.g. PSM 1-84-1" maxLength={120} disabled={isLocked} />
             </Field>
-            <Field label="Revision">
+            <Field label="Manufacturer revision" hint="Enter the manufacturer’s official revision label. AcroReader assigns an internal version number automatically when you upload another copy.">
               <input className={ui.input} name="revision" placeholder="e.g. Rev 12" maxLength={40} required disabled={isLocked} />
             </Field>
             <Field label="Effective date">
@@ -374,11 +395,8 @@ export default function UploadDocumentForm() {
           <Button type="submit" variant="primary" loading={busy}>Retry catalogue registration</Button>
         ) : (
           <>
-            <Button type="submit" variant="secondary" name="publicationStatus" value="DRAFT" disabled={disabledSubmit}>
-              {busy ? 'Please wait…' : 'Save as draft'}
-            </Button>
-            <Button type="submit" variant="primary" name="publicationStatus" value="PUBLISHED" disabled={disabledSubmit}>
-              {busy ? 'Please wait…' : 'Publish document'}
+            <Button type="submit" variant="primary" name="publicationStatus" value="DRAFT" disabled={disabledSubmit}>
+              {busy ? 'Please wait…' : 'Upload as draft'}
             </Button>
           </>
         )}
