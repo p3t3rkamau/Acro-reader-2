@@ -323,6 +323,7 @@ export const DocumentRevisionScalarFieldEnum = {
   id: 'id',
   documentId: 'documentId',
   revision: 'revision',
+  versionNumber: 'versionNumber',
   effectiveDate: 'effectiveDate',
   status: 'status',
   changeSummary: 'changeSummary',
