@@ -38,6 +38,7 @@ export async function GET() {
           select: {
             id: true,
             revision: true,
+            versionNumber: true,
             effectiveDate: true,
             status: true,
             originalFileName: true,
