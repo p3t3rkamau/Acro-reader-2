@@ -360,6 +360,7 @@ model DocumentRevision {
   id                     String           @id @default(cuid())
   documentId             String
   revision               String
+  versionNumber          Int              @default(1)
   effectiveDate          DateTime
   status                 RevisionStatus   @default(DRAFT)
   changeSummary          String?          @db.Text
@@ -385,7 +386,7 @@ model DocumentRevision {
   viewHistory   DocumentViewHistory[]
   trialLinkItems DocumentShareLinkItem[]
 
-  @@unique([documentId, revision])
+  @@unique([documentId, revision, versionNumber])
   @@index([documentId, status, effectiveDate])
   @@index([uploadedById])
   @@map("document_revisions")
