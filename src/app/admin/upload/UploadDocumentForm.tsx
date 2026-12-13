@@ -229,7 +229,6 @@ export default function UploadDocumentForm() {
 
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const publicationStatus: PublicationStatus = 'DRAFT';
     const file = fileRef.current?.files?.[0];
 
