@@ -186,7 +186,7 @@ export async function registerPublicDocument(input: unknown, uploadedById?: stri
         sizeBytes: BigInt(blob.size),
         originalFileName: data.originalFileName,
         mimeType: 'application/pdf',
-        publishedAt: data.publicationStatus === 'PUBLISHED' ? new Date() : null,
+        publishedAt: null,
       },
     });
   });
