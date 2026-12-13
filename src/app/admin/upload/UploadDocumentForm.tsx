@@ -191,9 +191,7 @@ export default function UploadDocumentForm() {
       setVariantIds([]);
       setFolderId('');
       setMessage(
-        pending.metadata.publicationStatus === 'DRAFT'
-          ? 'PDF saved as a draft. It is stored privately and is not visible in the public catalogue.'
-          : 'PDF published successfully and added to the public catalogue.',
+        `PDF saved as Revision ${pending.metadata.revision}, Version ${result.versionNumber ?? '1'} (Draft). It is stored privately and will not be visible to viewers until you publish it.`,
       );
       setPhase('idle');
       setProgress(100);
@@ -232,7 +230,7 @@ export default function UploadDocumentForm() {
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const publicationStatus: PublicationStatus = submitter?.value === 'DRAFT' ? 'DRAFT' : 'PUBLISHED';
+    const publicationStatus: PublicationStatus = 'DRAFT';
     const file = fileRef.current?.files?.[0];
 
     const problems: typeof fieldErrors = {};
@@ -398,11 +396,8 @@ export default function UploadDocumentForm() {
           <Button type="submit" variant="primary" loading={busy}>Retry catalogue registration</Button>
         ) : (
           <>
-            <Button type="submit" variant="secondary" name="publicationStatus" value="DRAFT" disabled={disabledSubmit}>
-              {busy ? 'Please wait…' : 'Save as draft'}
-            </Button>
-            <Button type="submit" variant="primary" name="publicationStatus" value="PUBLISHED" disabled={disabledSubmit}>
-              {busy ? 'Please wait…' : 'Publish document'}
+            <Button type="submit" variant="primary" name="publicationStatus" value="DRAFT" disabled={disabledSubmit}>
+              {busy ? 'Please wait…' : 'Upload as draft'}
             </Button>
           </>
         )}
