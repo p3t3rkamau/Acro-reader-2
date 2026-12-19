@@ -264,7 +264,7 @@ export class PDFEngine {
   /** Preserve annotation/widget appearance and activate pointer/touch hit targets after PDF.js paints. */
   private normalizeAnnotationLayer(pageNumber: number): void {
     const page = this.viewer.getPageView(pageNumber - 1)?.div;
-    const layer = page?.querySelector<HTMLElement>('.annotationLayer');
+    const layer = page?.querySelector('.annotationLayer') as HTMLElement | null;
     if (!layer) return;
     layer.querySelectorAll<HTMLElement>('.linkAnnotation, .buttonWidgetAnnotation, .widgetAnnotation').forEach((annotation) => {
       annotation.style.pointerEvents = 'auto';
