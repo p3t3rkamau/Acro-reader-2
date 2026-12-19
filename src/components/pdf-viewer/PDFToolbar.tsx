@@ -17,6 +17,8 @@ interface Props {
   theme: 'light' | 'dark';
   onReaderMode: (mode: 'normal' | 'spread' | 'flipbook') => void;
   onTheme: () => void;
+  soundEnabled: boolean;
+  onSound: () => void;
   onGoToPage: (n: number) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -68,6 +70,7 @@ export function PDFToolbar(p: Props) {
               onStep={p.onZoomStep} onSet={p.onZoomSet} />
           </>
         )}
+        {p.readerMode === 'flipbook' && <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onSound} aria-pressed={p.soundEnabled} aria-label={`Page flip sound ${p.soundEnabled ? 'on' : 'off'}`} title={`Page flip sound ${p.soundEnabled ? 'on' : 'off'}`}>{p.soundEnabled ? '♫' : '♪'}</button>}
         <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onTheme} aria-label={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`}>{p.theme === 'dark' ? '☀' : '☾'}</button>
         <select className={styles.modeSelect} value={p.readerMode} disabled={!ready} onChange={(e) => p.onReaderMode(e.target.value as Props['readerMode'])} aria-label="Reading mode" title="Reading mode">
           <option value="normal">Normal</option><option value="spread">Two pages</option><option value="flipbook">Flipbook</option>
