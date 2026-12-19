@@ -72,6 +72,21 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   useEffect(() => { try { localStorage.setItem('acroreader-flip-sound', String(soundEnabled)); } catch {} }, [soundEnabled]);
   useEffect(() => { engine?.setSpreadMode(readerMode === 'spread' || readerMode === 'flipbook'); }, [engine, readerMode]);
 
+  // On iOS Safari the PDF.js annotation overlay can occasionally lose hit-testing
+  // after orientation/viewport changes. Re-enable taps without modifying PDF content.
+  useEffect(() => {
+    if (!container) return;
+    const refreshAnnotations = () => container.querySelectorAll<HTMLElement>('.annotationLayer, .annotationLayer a').forEach((el) => {
+      el.style.pointerEvents = 'auto';
+      el.style.touchAction = 'manipulation';
+    });
+    refreshAnnotations();
+    const observer = new MutationObserver(refreshAnnotations);
+    observer.observe(container, { childList: true, subtree: true });
+    window.addEventListener('orientationchange', refreshAnnotations);
+    return () => { observer.disconnect(); window.removeEventListener('orientationchange', refreshAnnotations); };
+  }, [container, state.status]);
+
   // Every page change (including PDF GoTo actions) gets the same optional page-turn cue.
   useEffect(() => {
     if (state.status !== 'ready' || state.currentPage < 1) return;
