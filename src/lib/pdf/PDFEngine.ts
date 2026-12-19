@@ -261,6 +261,11 @@ export class PDFEngine {
 
   get numPages(): number { return this.viewer.pagesCount; }
 
+  /** PDF.js native spread layout; 0 = single page, 1 = odd-page spreads. */
+  setSpreadMode(enabled: boolean): void {
+    this.viewer.spreadMode = enabled ? 1 : 0;
+  }
+
   goToPage(pageNumber: number): void {
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > this.numPages) return;
     this.events.onJump();
