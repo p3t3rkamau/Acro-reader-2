@@ -26,3 +26,11 @@ button,input,select { font:inherit; color:inherit; }
 /* Lightweight page-turn motion; the PDF itself remains vector and fully interactive. */
 .pdfViewer .page.acro-turn { animation:acroFlipTurn 520ms cubic-bezier(.22,.72,.18,1) both; transform-origin:left center; }
 @keyframes acroFlipTurn { 0% { opacity:.65; transform:perspective(1500px) rotateY(-7deg) translateX(10px); box-shadow:var(--page-shadow); } 48% { opacity:.92; transform:perspective(1500px) rotateY(2deg) translateX(-2px); } 100% { opacity:1; transform:perspective(1500px) rotateY(0) translateX(0); } }
+
+/* Interactive annotation compatibility for Safari, iOS/iPadOS and touch browsers. */
+.annotationLayer,.annotationLayer * { pointer-events:auto; }
+.annotationLayer a { touch-action:manipulation; -webkit-tap-highlight-color:rgba(57,185,237,.22); }
+.annotationLayer .linkAnnotation,.annotationLayer .buttonWidgetAnnotation,.annotationLayer .widgetAnnotation { overflow:visible; }
+.annotationLayer .buttonWidgetAnnotation.pushButton { background:transparent; }
+.annotationLayer .buttonWidgetAnnotation.pushButton>a { border-radius:inherit; box-sizing:border-box; }
+.annotationLayer .buttonWidgetAnnotation.pushButton>a:active { opacity:.86; }
