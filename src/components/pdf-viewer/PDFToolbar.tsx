@@ -1,6 +1,6 @@
 'use client';
 import type { LayoutMode, ViewerState } from '@/types/pdf';
-import { IconBack, IconClose, IconInfo, IconOutline } from '../ui/Icons';
+import { IconBack, IconClose, IconOutline } from '../ui/Icons';
 import { PDFPageNavigation } from './PDFPageNavigation';
 import { PDFZoomControls } from './PDFZoomControls';
 import styles from './PDFToolbar.module.scss';
@@ -13,7 +13,10 @@ interface Props {
   visible: boolean;
   onToggleOutline: () => void;
   onClose: () => void;
-  onReport: () => void;
+  readerMode: 'normal' | 'spread' | 'flipbook';
+  theme: 'light' | 'dark';
+  onReaderMode: (mode: 'normal' | 'spread' | 'flipbook') => void;
+  onTheme: () => void;
   onGoToPage: (n: number) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -65,7 +68,10 @@ export function PDFToolbar(p: Props) {
               onStep={p.onZoomStep} onSet={p.onZoomSet} />
           </>
         )}
-        <button className={styles.btn} onClick={p.onReport} disabled={!ready} aria-label="Document details and compatibility" title="Document details and compatibility"><IconInfo /></button>
+        <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onTheme} aria-label={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`}>{p.theme === 'dark' ? '☀' : '☾'}</button>
+        <select className={styles.modeSelect} value={p.readerMode} disabled={!ready} onChange={(e) => p.onReaderMode(e.target.value as Props['readerMode'])} aria-label="Reading mode" title="Reading mode">
+          <option value="normal">Normal</option><option value="spread">Two pages</option><option value="flipbook">Flipbook</option>
+        </select>
         {phone && (
           <button className={`${styles.btn} ${p.outlineOpen ? styles.on : ''}`} onClick={p.onToggleOutline} aria-pressed={p.outlineOpen}
             aria-label="Bookmarks"><IconOutline /></button>
