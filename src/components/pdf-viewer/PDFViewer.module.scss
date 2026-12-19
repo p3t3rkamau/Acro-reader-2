@@ -78,3 +78,15 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }
 @include m.reduced-motion { .scrim, .toast { animation: none; } }
+
+.shell[data-theme='light'] { --reader-bg:#eef2f6; --reader-chrome:#fff; }
+.shell[data-theme='light'] .body,.shell[data-theme='light'] .stage { background:#eef2f6; }
+.shell[data-theme='light'] .bar { background:#fff; color:#17202b; border-bottom-color:#d8e0e8; box-shadow:0 5px 18px rgba(20,35,50,.1); }
+.shell[data-theme='light'] .bar .title { color:#17202b; }
+.shell[data-theme='light'] .bar .subtitle { color:#68788a; }
+.shell[data-theme='light'] .bar .btn { color:#344456; }
+.shell[data-theme='light'] .modeSelect { background:#f5f7fa; color:#17202b; border-color:#d4dce5; }
+.shell[data-theme='light'] .container { background:#e8edf2; }
+.shell[data-mode='spread'] .container { background:#d7dfe8; }
+.shell[data-mode='flipbook'] .container { background:radial-gradient(ellipse at center,#344355 0%,#182331 75%); }
+.shell[data-mode='flipbook'] .pdfViewer .page { transform-origin:left center; backface-visibility:hidden; }
