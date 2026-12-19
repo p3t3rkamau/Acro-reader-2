@@ -66,10 +66,8 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
       const savedSound = localStorage.getItem('acroreader-flip-sound');
       const savedEffect = localStorage.getItem('acroreader-flip-effect');
       if (savedSound === 'true' || savedSound === 'false') setSoundEnabled(savedSound === 'true');
-      if (savedEffect && ['magazine', 'book', 'album', 'notebook', 'slider', 'cards', 'coverflow', 'one-page'].includes(savedEffect)) setFlipEffect(savedEffect as typeof flipEffect);
       if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
       if (savedMode === 'normal' || savedMode === 'spread' || savedMode === 'flipbook') setReaderMode(savedMode);
-      const savedEffect = localStorage.getItem('acroreader-flip-effect');
       if (savedEffect && ['magazine', 'book', 'album', 'notebook', 'slider', 'cards', 'coverflow', 'one-page'].includes(savedEffect)) setFlipEffect(savedEffect as typeof flipEffect);
     } catch { /* Private browsing may block storage; controls still work in-session. */ }
   }, []);
