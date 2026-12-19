@@ -6,6 +6,31 @@ import { canUserAccessDocument } from '@/lib/permissions/document-access';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+export async function GET(request: Request) {
+  const session = await getViewerSession();
+  if (!session || session.user.role !== 'VIEWER' || !session.user.id) {
+    return NextResponse.json({ error: 'An authenticated viewer account is required.' }, { status: 401 });
+  }
+  const params = new URL(request.url).searchParams;
+  const documentId = params.get('documentId');
+  const revisionId = params.get('revisionId');
+  if (!documentId || documentId.length > 100 || !revisionId || revisionId.length > 100) {
+    return NextResponse.json({ error: 'Invalid document progress details.' }, { status: 400 });
+  }
+  const revision = await prisma.documentRevision.findFirst({
+    where: { id: revisionId, documentId, status: { in: ['PUBLISHED', 'SUPERSEDED'] }, document: { archivedAt: null } },
+    select: { id: true },
+  });
+  if (!revision || !await canUserAccessDocument(session.user.id, documentId)) {
+    return NextResponse.json({ error: 'You are not authorised to read progress for this document.' }, { status: 403 });
+  }
+  const progress = await prisma.documentViewHistory.findUnique({
+    where: { userId_revisionId: { userId: session.user.id, revisionId } },
+    select: { lastPage: true },
+  });
+  return NextResponse.json({ page: progress?.lastPage ?? 1 });
+}
+
 export async function POST(request: Request) {
   const session = await getViewerSession();
   if (!session || session.user.role !== 'VIEWER' || !session.user.id) {
