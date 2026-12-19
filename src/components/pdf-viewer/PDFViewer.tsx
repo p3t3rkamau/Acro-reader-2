@@ -41,6 +41,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   const [readerMode, setReaderMode] = useState<'normal' | 'spread' | 'flipbook'>('normal');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [flipEffect, setFlipEffect] = useState<'magazine' | 'book' | 'album' | 'notebook' | 'slider' | 'cards' | 'coverflow' | 'one-page'>('notebook');
   const previousPage = useRef(0);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [pillVisible, setPillVisible] = useState(true);
@@ -62,7 +63,9 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
       const savedTheme = localStorage.getItem('acroreader-theme');
       const savedMode = localStorage.getItem('acroreader-reading-mode');
       const savedSound = localStorage.getItem('acroreader-flip-sound');
+      const savedEffect = localStorage.getItem('acroreader-flip-effect');
       if (savedSound === 'true' || savedSound === 'false') setSoundEnabled(savedSound === 'true');
+      if (savedEffect && ['magazine', 'book', 'album', 'notebook', 'slider', 'cards', 'coverflow', 'one-page'].includes(savedEffect)) setFlipEffect(savedEffect as typeof flipEffect);
       if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
       if (savedMode === 'normal' || savedMode === 'spread' || savedMode === 'flipbook') setReaderMode(savedMode);
     } catch { /* Private browsing may block storage; controls still work in-session. */ }
@@ -70,6 +73,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   useEffect(() => { try { localStorage.setItem('acroreader-theme', theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem('acroreader-reading-mode', readerMode); } catch {} }, [readerMode]);
   useEffect(() => { try { localStorage.setItem('acroreader-flip-sound', String(soundEnabled)); } catch {} }, [soundEnabled]);
+  useEffect(() => { try { localStorage.setItem('acroreader-flip-effect', flipEffect); } catch {} }, [flipEffect]);
   useEffect(() => { engine?.setSpreadMode(readerMode === 'spread' || readerMode === 'flipbook'); }, [engine, readerMode]);
 
   // On iOS Safari the PDF.js annotation overlay can occasionally lose hit-testing
@@ -92,14 +96,15 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
     if (state.status !== 'ready' || state.currentPage < 1) return;
     if (previousPage.current === 0) { previousPage.current = state.currentPage; return; }
     if (previousPage.current === state.currentPage) return;
+    const direction = state.currentPage > previousPage.current ? 'next' : 'previous';
     previousPage.current = state.currentPage;
     if (readerMode !== 'flipbook') return;
     const page = containerRef.current?.querySelector<HTMLElement>(`.page[data-page-number="${state.currentPage}"]`);
     if (page) {
-      page.classList.remove('acro-turn');
+      page.classList.remove('acro-turn', 'acro-turn-next', 'acro-turn-previous');
       void page.offsetWidth;
-      page.classList.add('acro-turn');
-      window.setTimeout(() => page.classList.remove('acro-turn'), 600);
+      page.classList.add('acro-turn', `acro-turn-${direction}`);
+      window.setTimeout(() => page.classList.remove('acro-turn', 'acro-turn-next', 'acro-turn-previous'), 800);
     }
     // Tiny synthesized paper-flick cue (no remote audio asset); optional and gesture initiated.
     if (!soundEnabled) return;
@@ -208,10 +213,10 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
 
   return (
     <ErrorBoundary onReset={onClose}>
-      <div className={styles.shell} data-layout={layout} data-theme={theme} data-mode={readerMode}>
+      <div className={styles.shell} data-layout={layout} data-theme={theme} data-mode={readerMode} data-flip-effect={flipEffect}>
         <PDFToolbar layout={layout} title={title} state={state} outlineOpen={outlineOpen} visible={!phone || headerVisible}
           onToggleOutline={() => setOutlineOpen((o) => !o)} onClose={onClose}
-          readerMode={readerMode} theme={theme} onReaderMode={setReaderMode} onTheme={() => setTheme((t) => t === 'dark' ? 'light' : 'dark')} soundEnabled={soundEnabled} onSound={() => setSoundEnabled((v) => !v)} {...common} />
+          readerMode={readerMode} theme={theme} onReaderMode={setReaderMode} onTheme={() => setTheme((t) => t === 'dark' ? 'light' : 'dark')} soundEnabled={soundEnabled} onSound={() => setSoundEnabled((v) => !v)} flipEffect={flipEffect} onFlipEffect={setFlipEffect} {...common} />
 
         <div className={styles.body}>
           {outlineOpen && layout === 'desktop' && (
