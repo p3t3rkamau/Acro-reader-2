@@ -24,7 +24,7 @@ export default function PDFApp() {
     if (!explicitPage && raw?.startsWith('/api/documents/')) {
       try {
         const docUrl = new URL(raw, window.location.origin);
-        const match = docUrl.pathname.match(/^\\/api\\/documents\\/([^/]+)\\/file$/);
+        const match = docUrl.pathname.match(/^\/api\/documents\/([^/]+)\/file$/);
         const revisionId = docUrl.searchParams.get('revision');
         if (match && revisionId && !docUrl.searchParams.has('trial')) {
           const query = new URLSearchParams({ documentId: match[1], revisionId });
