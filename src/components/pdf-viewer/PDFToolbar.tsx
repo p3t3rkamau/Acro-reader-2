@@ -19,6 +19,8 @@ interface Props {
   onTheme: () => void;
   soundEnabled: boolean;
   onSound: () => void;
+  flipEffect: 'magazine' | 'book' | 'album' | 'notebook' | 'slider' | 'cards' | 'coverflow' | 'one-page';
+  onFlipEffect: (effect: Props['flipEffect']) => void;
   onGoToPage: (n: number) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -69,6 +71,11 @@ export function PDFToolbar(p: Props) {
             <PDFZoomControls variant="inline" scale={p.state.scale} scaleValue={p.state.scaleValue} disabled={!ready}
               onStep={p.onZoomStep} onSet={p.onZoomSet} />
           </>
+        )}
+        {p.readerMode === 'flipbook' && (
+          <select className={styles.effectSelect} value={p.flipEffect} onChange={(e) => p.onFlipEffect(e.target.value as Props['flipEffect'])} aria-label="Flipbook page effect" title="Flipbook page effect">
+            <option value="magazine">Magazine</option><option value="book">Book</option><option value="album">Album</option><option value="notebook">Notebook</option><option value="slider">Slider</option><option value="cards">Cards</option><option value="coverflow">Coverflow</option><option value="one-page">One page</option>
+          </select>
         )}
         {p.readerMode === 'flipbook' && <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onSound} aria-pressed={p.soundEnabled} aria-label={`Page flip sound ${p.soundEnabled ? 'on' : 'off'}`} title={`Page flip sound ${p.soundEnabled ? 'on' : 'off'}`}>{p.soundEnabled ? '♫' : '♪'}</button>}
         <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onTheme} aria-label={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`}>{p.theme === 'dark' ? '☀' : '☾'}</button>
