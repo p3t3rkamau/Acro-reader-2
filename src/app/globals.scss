@@ -10,9 +10,27 @@ html,body { height:100%; margin:0; background:var(--bg); color:var(--text); font
 button,input,select { font:inherit; color:inherit; }
 .pdfViewer { --page-margin:16px auto 20px; --page-border:0 none; }
 .pdfViewer .page { overflow:hidden; border-radius:2px; box-shadow:var(--page-shadow); background-color:#fff; background-clip:border-box; animation:acroPageArrive 240ms cubic-bezier(.2,.75,.25,1) both; }
+/* PDF.js annotation appearances must remain visible and touchable on Safari/iOS. */
+.annotationLayer { --annotation-border-width:0; }
+.annotationLayer .linkAnnotation>a,.annotationLayer .buttonWidgetAnnotation.pushButton>a { display:block; border-radius:var(--acro-button-radius, 5px); outline-offset:1px; touch-action:manipulation; -webkit-appearance:none; appearance:none; }
+.annotationLayer .buttonWidgetAnnotation.pushButton>a { background-color:transparent; }
+.annotationLayer .linkAnnotation>a:focus-visible,.annotationLayer .buttonWidgetAnnotation.pushButton>a:focus-visible { outline:2px solid #159bd3; }
+.annotationLayer .linkAnnotation>a:active,.annotationLayer .buttonWidgetAnnotation.pushButton>a:active { filter:brightness(.92); }
 .pdfViewer.removePageBorders .page { margin:6px auto 0; }
 .annotationLayer .linkAnnotation>a,.annotationLayer .buttonWidgetAnnotation.pushButton>a { cursor:pointer; -webkit-tap-highlight-color:rgba(57,185,237,.24); transition:background-color 120ms ease,outline-color 120ms ease; }
 .annotationLayer .linkAnnotation>a:active,.annotationLayer .buttonWidgetAnnotation.pushButton>a:active { background:rgba(57,185,237,.2); }
 .pdfViewer .page[data-render-error='true']::after { content:'This page could not be displayed.'; position:absolute; inset:0; display:grid; place-items:center; color:#b3261e; font:600 14px var(--font); text-align:center; }
 @keyframes acroPageArrive { from { opacity:.72; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+
+/* Lightweight page-turn motion; the PDF itself remains vector and fully interactive. */
+.pdfViewer .page.acro-turn { animation:acroFlipTurn 520ms cubic-bezier(.22,.72,.18,1) both; transform-origin:left center; }
+@keyframes acroFlipTurn { 0% { opacity:.65; transform:perspective(1500px) rotateY(-7deg) translateX(10px); box-shadow:var(--page-shadow); } 48% { opacity:.92; transform:perspective(1500px) rotateY(2deg) translateX(-2px); } 100% { opacity:1; transform:perspective(1500px) rotateY(0) translateX(0); } }
+
+/* Interactive annotation compatibility for Safari, iOS/iPadOS and touch browsers. */
+.annotationLayer,.annotationLayer * { pointer-events:auto; }
+.annotationLayer a { touch-action:manipulation; -webkit-tap-highlight-color:rgba(57,185,237,.22); }
+.annotationLayer .linkAnnotation,.annotationLayer .buttonWidgetAnnotation,.annotationLayer .widgetAnnotation { overflow:visible; }
+.annotationLayer .buttonWidgetAnnotation.pushButton { background:transparent; }
+.annotationLayer .buttonWidgetAnnotation.pushButton>a { border-radius:inherit; box-sizing:border-box; }
+.annotationLayer .buttonWidgetAnnotation.pushButton>a:active { opacity:.86; }

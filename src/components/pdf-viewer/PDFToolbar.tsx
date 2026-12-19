@@ -1,6 +1,6 @@
 'use client';
 import type { LayoutMode, ViewerState } from '@/types/pdf';
-import { IconBack, IconClose, IconInfo, IconOutline } from '../ui/Icons';
+import { IconBack, IconClose, IconOutline } from '../ui/Icons';
 import { PDFPageNavigation } from './PDFPageNavigation';
 import { PDFZoomControls } from './PDFZoomControls';
 import styles from './PDFToolbar.module.scss';
@@ -13,7 +13,14 @@ interface Props {
   visible: boolean;
   onToggleOutline: () => void;
   onClose: () => void;
-  onReport: () => void;
+  readerMode: 'normal' | 'spread' | 'flipbook';
+  theme: 'light' | 'dark';
+  onReaderMode: (mode: 'normal' | 'spread' | 'flipbook') => void;
+  onTheme: () => void;
+  soundEnabled: boolean;
+  onSound: () => void;
+  flipEffect: 'magazine' | 'book' | 'album' | 'notebook' | 'slider' | 'cards' | 'coverflow' | 'one-page';
+  onFlipEffect: (effect: Props['flipEffect']) => void;
   onGoToPage: (n: number) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -65,7 +72,16 @@ export function PDFToolbar(p: Props) {
               onStep={p.onZoomStep} onSet={p.onZoomSet} />
           </>
         )}
-        <button className={styles.btn} onClick={p.onReport} disabled={!ready} aria-label="Document details and compatibility" title="Document details and compatibility"><IconInfo /></button>
+        {p.readerMode === 'flipbook' && (
+          <select className={styles.effectSelect} value={p.flipEffect} onChange={(e) => p.onFlipEffect(e.target.value as Props['flipEffect'])} aria-label="Flipbook page effect" title="Flipbook page effect">
+            <option value="magazine">Magazine</option><option value="book">Book</option><option value="album">Album</option><option value="notebook">Notebook</option><option value="slider">Slider</option><option value="cards">Cards</option><option value="coverflow">Coverflow</option><option value="one-page">One page</option>
+          </select>
+        )}
+        {p.readerMode === 'flipbook' && <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onSound} aria-pressed={p.soundEnabled} aria-label={`Page flip sound ${p.soundEnabled ? 'on' : 'off'}`} title={`Page flip sound ${p.soundEnabled ? 'on' : 'off'}`}>{p.soundEnabled ? '♫' : '♪'}</button>}
+        <button className={`${styles.btn} ${styles.modeButton}`} onClick={p.onTheme} aria-label={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${p.theme === 'dark' ? 'light' : 'dark'} mode`}>{p.theme === 'dark' ? '☀' : '☾'}</button>
+        <select className={styles.modeSelect} value={p.readerMode} disabled={!ready} onChange={(e) => p.onReaderMode(e.target.value as Props['readerMode'])} aria-label="Reading mode" title="Reading mode">
+          <option value="normal">Normal</option><option value="spread">Two pages</option><option value="flipbook">Flipbook</option>
+        </select>
         {phone && (
           <button className={`${styles.btn} ${p.outlineOpen ? styles.on : ''}`} onClick={p.onToggleOutline} aria-pressed={p.outlineOpen}
             aria-label="Bookmarks"><IconOutline /></button>
