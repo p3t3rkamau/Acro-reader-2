@@ -79,7 +79,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
     if (previousPage.current === state.currentPage) return;
     previousPage.current = state.currentPage;
     if (readerMode !== 'flipbook') return;
-    const page = containerRef.current?.querySelector<HTMLElement>(`.page[data-page-number=\\"${state.currentPage}\\"]`);
+    const page = containerRef.current?.querySelector<HTMLElement>(`.page[data-page-number="${state.currentPage}"]`);
     if (page) {
       page.classList.remove('acro-turn');
       void page.offsetWidth;
