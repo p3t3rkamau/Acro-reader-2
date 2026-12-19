@@ -34,3 +34,6 @@
 .modeSelect { max-width:115px; min-height:36px; padding:0 8px; border:1px solid rgba(145,170,198,.24); border-radius:9px; background:#202d3d; color:#edf4fb; font-size:12px; cursor:pointer; }
 .modeSelect:disabled { opacity:.45; cursor:default; }
 @media(max-width:760px) { .modeSelect { max-width:94px; font-size:11px; min-height:32px; } }
+
+.effectSelect { max-width:116px; min-height:36px; padding:0 8px; border:1px solid rgba(145,170,198,.24); border-radius:9px; background:#26384b; color:#edf4fb; font-size:12px; cursor:pointer; }
+@media(max-width:760px) { .effectSelect { max-width:96px; min-height:32px; font-size:11px; } }
