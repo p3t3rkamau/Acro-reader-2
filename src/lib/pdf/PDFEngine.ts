@@ -272,7 +272,7 @@ export class PDFEngine {
       if (anchor) {
         anchor.style.pointerEvents = 'auto';
         anchor.style.touchAction = 'manipulation';
-        anchor.style.webkitTapHighlightColor = 'rgba(57,185,237,.22)';
+        anchor.style.setProperty('-webkit-tap-highlight-color', 'rgba(57,185,237,.22)');
         anchor.setAttribute('aria-label', anchor.getAttribute('aria-label') || 'PDF interactive control');
       }
     });
