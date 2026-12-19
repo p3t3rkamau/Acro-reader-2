@@ -90,7 +90,15 @@
 .shell[data-mode='spread'] .container { background:#d7dfe8; }
 .shell[data-mode='flipbook'] .container { background:radial-gradient(ellipse at center,#344355 0%,#182331 75%); }
 
-.shell[data-mode='flipbook'] :global(.pdfViewer .page) { transform-origin:left center; backface-visibility:hidden; transform-style:preserve-3d; }
+.shell[data-mode='flipbook'] :global(.pdfViewer .page) {
+  transform-origin:left center;
+  backface-visibility:hidden;
+  transform-style:preserve-3d;
+  border-radius:2px;
+  box-shadow:0 12px 32px rgba(0,0,0,.28), 0 2px 5px rgba(0,0,0,.16);
+}
+.shell[data-mode='flipbook'] :global(.pdfViewer .page canvas) { border-radius:2px; }
+.shell[data-mode='flipbook'] :global(.pdfViewer .page.acro-turn) { z-index:5; }
 .shell[data-mode='flipbook'] :global(.pdfViewer .page.acro-turn) { will-change:transform,opacity,filter; }
 @keyframes acroMagazineNext { 0% { transform:perspective(1800px) rotateY(-68deg) translateX(34px); opacity:.62; filter:brightness(.72); box-shadow:18px 8px 28px rgba(0,0,0,.28); } 55% { transform:perspective(1800px) rotateY(8deg) translateX(-3px); opacity:1; filter:brightness(1.04); } 100% { transform:perspective(1800px) rotateY(0) translateX(0); opacity:1; filter:none; box-shadow:none; } }
 @keyframes acroMagazinePrevious { 0% { transform:perspective(1800px) rotateY(68deg) translateX(-34px); opacity:.62; filter:brightness(.72); } 55% { transform:perspective(1800px) rotateY(-8deg) translateX(3px); opacity:1; } 100% { transform:perspective(1800px) rotateY(0) translateX(0); opacity:1; filter:none; } }
