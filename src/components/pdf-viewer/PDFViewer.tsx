@@ -41,7 +41,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   const [readerMode, setReaderMode] = useState<'normal' | 'spread' | 'flipbook'>('normal');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [flipEffect, setFlipEffect] = useState<'magazine' | 'book' | 'album' | 'notebook' | 'slider' | 'cards' | 'coverflow' | 'one-page'>('notebook');
+  const [flipEffect, setFlipEffect] = useState<'magazine' | 'book' | 'album' | 'notebook' | 'slider' | 'cards' | 'coverflow' | 'one-page'>('notebook');\n  const flipEffectHydrated = useRef(false);
   const previousPage = useRef(0);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [pillVisible, setPillVisible] = useState(true);
@@ -67,13 +67,13 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
       if (savedSound === 'true' || savedSound === 'false') setSoundEnabled(savedSound === 'true');
       if (savedEffect && ['magazine', 'book', 'album', 'notebook', 'slider', 'cards', 'coverflow', 'one-page'].includes(savedEffect)) setFlipEffect(savedEffect as typeof flipEffect);
       if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
-      if (savedMode === 'normal' || savedMode === 'spread' || savedMode === 'flipbook') setReaderMode(savedMode);
+      if (savedMode === 'normal' || savedMode === 'spread' || savedMode === 'flipbook') setReaderMode(savedMode);\n      const savedEffect = localStorage.getItem('acroreader-flip-effect');\n      if (savedEffect && ['magazine', 'book', 'album', 'notebook', 'slider', 'cards', 'coverflow', 'one-page'].includes(savedEffect)) setFlipEffect(savedEffect as typeof flipEffect);
     } catch { /* Private browsing may block storage; controls still work in-session. */ }
   }, []);
   useEffect(() => { try { localStorage.setItem('acroreader-theme', theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem('acroreader-reading-mode', readerMode); } catch {} }, [readerMode]);
   useEffect(() => { try { localStorage.setItem('acroreader-flip-sound', String(soundEnabled)); } catch {} }, [soundEnabled]);
-  useEffect(() => { try { localStorage.setItem('acroreader-flip-effect', flipEffect); } catch {} }, [flipEffect]);
+  useEffect(() => {\n    if (!flipEffectHydrated.current) { flipEffectHydrated.current = true; return; }\n    try { localStorage.setItem('acroreader-flip-effect', flipEffect); } catch {}\n  }, [flipEffect]);
   useEffect(() => { engine?.setSpreadMode(readerMode === 'spread' || readerMode === 'flipbook'); }, [engine, readerMode]);
 
   // On iOS Safari the PDF.js annotation overlay can occasionally lose hit-testing
