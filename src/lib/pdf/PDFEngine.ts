@@ -44,6 +44,7 @@ export class PDFEngine {
   private destroyed = false;
   private probe = new AbortController();
   private renderErrors = new Set<number>();
+  private readonly handledActions = new WeakSet<object>();
 
   constructor(
     private readonly rt: PdfjsRuntime,
@@ -231,6 +232,7 @@ export class PDFEngine {
       this.events.onState({ scale: e.scale, scaleValue: e.presetValue ?? String(e.scale) }));
     bus.on('pagerendered', (e: { pageNumber: number; error?: unknown }) => {
       const div = this.viewer.getPageView(e.pageNumber - 1)?.div;
+      if (!e.error) this.normalizeAnnotationLayer(e.pageNumber);
       if (e.error) {
         this.renderErrors.add(e.pageNumber);
         div?.setAttribute('data-render-error', 'true');
@@ -250,16 +252,31 @@ export class PDFEngine {
       'GoBack',
     ]);
     bus.on('namedaction', (e: { action: string }) => {
-      if (supportedNavigationActions.has(e.action)) return;
-      this.events.onNotice(
-        `This button runs the “${e.action}” action, which this reader does not support yet.`,
-      );
+      if (supportedNavigationActions.has(e.action)) { this.events.onJump(); return; }
+      this.events.onNotice(`This PDF action “${e.action}” is not supported in AcroReader yet.`);
     });
   }
 
   // ---- navigation -----------------------------------------------------------------------
 
   get numPages(): number { return this.viewer.pagesCount; }
+
+  /** Preserve annotation/widget appearance and activate pointer/touch hit targets after PDF.js paints. */
+  private normalizeAnnotationLayer(pageNumber: number): void {
+    const page = this.viewer.getPageView(pageNumber - 1)?.div;
+    const layer = page?.querySelector<HTMLElement>('.annotationLayer');
+    if (!layer) return;
+    layer.querySelectorAll<HTMLElement>('.linkAnnotation, .buttonWidgetAnnotation, .widgetAnnotation').forEach((annotation) => {
+      annotation.style.pointerEvents = 'auto';
+      const anchor = annotation.querySelector<HTMLElement>('a');
+      if (anchor) {
+        anchor.style.pointerEvents = 'auto';
+        anchor.style.touchAction = 'manipulation';
+        anchor.style.webkitTapHighlightColor = 'rgba(57,185,237,.22)';
+        anchor.setAttribute('aria-label', anchor.getAttribute('aria-label') || 'PDF interactive control');
+      }
+    });
+  }
 
   /** PDF.js native spread layout; 0 = single page, 1 = odd-page spreads. */
   setSpreadMode(enabled: boolean): void {
