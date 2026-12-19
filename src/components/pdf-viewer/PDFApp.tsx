@@ -18,7 +18,23 @@ export default function PDFApp() {
     const params = new URLSearchParams(window.location.search);
     const raw = params.get('url');
     const requestedPage = Number.parseInt(params.get('page') ?? '', 10);
-    setInitialPage(Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : undefined);
+    const explicitPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : undefined;
+    setInitialPage(explicitPage);
+    // Authenticated readers can resume their last page; an explicit ?page= always wins.
+    if (!explicitPage && raw?.startsWith('/api/documents/')) {
+      try {
+        const docUrl = new URL(raw, window.location.origin);
+        const match = docUrl.pathname.match(/^\\/api\\/documents\\/([^/]+)\\/file$/);
+        const revisionId = docUrl.searchParams.get('revision');
+        if (match && revisionId && !docUrl.searchParams.has('trial')) {
+          const query = new URLSearchParams({ documentId: match[1], revisionId });
+          void fetch(`/api/user/document-progress?${query}`, { credentials: 'same-origin' })
+            .then((res) => res.ok ? res.json() : null)
+            .then((data) => { if (data?.page > 1) setInitialPage(data.page); })
+            .catch(() => {});
+        }
+      } catch { /* Resume is optional; opening the document must still work. */ }
+    }
     if (!raw) return;
     const parsed = parsePDFUrl(raw)
       ?? (raw.startsWith('/api/documents/') ? new URL(raw, window.location.origin) : null);
