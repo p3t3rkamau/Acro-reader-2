@@ -90,3 +90,6 @@
 .shell[data-mode='spread'] .container { background:#d7dfe8; }
 .shell[data-mode='flipbook'] .container { background:radial-gradient(ellipse at center,#344355 0%,#182331 75%); }
 .shell[data-mode='flipbook'] .pdfViewer .page { transform-origin:left center; backface-visibility:hidden; }
+
+.shell[data-theme='light'] .toast { background:#17202b; color:#fff; }
+.shell[data-theme='light'] .scrim { background:rgba(18,28,40,.35); }
