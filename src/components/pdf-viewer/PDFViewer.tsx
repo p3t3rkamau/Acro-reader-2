@@ -40,6 +40,9 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
 
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [readerMode, setReaderMode] = useState<'normal' | 'spread' | 'flipbook'>('normal');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const previousPage = useRef(0);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [pillVisible, setPillVisible] = useState(true);
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
@@ -54,6 +57,49 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   const onNotice = useCallback((text: string) => setNotice({ id: Date.now(), text }), []);
 
   const { state, engine, passwordRequest } = usePDFDocument(source, containerRef, viewerRef, { onJump, onNotice, compactPages: phone });
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('acroreader-theme');
+      const savedMode = localStorage.getItem('acroreader-reading-mode');
+      if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
+      if (savedMode === 'normal' || savedMode === 'spread' || savedMode === 'flipbook') setReaderMode(savedMode);
+    } catch { /* Private browsing may block storage; controls still work in-session. */ }
+  }, []);
+  useEffect(() => { try { localStorage.setItem('acroreader-theme', theme); } catch {} }, [theme]);
+  useEffect(() => { try { localStorage.setItem('acroreader-reading-mode', readerMode); } catch {} }, [readerMode]);
+  useEffect(() => { engine?.setSpreadMode(readerMode === 'spread' || readerMode === 'flipbook'); }, [engine, readerMode]);
+
+  // Every page change (including PDF GoTo actions) gets the same optional page-turn cue.
+  useEffect(() => {
+    if (state.status !== 'ready' || state.currentPage < 1) return;
+    if (previousPage.current === 0) { previousPage.current = state.currentPage; return; }
+    if (previousPage.current === state.currentPage) return;
+    previousPage.current = state.currentPage;
+    if (readerMode !== 'flipbook') return;
+    const page = containerRef.current?.querySelector<HTMLElement>(`.page[data-page-number=\\"${state.currentPage}\\"]`);
+    if (page) {
+      page.classList.remove('acro-turn');
+      void page.offsetWidth;
+      page.classList.add('acro-turn');
+      window.setTimeout(() => page.classList.remove('acro-turn'), 600);
+    }
+    // Tiny synthesized paper-flick cue (no remote audio asset); optional and gesture initiated.
+    try {
+      const AudioContextCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioContextCtor) {
+        const ctx = new AudioContextCtor();
+        const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.075), ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) * .18;
+        const source = ctx.createBufferSource(); source.buffer = buffer;
+        const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 1500;
+        const gain = ctx.createGain(); gain.gain.value = .35;
+        source.connect(filter); filter.connect(gain); gain.connect(ctx.destination); source.start();
+        source.onended = () => { void ctx.close(); };
+      }
+    } catch { /* Audio is decorative; navigation always succeeds without it. */ }
+  }, [readerMode, state.currentPage, state.status]);
   const name = sourceName(source);
   const title = state.title ?? name;
 
@@ -144,10 +190,10 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
 
   return (
     <ErrorBoundary onReset={onClose}>
-      <div className={styles.shell} data-layout={layout}>
+      <div className={styles.shell} data-layout={layout} data-theme={theme} data-mode={readerMode}>
         <PDFToolbar layout={layout} title={title} state={state} outlineOpen={outlineOpen} visible={!phone || headerVisible}
           onToggleOutline={() => setOutlineOpen((o) => !o)} onClose={onClose}
-          onReport={() => setReportOpen(true)} {...common} />
+          readerMode={readerMode} theme={theme} onReaderMode={setReaderMode} onTheme={() => setTheme((t) => t === 'dark' ? 'light' : 'dark')} {...common} />
 
         <div className={styles.body}>
           {outlineOpen && layout === 'desktop' && (
