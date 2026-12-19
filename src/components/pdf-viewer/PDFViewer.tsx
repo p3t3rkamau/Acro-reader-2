@@ -11,7 +11,6 @@ import { PDFError } from './PDFError';
 import { PDFLoading } from './PDFLoading';
 import { PDFMobileControls } from './PDFMobileControls';
 import { PDFPasswordDialog } from './PDFPasswordDialog';
-import { PDFReport } from './PDFReport';
 import { PDFToolbar } from './PDFToolbar';
 import styles from './PDFViewer.module.scss';
 
@@ -39,9 +38,9 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   const setContainerRef = useCallback((node: HTMLDivElement | null) => { containerRef.current = node; setContainer(node); }, []);
 
   const [outlineOpen, setOutlineOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
   const [readerMode, setReaderMode] = useState<'normal' | 'spread' | 'flipbook'>('normal');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const previousPage = useRef(0);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [pillVisible, setPillVisible] = useState(true);
@@ -62,12 +61,15 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
     try {
       const savedTheme = localStorage.getItem('acroreader-theme');
       const savedMode = localStorage.getItem('acroreader-reading-mode');
+      const savedSound = localStorage.getItem('acroreader-flip-sound');
+      if (savedSound === 'true' || savedSound === 'false') setSoundEnabled(savedSound === 'true');
       if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
       if (savedMode === 'normal' || savedMode === 'spread' || savedMode === 'flipbook') setReaderMode(savedMode);
     } catch { /* Private browsing may block storage; controls still work in-session. */ }
   }, []);
   useEffect(() => { try { localStorage.setItem('acroreader-theme', theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem('acroreader-reading-mode', readerMode); } catch {} }, [readerMode]);
+  useEffect(() => { try { localStorage.setItem('acroreader-flip-sound', String(soundEnabled)); } catch {} }, [soundEnabled]);
   useEffect(() => { engine?.setSpreadMode(readerMode === 'spread' || readerMode === 'flipbook'); }, [engine, readerMode]);
 
   // Every page change (including PDF GoTo actions) gets the same optional page-turn cue.
@@ -85,6 +87,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
       window.setTimeout(() => page.classList.remove('acro-turn'), 600);
     }
     // Tiny synthesized paper-flick cue (no remote audio asset); optional and gesture initiated.
+    if (!soundEnabled) return;
     try {
       const AudioContextCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (AudioContextCtor) {
@@ -99,7 +102,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
         source.onended = () => { void ctx.close(); };
       }
     } catch { /* Audio is decorative; navigation always succeeds without it. */ }
-  }, [readerMode, state.currentPage, state.status]);
+  }, [readerMode, soundEnabled, state.currentPage, state.status]);
   const name = sourceName(source);
   const title = state.title ?? name;
 
@@ -169,10 +172,10 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
   }, [notice]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !reportOpen && outlineOpen) setOutlineOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && outlineOpen) setOutlineOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [outlineOpen, reportOpen]);
+  }, [outlineOpen]);
 
   const selectBookmark = useCallback((node: OutlineNode) => {
     engine?.goToBookmark(node);
@@ -193,7 +196,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
       <div className={styles.shell} data-layout={layout} data-theme={theme} data-mode={readerMode}>
         <PDFToolbar layout={layout} title={title} state={state} outlineOpen={outlineOpen} visible={!phone || headerVisible}
           onToggleOutline={() => setOutlineOpen((o) => !o)} onClose={onClose}
-          readerMode={readerMode} theme={theme} onReaderMode={setReaderMode} onTheme={() => setTheme((t) => t === 'dark' ? 'light' : 'dark')} {...common} />
+          readerMode={readerMode} theme={theme} onReaderMode={setReaderMode} onTheme={() => setTheme((t) => t === 'dark' ? 'light' : 'dark')} soundEnabled={soundEnabled} onSound={() => setSoundEnabled((v) => !v)} {...common} />
 
         <div className={styles.body}>
           {outlineOpen && layout === 'desktop' && (
@@ -225,7 +228,6 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
             <PDFBookmarks mode="overlay" outline={state.outline} onSelect={selectBookmark} onClose={() => setOutlineOpen(false)} />
           </>
         )}
-        {reportOpen && engine && <PDFReport engine={engine} state={state} onClose={() => setReportOpen(false)} />}
         {passwordRequest && (
           <PDFPasswordDialog wrong={passwordRequest.wrong} onSubmit={passwordRequest.resolve} onCancel={() => passwordRequest.resolve(null)} />
         )}
