@@ -52,4 +52,4 @@ This confirms the test fixture contains real named and direct GoTo actions. It d
 - Phone, tablet and desktop layout; Safari and Chromium.
 - Build/typecheck, memory profiling and long-document performance.
 
-No production build, TypeScript check, browser automation, or physical-device acceptance run has been completed yet. The sample PDF was structurally inspected only; button clicks and GoTo dispatch remain unverified. Do not merge the draft PR until those checks pass.
+Automated checks are being rerun after the latest gesture fixes. Browser automation and physical-device acceptance still require a running app and device/browser session. The sample PDF was structurally inspected only; button clicks and GoTo dispatch remain unverified. Do not merge the draft PR until those checks pass.
