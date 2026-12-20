@@ -58,6 +58,10 @@ export function drawPhysicalPageCurl(
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
 
+  // Reveal the adjacent page beneath the moving sheet. The reverse side below
+  // is rendered from the outgoing sheet itself, not from this under-page.
+  context.drawImage(back, 0, 0, width, height);
+
   // Soft ambient cast shadow at the moving fold.
   context.save();
   context.globalAlpha = 0.18 * shadowStrength;
@@ -79,9 +83,10 @@ export function drawPhysicalPageCurl(
     const projectedX = folded ? foldAt + directionSign * radius * Math.sin(theta) : center;
 
     if (folded) {
-      // The back side is visible after the fold passes 90 degrees.
+      // The reverse side belongs to the turning sheet. Mirror its own
+      // artwork after the fold crosses 90 degrees; `back` is the page below.
       const showBack = theta > Math.PI * 0.5;
-      const source = showBack ? back : front;
+      const source = front;
       const sourceX = showBack ? width - x1 : x0;
       const sourceW = Math.max(1, x1 - x0);
       const destX = projectedX - projectedWidth * 0.5;
