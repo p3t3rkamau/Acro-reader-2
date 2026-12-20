@@ -21,6 +21,18 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect 
   const previousPage = useRef(0);
   const frame = useRef(0);
   const overlay = useRef<HTMLCanvasElement | null>(null);
+  const lastScrollAt = useRef(0);
+
+  // PDF.js updates currentPage while the reader is being vertically scrolled.
+  // Those viewport changes are not deliberate page-turn gestures and must not
+  // trigger a curl (especially in Magazine mode). Keep this signal local to the
+  // presentation layer; PDF.js navigation and scroll behavior remain untouched.
+  useEffect(() => {
+    if (!container) return;
+    const markScroll = () => { lastScrollAt.current = performance.now(); };
+    container.addEventListener('scroll', markScroll, { passive: true });
+    return () => container.removeEventListener('scroll', markScroll);
+  }, [container]);
 
   useEffect(() => {
     if (!container || !enabled || currentPage < 1) {
@@ -34,6 +46,9 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect 
     const from = previousPage.current;
     previousPage.current = currentPage;
     if (from === currentPage) return;
+    // A page-number change caused by ordinary viewport scrolling should remain
+    // a scroll, not be misinterpreted as a page-turn animation.
+    if (performance.now() - lastScrollAt.current < 220) return;
 
     const direction = currentPage > from ? 'forward' : 'backward';
     const oldPage = container.querySelector<HTMLElement>(`.page[data-page-number="${from}"]`);
@@ -78,7 +93,9 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect 
     back.width = canvas.width; back.height = canvas.height;
     back.getContext('2d')?.drawImage(newCanvas, 0, 0, back.width, back.height);
 
-    const duration = effect === 'album' ? 470 : effect === 'notebook' ? 520 : effect === 'book' ? 620 : 560;
+    // Keep turns snappy; style differences come from material/lighting as well
+    // as timing, rather than making every preset a slow variation of one effect.
+    const duration = effect === 'album' ? 390 : effect === 'notebook' ? 300 : effect === 'book' ? 460 : 340;
     const start = performance.now();
     cancelAnimationFrame(frame.current);
     const animate = (now: number) => {
@@ -89,8 +106,8 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect 
       drawPhysicalPageCurl(ctx, front, back, canvas!.width, canvas!.height, {
         progress: Math.max(0.002, Math.min(0.998, progress)),
         direction,
-        curvature: effect === 'book' ? 0.82 : effect === 'album' ? 0.42 : effect === 'notebook' ? 0.58 : 0.72,
-        shadow: effect === 'album' ? 0.45 : 0.78,
+        curvature: effect === 'book' ? 0.92 : effect === 'album' ? 0.36 : effect === 'notebook' ? 0.48 : 0.68,
+        shadow: effect === 'album' ? 0.62 : effect === 'book' ? 0.9 : effect === 'notebook' ? 0.48 : 0.72,
         spineX: direction === 'forward' ? 0.04 : 0.96,
       });
       if (raw < 1) frame.current = requestAnimationFrame(animate);
