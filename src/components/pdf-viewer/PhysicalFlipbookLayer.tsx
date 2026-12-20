@@ -23,6 +23,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
   const frame = useRef(0);
   const overlay = useRef<HTMLCanvasElement | null>(null);
   const lastScrollAt = useRef(0);
+  const skipNextPageAnimation = useRef(false);
   const gesture = useRef<{ startX: number; startY: number; lastX: number; lastAt: number; velocity: number; progress: number; direction: 'forward' | 'backward'; page: HTMLElement; front: HTMLCanvasElement; back: HTMLCanvasElement; rect: DOMRect; active: boolean } | null>(null);
 
   // PDF.js updates currentPage while the reader is being vertically scrolled.
@@ -79,7 +80,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
         if (t < 1) settleFrame = requestAnimationFrame(tick);
         else {
           overlay.current?.remove();
-          if (commit) onTurn(direction);
+          if (commit) { skipNextPageAnimation.current = true; onTurn(direction); }
         }
       };
       settleFrame = requestAnimationFrame(tick);
@@ -164,6 +165,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
     const from = previousPage.current;
     previousPage.current = currentPage;
     if (from === currentPage) return;
+    if (skipNextPageAnimation.current) { skipNextPageAnimation.current = false; return; }
     // A page-number change caused by ordinary viewport scrolling should remain
     // a scroll, not be misinterpreted as a page-turn animation.
     if (performance.now() - lastScrollAt.current < 220) return;
