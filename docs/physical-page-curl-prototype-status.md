@@ -1,39 +1,46 @@
-# Physical page-curl engine — prototype status
+# Physical flipbook engine — implementation status
 
 Branch: `feature/physical-page-curl-engine`
 
-## Implemented in this commit
+## Implemented prototype
 
-`src/lib/pdf/PhysicalPageCurl.ts` is the first renderer core prototype:
-- Draws a page sheet using a strip mesh and cylindrical fold projection.
-- Supports forward and backward turns.
-- Exposes curvature and shadow controls.
-- Draws the page reverse, fold lighting, edge highlight, ambient cast shadow and gutter shading.
-- Includes bounded-DPR page snapshot helper.
-- Operates only on raster snapshots; it does not mutate PDF.js DOM or PDF widget annotations.
+- Mesh-based canvas page curl with forward/backward direction, adjustable curvature and shadow.
+- Reveals the adjacent page underneath the moving sheet.
+- Mirrors the outgoing sheet artwork for its reverse side rather than incorrectly using the next page as the reverse.
+- Corrected canvas transform for the reverse-side projection.
+- Bounded device-pixel-ratio animation overlay; PDF.js remains the source of truth.
+- Drag from the page edge for Magazine, Book, Album and Notebook.
+- Release threshold and velocity-based flick completion; short pulls animate back to rest.
+- Pointer cancellation, edge/page boundary guards, and protection against a duplicate page-change animation.
+- Corner hover anticipation for Magazine and Book. Hover only lifts the corner; it never navigates.
+- Horizontal swipe navigation for Slider, Cards, Coverflow and One Page presets.
+- Separate visual treatments for Slider, Cards, Coverflow and One Page; Cards includes stacked-sheet decoration.
+- Live PDF.js widget/annotation DOM is not cloned, reparented, flattened or replaced by the canvas overlay.
 
-## Important status
+## What this is not yet
 
-This is the renderer core, **not yet wired into the production Flipbook UI**. It must not be presented as a complete Heyzine-like engine yet. The next implementation step is a turn controller and PDF.js integration:
-1. Capture the outgoing and underlying incoming page canvases at current display scale.
-2. Draw the next page as the reveal background.
-3. Animate `progress` with requestAnimationFrame and an easing curve.
-4. Keep PDF.js annotation widgets live on the stationary page; temporarily make the moving sheet overlay inert.
-5. At completion, let PDF.js own the final page and restore its annotations.
-6. Route PDF.js pagechanging/navigation events through this controller without recursive navigation.
+This is an integrated prototype, not a production-certified Heyzine-equivalent engine. Several refinements remain:
+- More physically accurate reverse-paper texture, thickness and lighting across the whole turn.
+- Drag interaction polish across spreads, touch devices and different PDF.js page layouts.
+- A true card-stack navigation model and a richer multi-page Coverflow arrangement; current versions provide distinct presentation/transition styles and swipe navigation, not a fully independent 3D carousel/card deck.
+- Snapshot/cache lifecycle and large-document performance profiling.
+- Full keyboard, accessibility and reduced-motion acceptance pass.
 
-## Design constraints
+## Safety constraints
 
+- PDF.js remains responsible for document rendering, links, widgets, GoTo actions, bookmarks and search.
 - Do not clone/reparent PDF.js annotation DOM.
-- Do not alter PDF bytes, authentication, access checks, document APIs or progress persistence.
-- Do not rasterize every page of a large manual at once; cache only a small window around current page/spread and release stale snapshots.
-- Reduced-motion must bypass animation but keep navigation.
-- The current reader remains the fallback until actual QRH acceptance tests pass.
+- Do not alter PDF bytes, authentication, licensing, access checks, document APIs or progress persistence.
+- Do not render every page of a large manual at once.
+- Normal and Two-page modes remain unchanged; Flipbook remains opt-in until acceptance tests pass.
 
 ## Acceptance tests still pending
 
-- Supplied 3-page QRH, original appearance and all buttons.
-- Forward/backward turn, direct GoTo and return-to-page-1 actions.
-- Mouse drag, touch drag, toolbar navigation, bookmarks and search.
-- Responsive spread/phone layout.
-- Build/typecheck, Safari cloud device run, and long-document memory/performance.
+- Supplied 3-page QRH: original appearance and all 180 widget buttons.
+- Forward/backward turns and named/direct GoTo actions, including return-to-page-1.
+- Toolbar navigation, bookmarks, search and resume progress.
+- Mouse and touch interaction without breaking vertical scrolling or PDF controls.
+- Phone, tablet and desktop layout; Safari and Chromium.
+- Build/typecheck, memory profiling and long-document performance.
+
+No local build or browser/device acceptance run has been performed in this environment. Do not merge the draft PR until those checks pass.
