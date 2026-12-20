@@ -220,6 +220,66 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
     };
   }, [container, enabled, effect, onTurn]);
 
+
+  // Coverflow: show live-neighbour previews as inert visual cards around the
+  // active PDF.js page. Only the side controls receive pointer input; the
+  // active page and its annotation/widget layer remain untouched and clickable.
+  useEffect(() => {
+    if (!container || !enabled || effect !== 'coverflow') return;
+    const active = container.querySelector<HTMLElement>(`.page[data-page-number="${currentPage}"]`);
+    const activeRect = active?.getBoundingClientRect();
+    if (!active || !activeRect || activeRect.width < 2 || activeRect.height < 2) return;
+    const buttons: HTMLButtonElement[] = [];
+    const makePreview = (pageNumber: number, direction: 'backward' | 'forward') => {
+      const page = container.querySelector<HTMLElement>(`.page[data-page-number="${pageNumber}"]`);
+      const source = page?.querySelector<HTMLCanvasElement>('canvas');
+      if (!source) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'acro-coverflow-neighbour';
+      button.setAttribute('aria-label', direction === 'backward' ? `Go to page ${pageNumber}` : `Go to page ${pageNumber}`);
+      button.style.cssText = [
+        'position:fixed','z-index:90','top:0','width:clamp(66px,12vw,148px)',
+        'height:min(42vh,220px)','padding:0','overflow:hidden','border:1px solid rgba(255,255,255,.35)',
+        'border-radius:7px','background:#172331','box-shadow:0 16px 36px rgba(0,0,0,.38)',
+        'cursor:pointer','transform-style:preserve-3d','transition:transform 180ms ease,opacity 180ms ease',
+      ].join(';');
+      const preview = document.createElement('canvas');
+      preview.width = Math.min(source.width, 360);
+      preview.height = Math.max(1, Math.round(preview.width * source.height / Math.max(1, source.width)));
+      preview.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain';
+      preview.getContext('2d')?.drawImage(source, 0, 0, preview.width, preview.height);
+      button.appendChild(preview);
+      button.addEventListener('click', () => onTurn(direction));
+      document.body.appendChild(button);
+      buttons.push(button);
+      const sideWidth = Math.min(148, Math.max(66, window.innerWidth * .12));
+      const gap = Math.min(26, Math.max(8, window.innerWidth * .018));
+      const left = direction === 'backward'
+        ? Math.max(4, activeRect.left - sideWidth - gap)
+        : Math.min(window.innerWidth - sideWidth - 4, activeRect.right + gap);
+      button.style.left = `${left}px`;
+      button.style.top = `${activeRect.top + Math.max(0, (activeRect.height - Math.min(activeRect.height * .42, 220)) / 2)}px`;
+      button.style.height = `${Math.min(activeRect.height * .42, 220)}px`;
+      button.style.transform = direction === 'backward'
+        ? 'perspective(900px) rotateY(24deg) scale(.92)'
+        : 'perspective(900px) rotateY(-24deg) scale(.92)';
+    };
+    makePreview(currentPage - 1, 'backward');
+    makePreview(currentPage + 1, 'forward');
+    const reposition = () => {
+      // Rebuild on scroll/resize so the preview controls track the live page.
+      buttons.forEach((button) => button.remove());
+    };
+    container.addEventListener('scroll', reposition, { passive: true });
+    window.addEventListener('resize', reposition);
+    return () => {
+      container.removeEventListener('scroll', reposition);
+      window.removeEventListener('resize', reposition);
+      buttons.forEach((button) => button.remove());
+    };
+  }, [container, enabled, effect, currentPage, onTurn]);
+
   // Desktop corner anticipation: hovering near a page corner lifts the sheet
   // slightly but never navigates. The overlay is pointer-inert, so PDF widgets
   // and links remain owned by PDF.js.
