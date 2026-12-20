@@ -240,6 +240,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'acro-coverflow-neighbour';
+      button.dataset.direction = direction;
       button.setAttribute('aria-label', direction === 'backward' ? `Go to page ${pageNumber}` : `Go to page ${pageNumber}`);
       button.style.cssText = [
         'position:fixed','z-index:90','top:0','width:clamp(66px,12vw,148px)',
@@ -271,8 +272,17 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
     makePreview(currentPage - 1, 'backward');
     makePreview(currentPage + 1, 'forward');
     const reposition = () => {
-      // Rebuild on scroll/resize so the preview controls track the live page.
-      buttons.forEach((button) => button.remove());
+      const rect = active.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) { buttons.forEach((button) => { button.style.visibility = 'hidden'; }); return; }
+      buttons.forEach((button) => {
+        const direction = button.dataset.direction as 'backward' | 'forward';
+        const width = button.getBoundingClientRect().width || Math.min(148, Math.max(66, window.innerWidth * .12));
+        const gap = Math.min(26, Math.max(8, window.innerWidth * .018));
+        const left = direction === 'backward' ? Math.max(4, rect.left - width - gap) : Math.min(window.innerWidth - width - 4, rect.right + gap);
+        button.style.left = `${left}px`;
+        button.style.top = `${rect.top + Math.max(0, (rect.height - Math.min(rect.height * .42, 220)) / 2)}px`;
+        button.style.visibility = 'visible';
+      });
     };
     container.addEventListener('scroll', reposition, { passive: true });
     window.addEventListener('resize', reposition);
