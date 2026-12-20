@@ -22,6 +22,12 @@ export interface CurlOptions {
   shadow?: number;
   /** Optional book-gutter position in normalized canvas coordinates. */
   spineX?: number;
+  /** Visible sheet-edge depth, normalized to the page width (0..1). */
+  paperThickness?: number;
+  /** Subtle paper-surface texture/lighting intensity (0..1). */
+  texture?: number;
+  /** Gloss highlight intensity for coated album stock (0..1). */
+  gloss?: number;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -47,6 +53,9 @@ export function drawPhysicalPageCurl(
   const radius = Math.max(18, width * (0.045 + 0.11 * clamp(options.curvature ?? 0.65, 0, 1)));
   const shadowStrength = clamp(options.shadow ?? 0.7, 0, 1);
   const spineX = clamp(options.spineX ?? 0.5, 0.05, 0.95) * width;
+  const paperThickness = clamp(options.paperThickness ?? 0.35, 0, 1);
+  const texture = clamp(options.texture ?? 0.22, 0, 1);
+  const gloss = clamp(options.gloss ?? 0.08, 0, 1);
 
   // Mesh resolution is intentionally adaptive but capped to avoid costly redraws
   // on mobile Safari and high-DPI displays.
@@ -113,6 +122,31 @@ export function drawPhysicalPageCurl(
     }
   }
 
+  // Fine material lighting keeps paper from reading as a flat plastic plane.
+  // Keep it low contrast so the PDF artwork is never obscured.
+  if (texture > 0.01 || gloss > 0.01) {
+    const sheen = context.createLinearGradient(foldAt - radius, 0, foldAt + radius, 0);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.35, `rgba(255,255,255,${0.025 * texture})`);
+    sheen.addColorStop(0.55, `rgba(92,78,58,${0.018 * texture})`);
+    sheen.addColorStop(0.78, `rgba(255,255,255,${0.16 * gloss})`);
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    context.fillStyle = sheen;
+    context.fillRect(foldAt - radius, 0, radius * 2, height);
+  }
+
+  // Layered edge lines suggest the physical stock thickness near the fold.
+  if (paperThickness > 0.01) {
+    const edgeWidth = Math.max(1, radius * (0.025 + paperThickness * 0.055));
+    const edge = context.createLinearGradient(foldAt - edgeWidth, 0, foldAt + edgeWidth, 0);
+    edge.addColorStop(0, 'rgba(30,25,20,0)');
+    edge.addColorStop(0.45, `rgba(35,29,22,${0.08 + paperThickness * 0.14})`);
+    edge.addColorStop(0.7, `rgba(255,250,238,${0.08 + paperThickness * 0.12})`);
+    edge.addColorStop(1, 'rgba(30,25,20,0)');
+    context.fillStyle = edge;
+    context.fillRect(foldAt - edgeWidth, 0, edgeWidth * 2, height);
+  }
+
   // A narrow gutter shadow anchors the sheet in a book rather than a floating card.
   const gutter = context.createLinearGradient(spineX - radius * 0.55, 0, spineX + radius * 0.55, 0);
   gutter.addColorStop(0, 'rgba(0,0,0,0)');
@@ -127,12 +161,15 @@ export function drawPhysicalPageCurl(
 /** Render a page snapshot to a canvas sized for a bounded device pixel ratio. */
 export function createPageSnapshot(
   source: HTMLCanvasElement,
-  maxPixelRatio = 1.5,
+  maxPixels = 2_400_000,
 ): HTMLCanvasElement {
   const snapshot = document.createElement('canvas');
-  const ratio = clamp(Math.min(window.devicePixelRatio || 1, maxPixelRatio), 1, maxPixelRatio);
-  snapshot.width = Math.max(1, Math.round(source.width * ratio));
-  snapshot.height = Math.max(1, Math.round(source.height * ratio));
+  // PDF.js canvases are already rendered at their chosen device scale. Do not
+  // multiply backing dimensions by devicePixelRatio again: that wastes memory.
+  const sourcePixels = Math.max(1, source.width * source.height);
+  const scale = Math.min(1, Math.sqrt(Math.max(1, maxPixels) / sourcePixels));
+  snapshot.width = Math.max(1, Math.round(source.width * scale));
+  snapshot.height = Math.max(1, Math.round(source.height * scale));
   const ctx = snapshot.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable for page snapshot.');
   ctx.drawImage(source, 0, 0, snapshot.width, snapshot.height);
