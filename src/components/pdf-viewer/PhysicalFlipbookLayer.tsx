@@ -199,6 +199,11 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       start = null;
       if (!claimed) return;
       const commit = Math.abs(dx) >= 72 || (Math.abs(dx) >= 24 && Math.abs(velocity) > .55);
+      if (page) {
+        page.style.transition = 'transform 180ms ease-out';
+        page.style.transform = commit ? `translateX(${dx < 0 ? '-105%' : '105%'}) rotate(${dx < 0 ? '-4deg' : '4deg'})` : '';
+        window.setTimeout(() => { page.style.transition = ''; page.style.transform = ''; }, 190);
+      }
       if (commit) onTurn(dx < 0 ? 'forward' : 'backward');
       claimed = false;
     };
@@ -303,7 +308,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
     const newPage = container.querySelector<HTMLElement>(`.page[data-page-number="${currentPage}"]`);
     const oldCanvas = oldPage?.querySelector<HTMLCanvasElement>('canvas');
     const newCanvas = newPage?.querySelector<HTMLCanvasElement>('canvas');
-    if (!oldCanvas || !newCanvas) return;
+    if (!oldCanvas || !newCanvas || !newPage) return;
 
     const stage = container.parentElement;
     if (!stage) return;
