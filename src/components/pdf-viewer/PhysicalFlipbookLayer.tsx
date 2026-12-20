@@ -138,12 +138,12 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       if (g.active) settle(g, g.progress, 0, g.direction, false);
     };
     container.addEventListener('pointerdown', onDown);
-    container.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
     return () => {
       container.removeEventListener('pointerdown', onDown);
-      container.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
       cancelAnimationFrame(settleFrame);
