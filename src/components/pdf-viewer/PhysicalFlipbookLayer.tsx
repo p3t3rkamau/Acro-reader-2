@@ -41,7 +41,8 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
   // for PDF.js widgets, links, and form controls. Vertical pan is never claimed.
   useEffect(() => {
     if (!container || !enabled || !['magazine', 'book', 'album', 'notebook'].includes(effect)) return;
-    const edgeWidth = 34;
+    const edgeWidth = window.matchMedia('(pointer: coarse)').matches ? 52 : 34;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let settleFrame = 0;
     const drawGesture = (progress: number, direction: 'forward' | 'backward', target = gesture.current) => {
       const g = target;
@@ -67,13 +68,22 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
         curvature: effect === 'book' ? .92 : effect === 'album' ? .36 : effect === 'notebook' ? .48 : .68,
         shadow: effect === 'book' ? .9 : effect === 'album' ? .62 : effect === 'notebook' ? .48 : .72,
         spineX: direction === 'forward' ? .04 : .96,
+        paperThickness: effect === 'book' ? .9 : effect === 'album' ? .72 : effect === 'notebook' ? .18 : .42,
+        texture: effect === 'album' ? .12 : effect === 'book' ? .42 : .3,
+        gloss: effect === 'album' ? .72 : .04,
       });
     };
     const settle = (target: NonNullable<typeof gesture.current>, from: number, to: number, direction: 'forward' | 'backward', commit: boolean) => {
       cancelAnimationFrame(settleFrame);
       const started = performance.now();
-      const duration = Math.max(110, Math.min(260, 110 + Math.abs(to - from) * 170));
+      const duration = reducedMotion ? 0 : Math.max(110, Math.min(260, 110 + Math.abs(to - from) * 170));
       const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+      if (duration === 0) {
+        drawGesture(to, direction, target);
+        overlay.current?.remove();
+        if (commit) { skipNextPageAnimation.current = true; onTurn(direction); }
+        return;
+      }
       const tick = (now: number) => {
         const t = Math.min(1, (now - started) / duration);
         drawGesture(from + (to - from) * ease(t), direction, target);
@@ -256,6 +266,9 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
         curvature: effect === 'book' ? .92 : .68,
         shadow: effect === 'book' ? .9 : .72,
         spineX: direction === 'forward' ? .04 : .96,
+        paperThickness: effect === 'book' ? .9 : effect === 'album' ? .72 : effect === 'notebook' ? .18 : .42,
+        texture: effect === 'album' ? .12 : effect === 'book' ? .42 : .3,
+        gloss: effect === 'album' ? .72 : .04,
       });
     };
     const clear = () => { if (!gesture.current) overlay.current?.remove(); };
