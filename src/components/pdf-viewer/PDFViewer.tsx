@@ -236,7 +236,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
             <div ref={setContainerRef} className={styles.container} tabIndex={0} aria-label={`${title}, ${state.numPages} pages`}>
               <div ref={viewerRef} className="pdfViewer" />
             </div>
-            <PhysicalFlipbookLayer container={container} currentPage={state.currentPage} enabled={readerMode === 'flipbook'} effect={flipEffect} />
+            <PhysicalFlipbookLayer container={container} currentPage={state.currentPage} enabled={readerMode === 'flipbook'} effect={flipEffect} onTurn={(direction) => direction === 'forward' ? engine?.nextPage() : engine?.previousPage()} />
 
             {state.status === 'loading' && <PDFLoading name={name} numPages={state.numPages} progress={state.loadProgress} />}
             {state.status === 'error' && state.error && <PDFError error={state.error} onClose={onClose} />}
