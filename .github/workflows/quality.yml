@@ -1,4 +1,5 @@
 name: AcroReader quality checks
+# Includes physical flipbook engine branch acceptance gates.
 
 on:
   pull_request:
