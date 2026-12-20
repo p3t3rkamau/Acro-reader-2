@@ -153,6 +153,70 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
     };
   }, [container, enabled, effect, onTurn]);
 
+
+  // Desktop corner anticipation: hovering near a page corner lifts the sheet
+  // slightly but never navigates. The overlay is pointer-inert, so PDF widgets
+  // and links remain owned by PDF.js.
+  useEffect(() => {
+    if (!container || !enabled || !['magazine', 'book'].includes(effect)) return;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.buttons !== 0 || gesture.current) return;
+      const target = event.target as HTMLElement;
+      if (target.closest('.annotationLayer, a, button, input, select, textarea')) {
+        overlay.current?.remove();
+        return;
+      }
+      const page = target.closest<HTMLElement>('.page[data-page-number]');
+      if (!page) { overlay.current?.remove(); return; }
+      const rect = page.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const inCorner = y < 72 || y > rect.height - 72;
+      const direction = x < 58 ? 'backward' : x > rect.width - 58 ? 'forward' : null;
+      if (!inCorner || !direction) { overlay.current?.remove(); return; }
+      const pageNumber = Number(page.dataset.pageNumber);
+      const adjacent = container.querySelector<HTMLElement>(
+        `.page[data-page-number="${pageNumber + (direction === 'forward' ? 1 : -1)}"]`
+      );
+      const front = page.querySelector<HTMLCanvasElement>('canvas');
+      const back = adjacent?.querySelector<HTMLCanvasElement>('canvas');
+      if (!front || !back) { overlay.current?.remove(); return; }
+      let canvas = overlay.current;
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.className = 'acro-physical-curl-overlay';
+        canvas.setAttribute('aria-hidden', 'true');
+        overlay.current = canvas;
+      }
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(rect.width * ratio));
+      canvas.height = Math.max(1, Math.round(rect.height * ratio));
+      Object.assign(canvas.style, {
+        position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`,
+        width: `${rect.width}px`, height: `${rect.height}px`,
+        zIndex: '100', pointerEvents: 'none',
+      });
+      if (!canvas.isConnected) document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawPhysicalPageCurl(ctx, front, back, canvas.width, canvas.height, {
+        progress: .12, direction,
+        curvature: effect === 'book' ? .92 : .68,
+        shadow: effect === 'book' ? .9 : .72,
+        spineX: direction === 'forward' ? .04 : .96,
+      });
+    };
+    const clear = () => { if (!gesture.current) overlay.current?.remove(); };
+    container.addEventListener('pointermove', onMove);
+    container.addEventListener('pointerleave', clear);
+    return () => {
+      container.removeEventListener('pointermove', onMove);
+      container.removeEventListener('pointerleave', clear);
+      overlay.current?.remove();
+    };
+  }, [container, enabled, effect]);
+
   useEffect(() => {
     if (!container || !enabled || currentPage < 1) {
       previousPage.current = currentPage;
