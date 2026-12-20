@@ -170,13 +170,13 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
   // treatments in the reader stylesheet.
   useEffect(() => {
     if (!container || !enabled || !['slider', 'cards', 'coverflow', 'one-page'].includes(effect)) return;
-    let start: { x: number; y: number; lastX: number; lastAt: number; velocity: number } | null = null;
+    let start: { x: number; y: number; lastX: number; lastAt: number; velocity: number; page: HTMLElement } | null = null;
     let claimed = false;
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || (event.target as HTMLElement).closest('.annotationLayer, a, button, input, select, textarea')) return;
       const page = (event.target as HTMLElement).closest('.page[data-page-number]');
       if (!page) return;
-      start = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastAt: event.timeStamp, velocity: 0 };
+      start = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastAt: event.timeStamp, velocity: 0, page: page as HTMLElement };
       claimed = false;
     };
     const onMove = (event: PointerEvent) => {
@@ -190,10 +190,13 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       start.velocity = (event.clientX - start.lastX) / elapsed;
       start.lastX = event.clientX;
       start.lastAt = event.timeStamp;
+      start.page.style.transition = 'none';
+      start.page.style.transform = `translateX(${Math.max(-110, Math.min(110, dx * .32))}px) rotate(${Math.max(-5, Math.min(5, dx * .018))}deg)`;
       event.preventDefault();
     };
     const onUp = () => {
       if (!start) return;
+      const activePage = start.page;
       const dx = start.lastX - start.x;
       const velocity = start.velocity;
       start = null;
@@ -207,7 +210,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       if (commit) onTurn(dx < 0 ? 'forward' : 'backward');
       claimed = false;
     };
-    const onCancel = () => { start = null; claimed = false; };
+    const onCancel = () => { if (start) { start.page.style.transition = 'transform 140ms ease-out'; start.page.style.transform = ''; window.setTimeout(() => { if (start?.page) start.page.style.transition = ''; }, 150); } start = null; claimed = false; };
     container.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
