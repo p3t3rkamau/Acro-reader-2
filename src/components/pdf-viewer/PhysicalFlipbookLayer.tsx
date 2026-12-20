@@ -23,7 +23,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
   const frame = useRef(0);
   const overlay = useRef<HTMLCanvasElement | null>(null);
   const lastScrollAt = useRef(0);
-  const gesture = useRef<{ startX: number; startY: number; direction: 'forward' | 'backward'; page: HTMLElement; front: HTMLCanvasElement; back: HTMLCanvasElement; rect: DOMRect; active: boolean } | null>(null);
+  const gesture = useRef<{ startX: number; startY: number; lastX: number; lastAt: number; velocity: number; progress: number; direction: 'forward' | 'backward'; page: HTMLElement; front: HTMLCanvasElement; back: HTMLCanvasElement; rect: DOMRect; active: boolean } | null>(null);
 
   // PDF.js updates currentPage while the reader is being vertically scrolled.
   // Those viewport changes are not deliberate page-turn gestures and must not
@@ -42,8 +42,8 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
     if (!container || !enabled || !['magazine', 'book', 'album', 'notebook'].includes(effect)) return;
     const edgeWidth = 34;
     let settleFrame = 0;
-    const drawGesture = (progress: number, direction: 'forward' | 'backward') => {
-      const g = gesture.current;
+    const drawGesture = (progress: number, direction: 'forward' | 'backward', target = gesture.current) => {
+      const g = target;
       if (!g) return;
       let layer = overlay.current;
       if (!layer) {
@@ -68,14 +68,14 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
         spineX: direction === 'forward' ? .04 : .96,
       });
     };
-    const settle = (from: number, to: number, direction: 'forward' | 'backward', commit: boolean) => {
+    const settle = (target: NonNullable<typeof gesture.current>, from: number, to: number, direction: 'forward' | 'backward', commit: boolean) => {
       cancelAnimationFrame(settleFrame);
       const started = performance.now();
       const duration = Math.max(110, Math.min(260, 110 + Math.abs(to - from) * 170));
       const ease = (t: number) => 1 - Math.pow(1 - t, 3);
       const tick = (now: number) => {
         const t = Math.min(1, (now - started) / duration);
-        drawGesture(from + (to - from) * ease(t), direction);
+        drawGesture(from + (to - from) * ease(t), direction, target);
         if (t < 1) settleFrame = requestAnimationFrame(tick);
         else {
           overlay.current?.remove();
@@ -130,12 +130,12 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       // sheet to its resting position instead of flipping on every tiny drag.
       const expectedVelocity = g.direction === 'forward' ? -g.velocity : g.velocity;
       const commit = g.progress >= .42 || (g.progress >= .12 && expectedVelocity > .55);
-      settle(g.progress, commit ? 1 : 0, g.direction, commit);
+      settle(g, g.progress, commit ? 1 : 0, g.direction, commit);
     };
     const onCancel = () => {
       const g = gesture.current; if (!g) return;
       gesture.current = null;
-      if (g.active) settle(g.progress, 0, g.direction, false);
+      if (g.active) settle(g, g.progress, 0, g.direction, false);
     };
     container.addEventListener('pointerdown', onDown);
     container.addEventListener('pointermove', onMove, { passive: false });
