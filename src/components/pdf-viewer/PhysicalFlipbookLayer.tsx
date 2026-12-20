@@ -41,6 +41,7 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
   useEffect(() => {
     if (!container || !enabled || !['magazine', 'book', 'album', 'notebook'].includes(effect)) return;
     const edgeWidth = 34;
+    let settleFrame = 0;
     const drawGesture = (progress: number, direction: 'forward' | 'backward') => {
       const g = gesture.current;
       if (!g) return;
@@ -54,8 +55,9 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       layer.style.position = 'fixed'; layer.style.left = g.rect.left + 'px'; layer.style.top = g.rect.top + 'px';
       layer.style.width = g.rect.width + 'px'; layer.style.height = g.rect.height + 'px';
       layer.style.zIndex = '100'; layer.style.pointerEvents = 'none';
-      layer.width = Math.max(1, Math.round(g.rect.width * Math.min(devicePixelRatio || 1, 1.5)));
-      layer.height = Math.max(1, Math.round(g.rect.height * Math.min(devicePixelRatio || 1, 1.5)));
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (layer.width !== Math.max(1, Math.round(g.rect.width * ratio))) layer.width = Math.max(1, Math.round(g.rect.width * ratio));
+      if (layer.height !== Math.max(1, Math.round(g.rect.height * ratio))) layer.height = Math.max(1, Math.round(g.rect.height * ratio));
       if (!layer.isConnected) document.body.appendChild(layer);
       const ctx = layer.getContext('2d'); if (!ctx) return;
       ctx.clearRect(0, 0, layer.width, layer.height);
@@ -66,6 +68,22 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
         spineX: direction === 'forward' ? .04 : .96,
       });
     };
+    const settle = (from: number, to: number, direction: 'forward' | 'backward', commit: boolean) => {
+      cancelAnimationFrame(settleFrame);
+      const started = performance.now();
+      const duration = Math.max(110, Math.min(260, 110 + Math.abs(to - from) * 170));
+      const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - started) / duration);
+        drawGesture(from + (to - from) * ease(t), direction);
+        if (t < 1) settleFrame = requestAnimationFrame(tick);
+        else {
+          overlay.current?.remove();
+          if (commit) onTurn(direction);
+        }
+      };
+      settleFrame = requestAnimationFrame(tick);
+    };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || (e.target as HTMLElement).closest('.annotationLayer, a, button, input, select, textarea')) return;
       const page = (e.target as HTMLElement).closest<HTMLElement>('.page[data-page-number]');
@@ -75,11 +93,20 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       const direction = x < edgeWidth ? 'backward' : x > rect.width - edgeWidth ? 'forward' : null;
       if (!direction) return;
       const n = Number(page.dataset.pageNumber);
+      const pageNumbers = Array.from(container.querySelectorAll<HTMLElement>('.page[data-page-number]'))
+        .map((node) => Number(node.dataset.pageNumber)).filter(Number.isFinite);
+      const maxPage = Math.max(0, ...pageNumbers);
+      if ((direction === 'backward' && n <= 1) || (direction === 'forward' && n >= maxPage)) return;
       const currentCanvas = page.querySelector<HTMLCanvasElement>('canvas');
       const adjacent = container.querySelector<HTMLElement>(`.page[data-page-number="${n + (direction === 'forward' ? 1 : -1)}"]`);
       const adjacentCanvas = adjacent?.querySelector<HTMLCanvasElement>('canvas');
       if (!currentCanvas || !adjacentCanvas) return;
-      gesture.current = { startX: e.clientX, startY: e.clientY, direction, page, front: currentCanvas, back: adjacentCanvas, rect, active: false };
+      cancelAnimationFrame(settleFrame);
+      overlay.current?.remove();
+      gesture.current = {
+        startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastAt: e.timeStamp,
+        direction, page, front: currentCanvas, back: adjacentCanvas, rect, active: false, progress: 0, velocity: 0,
+      };
     };
     const onMove = (e: PointerEvent) => {
       const g = gesture.current; if (!g) return;
@@ -87,21 +114,42 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       if (!g.active && Math.abs(dy) > Math.abs(dx) * 1.15) { gesture.current = null; return; }
       const expectedSign = g.direction === 'forward' ? -1 : 1;
       if (dx * expectedSign < 0 || Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      g.active = true; e.preventDefault();
-      const progress = Math.max(0, Math.min(1, Math.abs(dx) / g.rect.width));
-      drawGesture(progress, g.direction);
+      g.active = true;
+      const elapsed = Math.max(1, e.timeStamp - g.lastAt);
+      g.velocity = (e.clientX - g.lastX) / elapsed;
+      g.lastX = e.clientX; g.lastAt = e.timeStamp;
+      g.progress = Math.max(0, Math.min(.98, Math.abs(dx) / g.rect.width));
+      e.preventDefault();
+      drawGesture(g.progress, g.direction);
     };
     const onUp = () => {
       const g = gesture.current; if (!g) return;
       gesture.current = null;
-      overlay.current?.remove();
-      if (g.active) onTurn(g.direction);
+      if (!g.active) return;
+      // Complete on a meaningful pull or a fast flick; otherwise return the
+      // sheet to its resting position instead of flipping on every tiny drag.
+      const expectedVelocity = g.direction === 'forward' ? -g.velocity : g.velocity;
+      const commit = g.progress >= .42 || (g.progress >= .12 && expectedVelocity > .55);
+      settle(g.progress, commit ? 1 : 0, g.direction, commit);
+    };
+    const onCancel = () => {
+      const g = gesture.current; if (!g) return;
+      gesture.current = null;
+      if (g.active) settle(g.progress, 0, g.direction, false);
     };
     container.addEventListener('pointerdown', onDown);
     container.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    return () => { container.removeEventListener('pointerdown', onDown); container.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); overlay.current?.remove(); gesture.current = null; };
+    window.addEventListener('pointercancel', onCancel);
+    return () => {
+      container.removeEventListener('pointerdown', onDown);
+      container.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      cancelAnimationFrame(settleFrame);
+      overlay.current?.remove();
+      gesture.current = null;
+    };
   }, [container, enabled, effect, onTurn]);
 
   useEffect(() => {
