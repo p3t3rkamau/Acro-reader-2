@@ -154,6 +154,57 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
   }, [container, enabled, effect, onTurn]);
 
 
+
+  // Non-paper presets use horizontal swipe + snap rather than page curl.
+  // The four styles share navigation semantics but retain separate visual
+  // treatments in the reader stylesheet.
+  useEffect(() => {
+    if (!container || !enabled || !['slider', 'cards', 'coverflow', 'one-page'].includes(effect)) return;
+    let start: { x: number; y: number; lastX: number; lastAt: number; velocity: number } | null = null;
+    let claimed = false;
+    const onDown = (event: PointerEvent) => {
+      if (event.button !== 0 || (event.target as HTMLElement).closest('.annotationLayer, a, button, input, select, textarea')) return;
+      const page = (event.target as HTMLElement).closest('.page[data-page-number]');
+      if (!page) return;
+      start = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastAt: event.timeStamp, velocity: 0 };
+      claimed = false;
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (!claimed && Math.abs(dy) > Math.abs(dx) * 1.15) { start = null; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      claimed = true;
+      const elapsed = Math.max(1, event.timeStamp - start.lastAt);
+      start.velocity = (event.clientX - start.lastX) / elapsed;
+      start.lastX = event.clientX;
+      start.lastAt = event.timeStamp;
+      event.preventDefault();
+    };
+    const onUp = () => {
+      if (!start) return;
+      const dx = start.lastX - start.x;
+      const velocity = start.velocity;
+      start = null;
+      if (!claimed) return;
+      const commit = Math.abs(dx) >= 72 || (Math.abs(dx) >= 24 && Math.abs(velocity) > .55);
+      if (commit) onTurn(dx < 0 ? 'forward' : 'backward');
+      claimed = false;
+    };
+    const onCancel = () => { start = null; claimed = false; };
+    container.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    return () => {
+      container.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
+  }, [container, enabled, effect, onTurn]);
+
   // Desktop corner anticipation: hovering near a page corner lifts the sheet
   // slightly but never navigates. The overlay is pointer-inert, so PDF widgets
   // and links remain owned by PDF.js.
