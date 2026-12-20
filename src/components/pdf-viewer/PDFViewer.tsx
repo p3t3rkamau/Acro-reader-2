@@ -104,7 +104,17 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
     const direction = state.currentPage > previousPage.current ? 'next' : 'previous';
     previousPage.current = state.currentPage;
     if (readerMode !== 'flipbook') return;
-    // PhysicalFlipbookLayer renders a temporary mesh-curl canvas over the page.
+    // PhysicalFlipbookLayer renders real mesh curl for physical-paper presets.
+    // The non-paper presets retain their intentionally distinct transition families.
+    if (['slider', 'cards', 'coverflow', 'one-page'].includes(flipEffect)) {
+      const page = containerRef.current?.querySelector<HTMLElement>(`.page[data-page-number="${state.currentPage}"]`);
+      if (page) {
+        page.classList.remove('acro-turn', 'acro-turn-next', 'acro-turn-previous');
+        void page.offsetWidth;
+        page.classList.add('acro-turn', `acro-turn-${direction}`);
+        window.setTimeout(() => page.classList.remove('acro-turn', 'acro-turn-next', 'acro-turn-previous'), 800);
+      }
+    }
     // Tiny synthesized paper-flick cue (no remote audio asset); optional and gesture initiated.
     if (!soundEnabled) return;
     try {
