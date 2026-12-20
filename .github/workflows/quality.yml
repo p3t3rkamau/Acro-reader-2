@@ -4,9 +4,11 @@ on:
   pull_request:
     branches:
       - feature/m7-admin-audit
+      - feature/reader-cross-platform-flipbook
   push:
     branches:
       - feature/m8-release-verification-final
+      - feature/physical-page-curl-engine
 
 jobs:
   quality:
@@ -28,3 +30,4 @@ jobs:
       - run: npx prisma generate
       - run: npm run typecheck
       - run: npm run test:security
+      - run: npm run build
