@@ -20,11 +20,11 @@ Branch: `feature/physical-page-curl-engine`
 ## What this is not yet
 
 This is an integrated prototype, not a production-certified Heyzine-equivalent engine. Several refinements remain:
-- More physically accurate reverse-paper texture, thickness and lighting across the whole turn.
-- Drag interaction polish across spreads, touch devices and different PDF.js page layouts.
-- A true card-stack navigation model and a richer multi-page Coverflow arrangement; current versions provide distinct presentation/transition styles and swipe navigation, not a fully independent 3D carousel/card deck.
-- Snapshot/cache lifecycle and large-document performance profiling.
-- Full keyboard, accessibility and reduced-motion acceptance pass.
+- Further physical validation of the new thickness/texture/gloss lighting profile; this is still a procedural approximation, not a measured paper simulation.
+- Full drag interaction polish across two-page spreads, mixed page sizes, touch devices and different PDF.js page layouts.
+- A true card-stack navigation model and a richer multi-page Coverflow arrangement remain outstanding; the current Cards and Coverflow presets are not yet the requested independent deck/carousel.
+- Snapshot/cache lifecycle and large-document performance profiling. Snapshot creation now uses a strict pixel budget and avoids multiplying PDF.js backing dimensions by devicePixelRatio a second time.
+- Full keyboard, accessibility and reduced-motion acceptance pass. Reduced-motion now settles physical drags without running the curl animation.
 
 ## Safety constraints
 
@@ -34,7 +34,7 @@ This is an integrated prototype, not a production-certified Heyzine-equivalent e
 - Do not render every page of a large manual at once.
 - Normal and Two-page modes remain unchanged; Flipbook remains opt-in until acceptance tests pass.
 
-## Acceptance tests still pending
+## Supplied QRH sample — structural inspection (not runtime interaction testing)\n\nInspected `/mnt/data/qrh-m0.pdf` (3 pages, PDF 1.7, AcroForm, 940,221 bytes). The PDF contains 180 Widget annotations (58, 63 and 59 per page) and 168 additional-action `/D` GoTo actions (56 per page). A further 27 direct `/A` GoTo actions were found (7, 12 and 8 per page). Named destinations include `QRH1722.indd:Bookmark 18:18`, `QRH1722.indd:Bookmark 7:7`, and the return action `acrostudio.return.p3` targeting page 1. The file has no document-level JavaScript.\n\nThis confirms the test fixture contains real named and direct GoTo actions. It does **not** prove PDF.js dispatches all actions correctly in the running reader; click-through verification still requires the browser app and a loaded fixture.\n\n## Acceptance tests still pending
 
 - Supplied 3-page QRH: original appearance and all 180 widget buttons.
 - Forward/backward turns and named/direct GoTo actions, including return-to-page-1.
@@ -43,4 +43,4 @@ This is an integrated prototype, not a production-certified Heyzine-equivalent e
 - Phone, tablet and desktop layout; Safari and Chromium.
 - Build/typecheck, memory profiling and long-document performance.
 
-No local build or browser/device acceptance run has been performed in this environment. Do not merge the draft PR until those checks pass.
+No production build, TypeScript check, browser automation, or physical-device acceptance run has been completed yet. The sample PDF was structurally inspected only; button clicks and GoTo dispatch remain unverified. Do not merge the draft PR until those checks pass.
