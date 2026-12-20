@@ -200,17 +200,16 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       const dx = start.lastX - start.x;
       const velocity = start.velocity;
       start = null;
-      if (!claimed) return;
-      const commit = Math.abs(dx) >= 72 || (Math.abs(dx) >= 24 && Math.abs(velocity) > .55);
-      if (page) {
-        page.style.transition = 'transform 180ms ease-out';
-        page.style.transform = commit ? `translateX(${dx < 0 ? '-105%' : '105%'}) rotate(${dx < 0 ? '-4deg' : '4deg'})` : '';
-        window.setTimeout(() => { page.style.transition = ''; page.style.transform = ''; }, 190);
+      const commit = claimed && (Math.abs(dx) >= 72 || (Math.abs(dx) >= 24 && Math.abs(velocity) > .55));
+      if (claimed) {
+        activePage.style.transition = 'transform 150ms ease-out';
+        activePage.style.transform = commit ? `translateX(${dx < 0 ? '-110%' : '110%'}) rotate(${dx < 0 ? '-6deg' : '6deg'})` : '';
+        window.setTimeout(() => { activePage.style.transition = ''; activePage.style.transform = ''; }, 180);
       }
-      if (commit) onTurn(dx < 0 ? 'forward' : 'backward');
+      if (commit) window.setTimeout(() => onTurn(dx < 0 ? 'forward' : 'backward'), 90);
       claimed = false;
     };
-    const onCancel = () => { if (start) { start.page.style.transition = 'transform 140ms ease-out'; start.page.style.transform = ''; window.setTimeout(() => { if (start?.page) start.page.style.transition = ''; }, 150); } start = null; claimed = false; };
+    const onCancel = () => { const page = start?.page; if (page) { page.style.transition = 'transform 140ms ease-out'; page.style.transform = ''; window.setTimeout(() => { page.style.transition = ''; }, 150); } start = null; claimed = false; };
     container.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
