@@ -91,7 +91,7 @@ export function drawPhysicalPageCurl(
       const sourceW = Math.max(1, x1 - x0);
       const destX = projectedX - projectedWidth * 0.5;
       context.save();
-      context.translate(destX, 0);
+      context.translate(destX + (showBack ? projectedWidth : 0), 0);
       if (showBack) context.scale(-1, 1);
       context.drawImage(source, sourceX, 0, sourceW, height, 0, 0, projectedWidth, height);
       context.restore();
