@@ -10,6 +10,7 @@ interface Props {
   currentPage: number;
   enabled: boolean;
   effect: Effect;
+  onTurn: (direction: 'forward' | 'backward') => void;
 }
 
 /**
@@ -17,11 +18,12 @@ interface Props {
  * PDF.js remains underneath and owns the live annotation/widget layer.
  * This canvas is a short-lived visual overlay only; it never replaces the PDF.
  */
-export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect }: Props) {
+export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect, onTurn }: Props) {
   const previousPage = useRef(0);
   const frame = useRef(0);
   const overlay = useRef<HTMLCanvasElement | null>(null);
   const lastScrollAt = useRef(0);
+  const gesture = useRef<{ startX: number; startY: number; direction: 'forward' | 'backward'; page: HTMLElement; front: HTMLCanvasElement; back: HTMLCanvasElement; rect: DOMRect; active: boolean } | null>(null);
 
   // PDF.js updates currentPage while the reader is being vertically scrolled.
   // Those viewport changes are not deliberate page-turn gestures and must not
@@ -33,6 +35,73 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect 
     container.addEventListener('scroll', markScroll, { passive: true });
     return () => container.removeEventListener('scroll', markScroll);
   }, [container]);
+
+  // Edge-only drag gesture: the middle of the page remains fully interactive
+  // for PDF.js widgets, links, and form controls. Vertical pan is never claimed.
+  useEffect(() => {
+    if (!container || !enabled || !['magazine', 'book', 'album', 'notebook'].includes(effect)) return;
+    const edgeWidth = 34;
+    const drawGesture = (progress: number, direction: 'forward' | 'backward') => {
+      const g = gesture.current;
+      if (!g) return;
+      let layer = overlay.current;
+      if (!layer) {
+        layer = document.createElement('canvas');
+        layer.className = 'acro-physical-curl-overlay';
+        layer.setAttribute('aria-hidden', 'true');
+        overlay.current = layer;
+      }
+      layer.style.position = 'fixed'; layer.style.left = g.rect.left + 'px'; layer.style.top = g.rect.top + 'px';
+      layer.style.width = g.rect.width + 'px'; layer.style.height = g.rect.height + 'px';
+      layer.style.zIndex = '100'; layer.style.pointerEvents = 'none';
+      layer.width = Math.max(1, Math.round(g.rect.width * Math.min(devicePixelRatio || 1, 1.5)));
+      layer.height = Math.max(1, Math.round(g.rect.height * Math.min(devicePixelRatio || 1, 1.5)));
+      if (!layer.isConnected) document.body.appendChild(layer);
+      const ctx = layer.getContext('2d'); if (!ctx) return;
+      ctx.clearRect(0, 0, layer.width, layer.height);
+      drawPhysicalPageCurl(ctx, g.front, g.back, layer.width, layer.height, {
+        progress: Math.max(.002, Math.min(.998, progress)), direction,
+        curvature: effect === 'book' ? .92 : effect === 'album' ? .36 : effect === 'notebook' ? .48 : .68,
+        shadow: effect === 'book' ? .9 : effect === 'album' ? .62 : effect === 'notebook' ? .48 : .72,
+        spineX: direction === 'forward' ? .04 : .96,
+      });
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('.annotationLayer, a, button, input, select, textarea')) return;
+      const page = (e.target as HTMLElement).closest<HTMLElement>('.page[data-page-number]');
+      if (!page) return;
+      const rect = page.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const direction = x < edgeWidth ? 'backward' : x > rect.width - edgeWidth ? 'forward' : null;
+      if (!direction) return;
+      const n = Number(page.dataset.pageNumber);
+      const currentCanvas = page.querySelector<HTMLCanvasElement>('canvas');
+      const adjacent = container.querySelector<HTMLElement>(`.page[data-page-number="${n + (direction === 'forward' ? 1 : -1)}"]`);
+      const adjacentCanvas = adjacent?.querySelector<HTMLCanvasElement>('canvas');
+      if (!currentCanvas || !adjacentCanvas) return;
+      gesture.current = { startX: e.clientX, startY: e.clientY, direction, page, front: currentCanvas, back: adjacentCanvas, rect, active: false };
+    };
+    const onMove = (e: PointerEvent) => {
+      const g = gesture.current; if (!g) return;
+      const dx = e.clientX - g.startX, dy = e.clientY - g.startY;
+      if (!g.active && Math.abs(dy) > Math.abs(dx) * 1.15) { gesture.current = null; return; }
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      g.active = true; e.preventDefault();
+      const progress = Math.max(0, Math.min(1, Math.abs(dx) / g.rect.width));
+      drawGesture(progress, g.direction);
+    };
+    const onUp = () => {
+      const g = gesture.current; if (!g) return;
+      gesture.current = null;
+      overlay.current?.remove();
+      if (g.active) onTurn(g.direction);
+    };
+    container.addEventListener('pointerdown', onDown);
+    container.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => { container.removeEventListener('pointerdown', onDown); container.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); overlay.current?.remove(); gesture.current = null; };
+  }, [container, enabled, effect, onTurn]);
 
   useEffect(() => {
     if (!container || !enabled || currentPage < 1) {
