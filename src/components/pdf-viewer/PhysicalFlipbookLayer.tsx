@@ -85,7 +85,8 @@ export function PhysicalFlipbookLayer({ container, currentPage, enabled, effect,
       const g = gesture.current; if (!g) return;
       const dx = e.clientX - g.startX, dy = e.clientY - g.startY;
       if (!g.active && Math.abs(dy) > Math.abs(dx) * 1.15) { gesture.current = null; return; }
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const expectedSign = g.direction === 'forward' ? -1 : 1;
+      if (dx * expectedSign < 0 || Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       g.active = true; e.preventDefault();
       const progress = Math.max(0, Math.min(1, Math.abs(dx) / g.rect.width));
       drawGesture(progress, g.direction);
