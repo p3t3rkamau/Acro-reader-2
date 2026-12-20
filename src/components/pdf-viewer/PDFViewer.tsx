@@ -12,6 +12,7 @@ import { PDFLoading } from './PDFLoading';
 import { PDFMobileControls } from './PDFMobileControls';
 import { PDFPasswordDialog } from './PDFPasswordDialog';
 import { PDFToolbar } from './PDFToolbar';
+import { PhysicalFlipbookLayer } from './PhysicalFlipbookLayer';
 import styles from './PDFViewer.module.scss';
 
 interface Props { source: PDFSource; onClose: () => void; onPageChange?: (page: number) => void; initialPage?: number }
@@ -103,13 +104,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
     const direction = state.currentPage > previousPage.current ? 'next' : 'previous';
     previousPage.current = state.currentPage;
     if (readerMode !== 'flipbook') return;
-    const page = containerRef.current?.querySelector<HTMLElement>(`.page[data-page-number="${state.currentPage}"]`);
-    if (page) {
-      page.classList.remove('acro-turn', 'acro-turn-next', 'acro-turn-previous');
-      void page.offsetWidth;
-      page.classList.add('acro-turn', `acro-turn-${direction}`);
-      window.setTimeout(() => page.classList.remove('acro-turn', 'acro-turn-next', 'acro-turn-previous'), 800);
-    }
+    // PhysicalFlipbookLayer renders a temporary mesh-curl canvas over the page.
     // Tiny synthesized paper-flick cue (no remote audio asset); optional and gesture initiated.
     if (!soundEnabled) return;
     try {
@@ -231,6 +226,7 @@ export default function PDFViewer({ source, onClose, onPageChange, initialPage }
             <div ref={setContainerRef} className={styles.container} tabIndex={0} aria-label={`${title}, ${state.numPages} pages`}>
               <div ref={viewerRef} className="pdfViewer" />
             </div>
+            <PhysicalFlipbookLayer container={container} currentPage={state.currentPage} enabled={readerMode === 'flipbook'} effect={flipEffect} />
 
             {state.status === 'loading' && <PDFLoading name={name} numPages={state.numPages} progress={state.loadProgress} />}
             {state.status === 'error' && state.error && <PDFError error={state.error} onClose={onClose} />}
