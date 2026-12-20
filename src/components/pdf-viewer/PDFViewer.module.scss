@@ -147,8 +147,8 @@
   border-radius: 9px;
   box-shadow: 0 16px 34px rgba(0,0,0,.3);
 }
-.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page.acro-turn)::before,
-.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page.acro-turn)::after {
+.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page)::before,
+.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page)::after {
   content: '';
   position: absolute;
   inset: 5px -5px -5px 5px;
@@ -157,7 +157,7 @@
   background: #e8e4dc;
   box-shadow: 0 5px 12px rgba(0,0,0,.16);
 }
-.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page.acro-turn)::after {
+.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page)::after {
   inset: 10px -10px -10px 10px;
   z-index: -2;
   background: #d7d1c7;
@@ -181,5 +181,29 @@
   .shell[data-mode='flipbook'] :global(.pdfViewer .page.acro-turn-previous) {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+
+/* Card deck: the current PDF.js page stays live on top of two paper backplates. */
+.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page) {
+  position: relative;
+  z-index: 2;
+  background: #fbfaf7;
+  touch-action: pan-y;
+  transform-origin: 50% 55%;
+}
+.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page)::before,
+.shell[data-mode='flipbook'][data-flip-effect='cards'] :global(.pdfViewer .page)::after {
+  pointer-events: none;
+}
+.shell[data-mode='flipbook'][data-flip-effect='coverflow'] :global(.acro-coverflow-neighbour:hover) {
+  filter:brightness(1.12);
+  box-shadow:0 20px 44px rgba(0,0,0,.48);
+}
+@media (max-width: 700px) {
+  .shell[data-mode='flipbook'][data-flip-effect='coverflow'] :global(.acro-coverflow-neighbour) {
+    width:clamp(48px, 13vw, 76px) !important;
+    height:min(28vh, 150px) !important;
   }
 }
