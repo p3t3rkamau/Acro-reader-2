@@ -63,8 +63,10 @@ export class PDFEngine {
       viewer: viewerEl,
       eventBus: this.eventBus,
       linkService: this.linkService,
-      // ENABLE_FORMS: draw annotations and make form widgets interactive.
-      annotationMode: pdfjsLib.AnnotationMode.ENABLE_FORMS,
+      // ENABLE: paint original widget appearance streams into the page canvas.
+      // PDF.js still creates the annotation-layer anchors, so push buttons keep
+      // their native PDFLinkService actions and touch targets.
+      annotationMode: pdfjsLib.AnnotationMode.ENABLE,
       // This is a reader, not an editor: disable the annotation editor UI entirely.
       annotationEditorMode: pdfjsLib.AnnotationEditorType.DISABLE,
       textLayerMode: 1, // TextLayerMode.ENABLE: selectable text, needed for search and copy
